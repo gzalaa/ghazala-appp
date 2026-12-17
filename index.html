@@ -46,7 +46,7 @@ function render(){
  <article class="room"><div class="room-top"><div class="room-icon">${video?"📹":"🎙️"}</div><span class="live">● مباشر</span></div>
  <h3>${esc(r.title)}</h3><p>${esc(r.description|| (video?"بث فيديو مباشر":"غرفة صوتية"))}</p>
  <div class="room-foot"><span>${video?"بث فيديو":"غرفة صوتية"} • ${Number(r.max_seats)} مقعد</span><button class="join" data-room="${r.id}">معاينة الغرفة</button></div></article>`;}).join("");
- grid.querySelectorAll("[data-room]").forEach(btn=>btn.addEventListener("click",()=>showInfo("غرفة غزالة","الغرفة مسجلة في قاعدة البيانات، لكن اتصال المشاركين والبث المباشر لم يُفعّلا بعد. سنكمل ربط Agora قبل فتح الدخول الحقيقي.")));
+ grid.querySelectorAll("[data-room]").forEach(btn=>btn.addEventListener("click",()=>{location.href="room.html?id="+encodeURIComponent(btn.dataset.room)}));
 }
 function showInfo(title,text){document.getElementById("modalTitle").textContent=title;document.getElementById("modalText").textContent=text;document.getElementById("modal").classList.add("show");}
 document.querySelectorAll(".filter").forEach(button=>button.addEventListener("click",()=>{document.querySelectorAll(".filter").forEach(b=>b.classList.remove("active"));button.classList.add("active");render();}));
