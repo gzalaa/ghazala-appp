@@ -34,7 +34,7 @@ function removeTrack(track){track.detach().forEach(el=>{audioEls.delete(el);el.r
 function renderParticipants(){
  if(!liveRoom){$("participants").textContent="لم يتم الاتصال بعد.";return}
  const items=[liveRoom.localParticipant,...Array.from(liveRoom.remoteParticipants.values())];
- $("participants").innerHTML=items.map(p=>'<div class="participant">'+esc(p.name||p.identity)+(p===liveRoom.localParticipant?' — أنت':' — متصل')+'</div>').join("");
+ $("participants").innerHTML=items.map(p=>'<div class="participant"><a href="profile.html?id='+encodeURIComponent(p.identity)+'">'+esc(p.name||p.identity)+'</a>'+(p===liveRoom.localParticipant?' — أنت':' — متصل')+'</div>').join("");
 }
 async function loadRoom(){
  if(!roomId){setStatus("رابط الغرفة غير مكتمل");$("connectBtn").disabled=true;return}
