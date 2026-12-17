@@ -68,7 +68,7 @@ async function loadSection(section){
   const {data,error}=await supabase.rpc("super_admin_admin_section",{p_section:section,p_limit:100});
   if(error)throw error;
   const rows=data?.rows||[];
-  if(!rows.length){out.innerHTML='<p class="note">لا توجد سجلات في هذا القسم حاليًا.</p>';status.textContent="تم تحميل القسم.";return}
+  if(!rows.length && section!=="staff"){out.innerHTML='<p class="note">لا توجد سجلات في هذا القسم حاليًا.</p>';status.textContent="تم تحميل القسم.";return}
   let toolsHtml="";
   if(section==="staff"){
    toolsHtml='<div class="card" style="margin-bottom:12px"><h2>تعيين موظف أو مسؤول</h2><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px"><input id="staffUserId" placeholder="UUID حساب المستخدم" style="padding:10px;border-radius:8px;background:#100d20;color:white;border:1px solid #ffffff33"><select id="staffDept" style="padding:10px;border-radius:8px;background:#100d20;color:white"><option value="admin">إدارة</option><option value="bd">BD</option><option value="vip">VIP</option><option value="cs">خدمة العملاء</option></select><input id="staffReason" placeholder="سبب التعيين (5 أحرف+)" style="padding:10px;border-radius:8px;background:#100d20;color:white;border:1px solid #ffffff33"><button class="action" id="assignStaffBtn">تأكيد التعيين</button></div><small class="note">يتم تعيين حساب موجود فقط. صلاحية السوبر أدمن لا تُمنح من هذه الواجهة.</small></div>';
