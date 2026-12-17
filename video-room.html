@@ -21,7 +21,7 @@ import { supabase } from "./supabase.js";
 import { Room, RoomEvent, Track } from "https://cdn.jsdelivr.net/npm/livekit-client@2.15.6/dist/livekit-client.esm.mjs";
 const $=id=>document.getElementById(id);
 const roomId=new URLSearchParams(location.search).get("id");
-let liveRoom=null,mediaMic=true,mediaCamera=true,displayName="عضو";
+let liveRoom=null,mediaMic=true,mediaCamera=true,displayName="عضو",canPublish=false,audioEls=new Set();
 const setStatus=(s)=>$("status").textContent=s;
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function addTrack(track,participant,isLocal=false){
@@ -30,7 +30,7 @@ function addTrack(track,participant,isLocal=false){
  const media=track.attach();if(track.kind===Track.Kind.Video){media.autoplay=true;media.playsInline=true;media.muted=isLocal;}
  tile.appendChild(media);const name=document.createElement("span");name.className="name";name.textContent=(participant.name||participant.identity)+(isLocal?" (أنت)":"");tile.appendChild(name);$("videoGrid").appendChild(tile);
 }
-function removeTrack(track){track.detach().forEach(el=>{audioEls.delete(el);el.remove()})}
+function removeTrack(track){track.detach().forEach(el=>{audioEls.delete(el);el.remove()});document.querySelectorAll(".tile video").forEach(el=>{if(el.srcObject===track.mediaStreamTrack?.getSettings?.().stream)el.closest(".tile")?.remove()})}
 function renderParticipants(){
  if(!liveRoom){$("participants").textContent="لم يتم الاتصال بعد.";return}
  const items=[liveRoom.localParticipant,...Array.from(liveRoom.remoteParticipants.values())];
@@ -57,7 +57,7 @@ async function connect(){
   if(!data?.token||!data?.serverUrl)throw new Error(data?.message||data?.error||"إعدادات خادم البث غير مكتملة");
   liveRoom=new Room({adaptiveStream:true,dynacast:true});
   liveRoom.on(RoomEvent.TrackSubscribed,(track,publication,participant)=>{addTrack(track,participant);renderParticipants()});
-  liveRoom.on(RoomEvent.TrackUnsubscribed,(track)=>removeTrack(track));
+  liveRoom.on(RoomEvent.TrackUnsubscribed,(track,publication,participant)=>{removeTrack(track);if(track.kind===Track.Kind.Video)document.querySelectorAll(".tile").forEach(tile=>{if(tile.dataset.identity===participant.identity)tile.remove()});renderParticipants()});
   liveRoom.on(RoomEvent.ParticipantConnected,renderParticipants);
   liveRoom.on(RoomEvent.ParticipantDisconnected,renderParticipants);
   liveRoom.on(RoomEvent.Disconnected,()=>{setStatus("انقطع الاتصال");$("connectBtn").disabled=false;renderParticipants()});
