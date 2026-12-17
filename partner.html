@@ -21,7 +21,7 @@ main{max-width:1100px;margin:28px auto 70px;padding:0 16px}.top{display:flex;jus
 <div id="dashboard" hidden>
 <div class="grid" id="summary"></div>
 <section class="card section" id="agencySection" hidden><h2>بيانات الوكالة</h2><div id="agencyDetails"></div></section>
-<section class="card section" id="manageHostsSection" hidden><h2>ربط مضيف بالوكالة</h2><p class="muted">أدخل معرّف حساب المضيف من ملفه الشخصي. لا يمكن ربط حساب تابع لوكالة أخرى.</p><div style="display:grid;gap:10px;max-width:560px"><input id="hostUserId" placeholder="معرّف حساب المضيف UUID" style="padding:12px;border-radius:10px;background:#100d20;color:white;border:1px solid #ffffff30"><input id="hostReason" placeholder="سبب الربط (5 أحرف على الأقل)" style="padding:12px;border-radius:10px;background:#100d20;color:white;border:1px solid #ffffff30"><button class="button" id="addHost">ربط المضيف</button><div class="muted" id="manageMessage"></div></div></section>
+<section class="card section" id="manageHostsSection" hidden><h2>ربط مضيف بالوكالة</h2><p class="muted">أدخل معرّف حساب المضيف من ملفه الشخصي. كل حساب يمكنه الانضمام لوكالة واحدة فقط، ولا يمكن ضمه لوكالة ثانية.</p><div style="display:grid;gap:10px;max-width:560px"><input id="hostUserId" placeholder="معرّف حساب المضيف UUID" style="padding:12px;border-radius:10px;background:#100d20;color:white;border:1px solid #ffffff30"><input id="hostReason" placeholder="سبب الربط (5 أحرف على الأقل)" style="padding:12px;border-radius:10px;background:#100d20;color:white;border:1px solid #ffffff30"><button class="button" id="addHost">ربط المضيف</button><div class="muted" id="manageMessage"></div></div></section>
 <section class="card section" id="rechargeInfo" hidden><h2>متابعة وكالة الشحن</h2><p class="state">بيانات التأمين والهدف المسجلين ظاهرة بالأعلى. سجل عمليات الشحن وعمولات الوكالة غير مفعّل بعد؛ لأن قاعدة البيانات الحالية لا تحتوي على سجل شحن خاص بالوكالات أو قواعد احتساب عمولتها. لن يتم تسجيل شحن أو تحصيل أموال من هذه اللوحة قبل اعتماد آلية الشحن والعمولة وربط بوابة الدفع.</p></section>
 <section class="card section" id="membersSection" hidden><h2>المضيفون والأعضاء المرتبطون بالوكالة</h2><div class="tablewrap"><table><thead><tr><th>الحساب</th><th>النوع</th><th>المستوى</th><th>الهدايا المستلمة</th><th>أرباح المضيف</th><th>إجراء</th></tr></thead><tbody id="members"></tbody></table></div></section>
 <section class="card section" id="hostSection" hidden><h2>لوحة المضيف</h2><div id="hostDetails"></div></section>
@@ -69,7 +69,7 @@ $("addHost").addEventListener("click",async()=>{
  if(!confirm("تأكيد ربط هذا الحساب كمضيف بالوكالة؟"))return;
  $("addHost").disabled=true;
  try{const {data,error}=await supabase.rpc("agency_manage_host",{p_user_id:userId,p_action:"add",p_reason:reason,p_request_id:crypto.randomUUID()});if(error)throw error;$("manageMessage").textContent="تم ربط حساب المضيف.";$("hostUserId").value="";$("hostReason").value="";await load()}
- catch(e){$("manageMessage").textContent="تعذر الربط: "+e.message}
+ catch(e){const msg=String(e.message||"");$("manageMessage").textContent=(e.code==="23505"||msg.includes("agency_members_one_agency_per_user_uidx"))?"هذا الحساب مرتبط بوكالة أخرى بالفعل، ولا يمكن ضمه لأكثر من وكالة واحدة.":"تعذر الربط: "+msg}
  finally{$("addHost").disabled=false}
 });
 $("members").addEventListener("click",async e=>{
