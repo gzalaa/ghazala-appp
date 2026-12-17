@@ -86,7 +86,9 @@ function renderProfile(){
  $("vipBadge").hidden=!(currentProfile.vip_level>0);setText("vipBadge","VIP "+currentProfile.vip_level);
  $("verifiedBadge").hidden=!currentProfile.is_verified;
  setText("levelCount",fmt(currentProfile.level));
- setAvatar(currentProfile.avatar_url);\n const partnerRoles=["host","agency_owner","agency_staff"];\n $("partnerDashboardLink").hidden=!isOwner||!partnerRoles.includes(currentProfile.role);
+ setAvatar(currentProfile.avatar_url);
+ const partnerRoles=["host","agency_owner","agency_staff"];
+ $("partnerDashboardLink").hidden=!isOwner||!partnerRoles.includes(currentProfile.role);
 }
 async function loadStats(){
  const {data,error}=await supabase.rpc("ghazala_public_profile_summary",{p_target_user_id:currentProfile.id});
