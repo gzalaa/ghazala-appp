@@ -51,6 +51,7 @@ async function loadRoom(){
  setStatus("جاهز للاتصال");
  await loadVideoChatMute();
  await loadVideoChat();
+ await loadVideoGiftCatalog(room);
  chatChannel=supabase.channel("video-chat-"+roomId).on("postgres_changes",{event:"*",schema:"public",table:"room_messages",filter:"room_id=eq."+roomId},loadVideoChat).on("postgres_changes",{event:"*",schema:"public",table:"room_chat_mutes",filter:"room_id=eq."+roomId},async()=>{await loadVideoChatMute();await loadVideoChat()}).subscribe();
 }
 async function connect(){
