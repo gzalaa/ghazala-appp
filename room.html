@@ -113,7 +113,7 @@ async function loadRoomTotalSupport(){
  let total=0,from=0,step=1000;
  try{
   while(true){
-   const {data,error}=await supabase.from("gift_events").select("total_coins").eq("room_id",roomId).range(from,from+step-1);
+   const {data,error}=await supabase.from("gift_events").select("total_coins").eq("room_id",roomId).order("created_at",{ascending:true}).range(from,from+step-1);
    if(error){el.textContent="غير متاح";el.title=error.message;return}
    const rows=data||[];for(const row of rows)total+=Number(row.total_coins||0);
    if(rows.length<step)break;from+=step;
@@ -141,7 +141,7 @@ $("openAppFromMiniBtn").addEventListener("click",()=>window.open("index.html","_
 $("exitRoomBtn").addEventListener("click",exitRoomNow);
 $("exitMiniRoomBtn").addEventListener("click",exitRoomNow);
 
-$("openSupportersBtn").addEventListener("click",()=>{$("supportersModal").classList.remove("hidden");loadRoomSupporters()});
+
 $("closeSupportersBtn").addEventListener("click",()=>$("supportersModal").classList.add("hidden"));
 $("supportersModal").addEventListener("click",e=>{if(e.target===$("supportersModal"))$("supportersModal").classList.add("hidden")});
 document.querySelectorAll("[data-support-period]").forEach(btn=>btn.addEventListener("click",()=>{supportersPeriod=btn.dataset.supportPeriod;document.querySelectorAll("[data-support-period]").forEach(x=>x.classList.toggle("active",x===btn));loadRoomSupporters()}));
