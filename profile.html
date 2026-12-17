@@ -43,7 +43,7 @@ main{max-width:980px;margin:28px auto 70px;padding:0 16px}
 
 <link rel="stylesheet" href="assets/ghazala-unified.css?v=3">
 </head>
-<body>
+<body class="ghz-profile">
 <header><div class="logo">غزالة<small>GHAZALA</small></div><a class="back" href="index.html">العودة للغرف ←</a></header>
 <main>
 <div class="mode"><span id="profileModeLabel">جارٍ تحميل الملف الشخصي...</span></div>
@@ -217,4 +217,4 @@ $("editor").addEventListener("click",e=>{if(e.target.id==="editor")closeEditor()
  currentProfile=data;const avatarWrap=$("avatar").parentElement;if(currentProfile.role==="super_admin"||currentProfile.account_code==="0000"){avatarWrap.classList.add("super-admin-frame");avatarWrap.dataset.job="SUPER ADMIN";}const {data:staffTitle}=await supabase.rpc("ghazala_public_staff_title",{p_user_id:targetId});if(staffTitle){avatarWrap.classList.add("staff-avatar");if(!avatarWrap.dataset.job)avatarWrap.dataset.job=staffTitle;const logo=document.createElement("span");logo.className="ghazala-staff-logo";logo.textContent="G";logo.title="GHAZALA Super Admin";$("displayName").after(logo);}const {data:cosmetics}=await supabase.rpc("ghazala_get_my_equipped_cosmetics");equippedCosmetics=cosmetics||[];renderProfile();await loadStats();await loadTab("gifts");
 })();
 </script>
-</body></html>
+<nav class="ghz-bottom-nav" aria-label="التنقل الرئيسي"><a href="index.html"><span>⌂</span><b>الرئيسية</b></a><a href="messages.html"><span>✉</span><b>الرسائل</b></a><a href="wallet.html"><span>◉</span><b>المحفظة</b></a><a href="vip.html"><span>♛</span><b>VIP</b></a><a href="profile.html"><span>◎</span><b>حسابي</b></a></nav></body></html>

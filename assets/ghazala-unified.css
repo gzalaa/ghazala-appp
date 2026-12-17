@@ -213,3 +213,42 @@ header nav a:hover{background:rgba(237,200,117,.10);color:#ffe4a7!important}
  .room-cover{height:145px!important}
  .main{padding:10px!important}
 }
+
+/* GHAZALA app experience — structural page treatments */
+body.ghz-home .wrap{max-width:1160px;padding-bottom:112px!important}
+body.ghz-home .hero{min-height:280px;position:relative}
+body.ghz-home .app-shortcuts{margin:22px 0 34px}
+body.ghz-home .promo-wrap{margin:0 0 34px}
+body.ghz-home #rooms{padding:24px;border:1px solid rgba(237,200,117,.16);border-radius:28px;background:linear-gradient(145deg,rgba(25,17,40,.72),rgba(13,9,23,.72))}
+body.ghz-home #rooms .section-head{margin-bottom:20px!important}
+body.ghz-profile main{max-width:1040px;padding-bottom:110px}
+body.ghz-profile .mode{justify-content:flex-start;padding:0 4px}
+body.ghz-profile .profile{overflow:hidden;background:linear-gradient(160deg,rgba(36,24,55,.98),rgba(13,9,23,.98))!important}
+body.ghz-profile .cover{height:clamp(180px,28vw,280px)!important;background-image:radial-gradient(circle at 78% 20%,rgba(238,202,121,.42),transparent 22%),radial-gradient(circle at 20% 70%,rgba(181,126,218,.34),transparent 28%),linear-gradient(125deg,#1b102d,#503267 48%,#9a6a50)!important}
+body.ghz-profile .stats{background:rgba(8,5,15,.22)}
+body.ghz-profile .content{background:rgba(12,8,20,.38)!important}
+body.ghz-messages main{max-width:1180px;margin:26px auto 110px;padding:0 16px}
+body.ghz-messages .message-hub{margin-bottom:18px}
+body.ghz-messages .layout{display:grid;grid-template-columns:minmax(270px,.8fr) minmax(0,1.5fr)}
+body.ghz-messages .layout>.panel{min-height:480px}
+body.ghz-messages .chat{display:flex;flex-direction:column;min-height:480px}
+body.ghz-messages .feed{flex:1;min-height:260px}
+body.ghz-wallet .wrap{max-width:1040px;padding:30px 18px 112px}
+body.ghz-wallet .wrap>h1{font-size:clamp(26px,4vw,36px);margin-bottom:8px;color:#f8dfa5}
+body.ghz-wallet .balance{min-height:190px;display:flex;flex-direction:column;justify-content:center;position:relative;overflow:hidden}
+body.ghz-wallet .balance:after{content:"G";position:absolute;left:7%;top:50%;transform:translateY(-50%);font-size:190px;font-weight:900;color:rgba(255,255,255,.07);pointer-events:none}
+body.ghz-wallet .balance>*{position:relative;z-index:1}
+body.ghz-wallet .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+body.ghz-wallet .card{padding:22px!important}
+.ghz-bottom-nav{display:none}
+@media(max-width:720px){
+ .ghz-bottom-nav{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;z-index:40;bottom:0;left:0;right:0;padding:8px 8px calc(8px + env(safe-area-inset-bottom));background:rgba(12,8,21,.94);border-top:1px solid rgba(237,200,117,.24);backdrop-filter:blur(18px);box-shadow:0 -10px 35px rgba(0,0,0,.3)}
+ .ghz-bottom-nav a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:#c9bad8!important;font-size:10px;text-decoration:none;min-height:46px}
+ .ghz-bottom-nav a span{font-size:19px;color:#f0d18a;line-height:1.1}
+ .ghz-bottom-nav a b{font-size:10px;font-weight:600}
+ body.ghz-home .wrap,body.ghz-profile main,body.ghz-messages main,body.ghz-wallet .wrap{padding-bottom:112px!important}
+ body.ghz-messages .layout{grid-template-columns:1fr}
+ body.ghz-messages .layout>.panel{min-height:300px}
+ body.ghz-messages .chat{min-height:420px}
+ body.ghz-wallet .grid{grid-template-columns:1fr}
+}

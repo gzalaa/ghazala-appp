@@ -29,7 +29,7 @@ button{border:0;border-radius:12px;padding:0 17px;background:linear-gradient(120
 
 <link rel="stylesheet" href="assets/ghazala-unified.css?v=3">
 </head>
-<body>
+<body class="ghz-messages">
 <header><div class="logo">غزالة<small>GHAZALA</small></div><a class="back" href="index.html">العودة للتطبيق ←</a></header>
 <main><section class="message-hub"><div class="hub-title"><div><h1>الرسائل</h1><span>تواصل مع أصدقائك داخل غزالة</span></div><input id="messageSearch" type="search" placeholder="ابحث عن صديق أو محادثة..." aria-label="بحث"></div><div class="hub-shortcuts"><button type="button" data-hub="requests"><span class="hub-icon requests">♧</span><b>طلبات الصداقة</b><small id="requestCount">—</small></button><button type="button" data-hub="notifications"><span class="hub-icon notifications">♟</span><b>الإشعارات</b><small id="notificationCount">—</small></button><button type="button" data-hub="events"><span class="hub-icon events">📣</span><b>الفعاليات</b><small>قريبًا</small></button><button type="button" data-hub="visitors"><span class="hub-icon visitors">♙</span><b>الزوار</b><small>قريبًا</small></button></div></section><div class="layout">
 <section class="panel"><div class="panel-title"><h2>الرسائل الخاصة</h2><span class="sub">محادثاتك وأصدقاؤك</span></div><div id="conversationList" class="list"><div class="empty">جارٍ تحميل المحادثات...</div></div></section>
@@ -157,4 +157,4 @@ async function showNotifications(){
 document.querySelectorAll("[data-hub]").forEach(btn=>btn.addEventListener("click",()=>{document.querySelectorAll("[data-hub]").forEach(x=>x.classList.toggle("active",x===btn));const key=btn.dataset.hub;if(key==="requests")showFriendRequests();else if(key==="notifications")showNotifications();else if(key==="events")hubEmpty("مساحة الفعاليات قيد التجهيز في غزالة.");else if(key==="visitors")hubEmpty("سجل الزوار قيد التجهيز في غزالة.");}));
 $("messageSearch").addEventListener("input",()=>{const q=$("messageSearch").value.trim().toLowerCase();$("conversationList").querySelectorAll("[data-conv],[data-friend]").forEach(el=>el.style.display=el.textContent.toLowerCase().includes(q)?"":"none")});
 </script>
-</body></html>
+<nav class="ghz-bottom-nav" aria-label="التنقل الرئيسي"><a href="index.html"><span>⌂</span><b>الرئيسية</b></a><a href="messages.html"><span>✉</span><b>الرسائل</b></a><a href="wallet.html"><span>◉</span><b>المحفظة</b></a><a href="vip.html"><span>♛</span><b>VIP</b></a><a href="profile.html"><span>◎</span><b>حسابي</b></a></nav></body></html>
