@@ -25,11 +25,12 @@ let liveRoom=null,mediaMic=true,mediaCamera=true,displayName="عضو";
 const setStatus=(s)=>$("status").textContent=s;
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function addTrack(track,participant,isLocal=false){
+ if(track.kind===Track.Kind.Audio){const el=track.attach();el.autoplay=true;el.style.display="none";document.body.appendChild(el);audioEls.add(el);return}
  const tile=document.createElement("div");tile.className="tile";tile.dataset.identity=participant.identity;
  const media=track.attach();if(track.kind===Track.Kind.Video){media.autoplay=true;media.playsInline=true;media.muted=isLocal;}
  tile.appendChild(media);const name=document.createElement("span");name.className="name";name.textContent=(participant.name||participant.identity)+(isLocal?" (أنت)":"");tile.appendChild(name);$("videoGrid").appendChild(tile);
 }
-function removeTrack(track){track.detach().forEach(el=>el.remove());}
+function removeTrack(track){track.detach().forEach(el=>{audioEls.delete(el);el.remove()})}
 function renderParticipants(){
  if(!liveRoom){$("participants").textContent="لم يتم الاتصال بعد.";return}
  const items=[liveRoom.localParticipant,...Array.from(liveRoom.remoteParticipants.values())];
@@ -61,19 +62,19 @@ async function connect(){
   liveRoom.on(RoomEvent.ParticipantDisconnected,renderParticipants);
   liveRoom.on(RoomEvent.Disconnected,()=>{setStatus("انقطع الاتصال");$("connectBtn").disabled=false;renderParticipants()});
   await liveRoom.connect(data.serverUrl,data.token);
-  await liveRoom.localParticipant.setMicrophoneEnabled(true);
-  await liveRoom.localParticipant.setCameraEnabled(true);
+  canPublish=!!data.canPublish;
+  if(canPublish){await liveRoom.localParticipant.setMicrophoneEnabled(true);await liveRoom.localParticipant.setCameraEnabled(true);}
   for(const publication of liveRoom.localParticipant.videoTrackPublications.values())if(publication.track)addTrack(publication.track,liveRoom.localParticipant,true);
   for(const publication of liveRoom.remoteParticipants.values())for(const trackPub of publication.trackPublications.values())if(trackPub.track)addTrack(trackPub.track,publication,false);
-  $("micBtn").disabled=false;$("cameraBtn").disabled=false;$("leaveBtn").disabled=false;
+  $("micBtn").disabled=!canPublish;$("cameraBtn").disabled=!canPublish;$("leaveBtn").disabled=false;
   $("micBtn").textContent="كتم الميكروفون";$("cameraBtn").textContent="إيقاف الكاميرا";
-  setStatus("● متصل بالبث");$("notice").textContent="أنت متصل الآن بالغرفة المباشرة.";
+  setStatus(canPublish?"● متصل بالبث":"● متصل للمشاهدة");$("notice").textContent=canPublish?"أنت متصل الآن ويمكنك تشغيل الكاميرا والميكروفون.":"أنت متصل كمشاهد. احجز مقعدًا في الغرفة لتشغيل الكاميرا والميكروفون.";
   renderParticipants();
  }catch(e){setStatus("تعذر الاتصال");$("notice").textContent="تعذر بدء البث: "+e.message;$("notice").classList.add("error");$("connectBtn").disabled=false}
 }
-async function toggleMic(){if(!liveRoom)return;mediaMic=!mediaMic;await liveRoom.localParticipant.setMicrophoneEnabled(mediaMic);$("micBtn").textContent=mediaMic?"كتم الميكروفون":"تشغيل الميكروفون"}
-async function toggleCamera(){if(!liveRoom)return;mediaCamera=!mediaCamera;await liveRoom.localParticipant.setCameraEnabled(mediaCamera);$("cameraBtn").textContent=mediaCamera?"إيقاف الكاميرا":"تشغيل الكاميرا"}
-async function leave(){if(liveRoom){await liveRoom.disconnect();liveRoom=null}$("videoGrid").innerHTML='<div class="tile"><div class="placeholder">غادرت البث</div></div>';$("micBtn").disabled=true;$("cameraBtn").disabled=true;$("leaveBtn").disabled=true;$("connectBtn").disabled=false;setStatus("غير متصل");renderParticipants()}
+async function toggleMic(){if(!liveRoom||!canPublish)return;mediaMic=!mediaMic;await liveRoom.localParticipant.setMicrophoneEnabled(mediaMic);$("micBtn").textContent=mediaMic?"كتم الميكروفون":"تشغيل الميكروفون"}
+async function toggleCamera(){if(!liveRoom||!canPublish)return;mediaCamera=!mediaCamera;await liveRoom.localParticipant.setCameraEnabled(mediaCamera);$("cameraBtn").textContent=mediaCamera?"إيقاف الكاميرا":"تشغيل الكاميرا"}
+async function leave(){if(liveRoom){await liveRoom.disconnect();liveRoom=null}audioEls.forEach(el=>el.remove());audioEls.clear();canPublish=false;$("videoGrid").innerHTML='<div class="tile"><div class="placeholder">غادرت البث</div></div>';$("micBtn").disabled=true;$("cameraBtn").disabled=true;$("leaveBtn").disabled=true;$("connectBtn").disabled=false;setStatus("غير متصل");renderParticipants()}
 $("connectBtn").addEventListener("click",connect);$("micBtn").addEventListener("click",toggleMic);$("cameraBtn").addEventListener("click",toggleCamera);$("leaveBtn").addEventListener("click",leave);
 window.addEventListener("beforeunload",()=>{liveRoom?.disconnect()});
 await loadRoom();
