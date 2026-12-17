@@ -6,7 +6,8 @@
  const safe=(()=>{try{const u=new URL(effect.asset_url);return ["https:","http:"].includes(u.protocol)?u.href:""}catch{return ""}})();
  if(!safe)return;
  $("entranceEffectImage").src=safe;
- $("entranceEffectCaption").textContent="دخول مميز";
+ $("entranceEffectImage").alt=effect.name_ar||"مؤثر دخول";
+ $("entranceEffectCaption").textContent=effect.name_ar||"دخول مميز";
  $("entranceEffectOverlay").classList.remove("hidden");
  window.setTimeout(()=>$("entranceEffectOverlay").classList.add("hidden"),3300);
 }
