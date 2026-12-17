@@ -61,3 +61,13 @@ The Supabase critical-severity security check returned no findings after the mig
 - The platform video feature flag is currently **disabled**. No video session can start until Super Admin enables it.
 - LiveKit credentials are not yet configured. Set these Edge Function secrets in Supabase before testing: `LIVEKIT_URL`, `LIVEKIT_API_KEY`, and `LIVEKIT_API_SECRET`. Keep them server-side only. The Supabase Edge Function runtime provides `SUPABASE_URL`, `SUPABASE_ANON_KEY`, and `SUPABASE_SERVICE_ROLE_KEY`.
 - Until those secrets are set and a two-device test succeeds, multi-user media is **implemented in code but not operationally verified**. Do not announce video broadcasting as launched.
+
+## Video-room access and code audit — 2026-12-17
+
+- Confirmed the media-token Edge Function issues subscribe-capable tokens to authenticated users for public video rooms even when they do not own or occupy a seat. Publishing remains limited to the room owner or a seated member.
+- Private/password-protected rooms still require owner/seat membership; the token service rejects other users.
+- Audited the video page and fixed missing JavaScript state declarations for `canPublish` and `audioEls`, which previously caused runtime errors during audio-track handling and permission setup.
+- Added cleanup of participant video tiles when a participant's video track is unpublished.
+- Confirmed the database flag `video_rooms_enabled` is currently `false`. It was deliberately not enabled; video-room creation and joining remain blocked until the platform administrator activates it.
+- LiveKit server credentials and a two-device end-to-end test remain outstanding. Therefore viewer permissions are implemented in the token logic, but live video is not yet operationally verified.
+- Note: room chat RLS currently limits reading messages to the room owner or seated users; a public video viewer may not be able to read room chat until the chat access model is deliberately updated.
