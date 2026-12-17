@@ -252,3 +252,29 @@ body.ghz-wallet .card{padding:22px!important}
  body.ghz-messages .chat{min-height:420px}
  body.ghz-wallet .grid{grid-template-columns:1fr}
 }
+
+/* Dedicated room, VIP and control-center page layouts */
+body.ghz-vip .wrap{padding-bottom:100px!important}
+body.ghz-vip .head{padding:16px 18px;margin-bottom:18px;border:1px solid var(--ghz-line);border-radius:24px;background:linear-gradient(115deg,rgba(58,37,76,.9),rgba(17,11,28,.96))}
+body.ghz-vip #app>.panel:first-child{padding:24px!important}
+body.ghz-vip .tabs{padding:8px;border:1px solid var(--ghz-line);border-radius:18px;background:rgba(9,6,18,.5)}
+body.ghz-vip .panel{padding:20px!important}
+body.ghz-auth{display:grid;place-items:center;padding:24px 14px;min-height:100vh}
+body.ghz-auth main.card{width:min(480px,100%);padding:clamp(24px,5vw,42px)!important;border:1px solid var(--ghz-line)!important;border-radius:30px!important;background:linear-gradient(150deg,rgba(38,25,57,.97),rgba(13,9,22,.98))!important;box-shadow:0 28px 90px rgba(0,0,0,.48)!important}
+body.ghz-auth .logo{text-align:center;font-size:34px;margin-bottom:26px}
+body.ghz-auth form{display:grid;gap:14px}
+body.ghz-auth label{display:grid;gap:8px;color:#e8d9f2;font-size:13px}
+body.ghz-auth input{min-height:48px;padding:12px 14px}
+body.ghz-room .wrap{max-width:1120px;padding-bottom:36px}
+body.ghz-room .room-topbar{position:sticky;top:8px;z-index:8;backdrop-filter:blur(18px);background:rgba(15,10,26,.84)!important;box-shadow:0 12px 32px rgba(0,0,0,.22)}
+body.ghz-room .room-info-card{display:grid;grid-template-columns:112px minmax(0,1fr) auto;align-items:center;gap:16px;padding:16px!important;margin:14px 0 18px;background:linear-gradient(120deg,rgba(47,30,66,.96),rgba(17,11,28,.98))!important}
+body.ghz-room .room-info-card .room-cover{width:112px;height:96px;border-radius:18px;object-fit:cover}
+body.ghz-room .room-info-meta{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+body.ghz-room .stage{padding:clamp(14px,3vw,26px)!important}
+body.ghz-admin .side{box-shadow:12px 0 45px rgba(0,0,0,.24)}
+body.ghz-admin .main{max-width:1500px}
+@media(max-width:720px){
+ body.ghz-room .room-info-card{grid-template-columns:76px minmax(0,1fr);gap:11px}
+ body.ghz-room .room-info-card .room-cover{width:76px;height:76px}
+ body.ghz-room .room-edit-actions{grid-column:1/-1;display:flex;gap:8px}
+}
