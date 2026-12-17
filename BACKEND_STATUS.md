@@ -118,3 +118,6 @@ The Supabase critical-severity security check returned no findings after the mig
 - Owner-only wallet values remain loaded directly from the owner's RLS-protected wallet row.
 - The profile's own gift history and active achievements are now rendered from database records. The frame inventory is not yet represented by a database table, so the frame tab remains explicitly marked as not connected.
 - Visitor-profile and follow flows are wired but still need testing with two real accounts.
+
+- Added a Super Admin-only control in `admin.html` to enable/disable `video_rooms_enabled`. The browser update is protected by the existing database RLS policy, records `updated_by`, and writes an audit event through `write_admin_audit_event`. The control is not shown to other staff roles.
+- The video feature remains disabled in the database until a Super Admin deliberately presses the control and confirms the change.
