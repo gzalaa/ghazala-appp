@@ -71,3 +71,16 @@ The Supabase critical-severity security check returned no findings after the mig
 - Confirmed the database flag `video_rooms_enabled` is currently `false`. It was deliberately not enabled; video-room creation and joining remain blocked until the platform administrator activates it.
 - LiveKit server credentials and a two-device end-to-end test remain outstanding. Therefore viewer permissions are implemented in the token logic, but live video is not yet operationally verified.
 - Note: room chat RLS currently limits reading messages to the room owner or seated users; a public video viewer may not be able to read room chat until the chat access model is deliberately updated.
+
+## Public room viewers, chat, and video routing audit — 2026-12-17
+
+- Applied Supabase migration `ghazala_public_room_viewer_chat_access`.
+- Added `private.can_participate_room_chat(uuid)`: authenticated users can read/send chat in live public rooms that have no password; private or password-protected rooms still require the owner or a seated member. Suspended accounts are blocked from reading and sending chat.
+- Updated `ghazala_send_room_message` to use the same room-access rule and preserve the per-room chat mute check and 1,000-character limit.
+- Updated the room-message SELECT policy to match that access rule, enabling Realtime chat updates for eligible viewers.
+- Added a chat panel to `video-room.html`, including message history, send action, mute handling, and Realtime refresh. Voice-room chat copy now clarifies that public-room viewers can participate.
+- Fixed `room-create.html`: newly created video rooms now route to `video-room.html`; voice rooms continue to route to `room.html`.
+- Updated `ghazala-media-token` to version 4. LiveKit data-channel publishing is now limited to users who can publish media; viewer tokens remain subscribe-only.
+- Re-verified the video page's chat initialization and Realtime subscriptions, the create-page video route, and the room-message RLS policy.
+- Supabase critical-severity checks returned no findings after the migration. Warning-level performance/security findings remain and need a deliberate, function-by-function review; no broad permission revocations were made.
+- Video feature flag remains disabled, and LiveKit secrets are still not configured. No real broadcast or two-device test has been claimed.
