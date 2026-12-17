@@ -13,7 +13,7 @@
 <div id="app" class="hidden">
 <section class="panel"><h3>البحث عن حساب</h3><div class="row"><input id="query" placeholder="ابحث بالـ UUID أو اسم المستخدم"><button id="searchBtn">بحث</button></div><div id="users" class="muted">اكتب UUID أو اسم المستخدم لبدء البحث.</div></section>
 <section class="panel"><h3>إجراء على الحساب المحدد</h3><div id="selected" class="muted">اختر حسابًا من نتائج البحث أولًا.</div>
-<div class="grid" style="margin-top:12px"><div><label class="muted">نوع الإجراء</label><select id="action"><option value="warning">إنذار الحساب</option><option value="avatar_remove">إزالة الصورة الشخصية وحظر رابطها</option><option value="permanent_ban_request">طلب حظر نهائي — يحتاج موافقة SUPER ADMIN</option></select></div><div><label class="muted">رابط الدليل (اختياري)</label><input id="evidence" placeholder="رابط صورة أو دليل محفوظ"></div></div>
+<div class="grid" style="margin-top:12px"><div><label class="muted">نوع الإجراء</label><select id="action"><option value="warning">إنذار الحساب</option><option value="temporary_suspend">حظر مؤقت للحساب</option><option value="avatar_remove">إزالة الصورة الشخصية وحظر رابطها</option><option value="permanent_ban_request">طلب حظر نهائي — يحتاج موافقة SUPER ADMIN</option></select></div><div><label class="muted">مدة الحظر المؤقت</label><select id="duration"><option value="1440">يوم واحد — 24 ساعة</option><option value="2880">يومان</option><option value="4320">3 أيام</option><option value="10080">أسبوع — 7 أيام</option><option value="20160">أسبوعان</option><option value="43200">شهر — 30 يومًا</option></select><div style="height:8px"></div><label class="muted">رابط الدليل (اختياري)</label><input id="evidence" placeholder="رابط صورة أو دليل محفوظ"></div></div>
 <textarea id="reason" rows="3" placeholder="سبب الإجراء — 5 أحرف على الأقل" style="width:100%;margin-top:10px"></textarea>
 <div class="row" style="margin-top:10px"><button id="applyBtn">تسجيل الإجراء</button><span class="muted">كل إجراء يسجل باسم الموظف ووقته وسببه.</span></div><div id="actionStatus" class="status"></div></section>
 <section class="panel"><div class="row" style="justify-content:space-between"><h3>قائمة البلاغات</h3><button id="reloadReports">تحديث البلاغات</button></div><div id="reports" class="tablewrap muted">جارٍ التحميل...</div></section>
@@ -43,18 +43,18 @@ async function search(){
  if(error){$("users").textContent="تعذر البحث: "+error.message;return}
  if(!data?.length){$("users").textContent="لا توجد نتائج.";return}
  $("users").innerHTML=data.map(u=>'<div class="result row"><div style="flex:1"><b>'+esc(u.display_name)+'</b><div class="meta">'+esc(u.id)+' · '+esc(u.role)+' · '+(u.is_suspended?'موقوف':'نشط')+'</div></div><button data-pick="'+esc(u.id)+'">اختيار</button></div>').join("");
- $("users").querySelectorAll("[data-pick]").forEach(b=>b.onclick=()=>{selected=data.find(u=>u.id===b.dataset.pick);$("selected").innerHTML="<b>"+esc(selected.display_name)+"</b><div class='meta'>"+esc(selected.id)+" · "+esc(selected.role)+" · "+(selected.is_suspended?"موقوف":"نشط")+"</div>"+(selected.avatar_url?'<img class="avatar" src="'+esc(selected.avatar_url)+'" alt="الصورة الحالية">':"<div class='muted'>لا توجد صورة شخصية</div>");$("actionStatus").textContent=""});
+ $("users").querySelectorAll("[data-pick]").forEach(b=>b.onclick=()=>{selected=data.find(u=>u.id===b.dataset.pick);$("selected").innerHTML="<b>"+esc(selected.display_name)+"</b><div class='meta'>"+esc(selected.id)+" · "+esc(selected.role)+" · "+(selected.is_suspended?"محظور حتى "+esc(selected.suspended_until||"—")+" — السبب: "+esc(selected.suspension_reason||"—"):"نشط")+"</div>"+(selected.avatar_url?'<img class="avatar" src="'+esc(selected.avatar_url)+'" alt="الصورة الحالية">':"<div class='muted'>لا توجد صورة شخصية</div>");$("actionStatus").textContent=""});
 }
 async function apply(){
  if(!selected){$("actionStatus").textContent="اختر حسابًا أولًا.";return}
- const reason=$("reason").value.trim(),action=$("action").value,evidence=$("evidence").value.trim();
+ const reason=$("reason").value.trim(),action=$("action").value,evidence=$("evidence").value.trim(),duration=action==="temporary_suspend"?Number($("duration").value):null;
  if(reason.length<5){$("actionStatus").textContent="اكتب سببًا لا يقل عن 5 أحرف.";return}
  if(!confirm("تأكيد تسجيل الإجراء على "+selected.display_name+"؟"))return;
  $("applyBtn").disabled=true;
- const {data,error}=await supabase.rpc("cs_apply_action",{p_target_user_id:selected.id,p_action_type:action,p_reason:reason,p_duration_minutes:null,p_evidence_url:evidence||null});
+ const {data,error}=await supabase.rpc("cs_apply_action",{p_target_user_id:selected.id,p_action_type:action,p_reason:reason,p_duration_minutes:duration,p_evidence_url:evidence||null});
  $("applyBtn").disabled=false;
  if(error){$("actionStatus").textContent="تعذر تنفيذ الإجراء: "+error.message;return}
- $("actionStatus").textContent=action==="permanent_ban_request"?"تم إرسال طلب الحظر النهائي للموافقة العليا.":action==="avatar_remove"?"تمت إزالة الصورة الحالية وإضافة رابطها لقائمة الصور المرفوضة.":"تم تسجيل الإنذار.";
+ $("actionStatus").textContent=action==="permanent_ban_request"?"تم إرسال طلب الحظر النهائي للموافقة العليا.":action==="avatar_remove"?"تمت إزالة الصورة الحالية وإضافة رابطها لقائمة الصور المرفوضة.":action==="temporary_suspend"?"تم حظر الحساب مؤقتًا للمدة المحددة، وسيُرفع الحظر تلقائيًا عند انتهائها.":"تم تسجيل الإنذار.";
  $("reason").value="";await search();await loadReports();
 }
 async function loadReports(){
