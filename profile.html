@@ -128,7 +128,6 @@ async function loadTab(name){
   if(ids.length){const {data:gifts}=await supabase.from("gifts").select("id,name_ar").in("id",ids);(gifts||[]).forEach(g=>names[g.id]=g.name_ar)}
   $("tabContent").innerHTML="<h3>الهدايا المستلمة</h3>"+((data||[]).length?'<div class="gift-grid">'+data.map(x=>'<div class="gift">🎁<span>'+String(names[x.gift_id]||"هدية")+' × '+x.quantity+'<br>'+fmt(x.total_coins)+' 🪙</span></div>').join("")+'</div>':'<p class="empty-note">لم تصلك هدايا بعد.</p>');
  }else if(name==="store"){
-  if(!isOwner){$("tabContent").innerHTML="<h3>متجر غزالة</h3><p class='empty-note'>المتجر متاح للحسابات المسجلة فقط.</p>";return}
   const {data:items,error}=await supabase.from("store_items").select("id,item_type,item_code,name_ar,name_en,coin_price,asset_url").eq("is_active",true).neq("item_type","entrance_effect").order("created_at",{ascending:true});
   if(error){showError("تعذر تحميل المتجر: "+error.message);return}
   const escHtml=s=>String(s??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
