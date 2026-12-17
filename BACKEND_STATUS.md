@@ -56,7 +56,8 @@ The Supabase critical-severity security check returned no findings after the mig
 
 - Deployed Supabase Edge Function `ghazala-media-token` (JWT verification enabled).
 - The function authenticates the Supabase user, checks suspension status, verifies the room is live and matches the requested mode, requires owner/seat membership, and only issues video tokens when `video_rooms_enabled` is enabled.
-- The browser video page now uses LiveKit Client SDK, requests a short-lived room token from the Edge Function, and provides participant video/audio tracks, microphone mute, camera toggle, and leave controls. Viewers receive subscribe-only tokens; seated users/owners can publish.\n- Voice rooms now use the same authenticated LiveKit token service for live audio, with join/listen, microphone mute, and leave controls. The seat mute indicator is synchronized through a self-only database RPC.
+- The browser video page now uses LiveKit Client SDK, requests a short-lived room token from the Edge Function, and provides participant video/audio tracks, microphone mute, camera toggle, and leave controls. Viewers receive subscribe-only tokens; seated users/owners can publish.
+- Voice rooms now use the same authenticated LiveKit token service for live audio, with join/listen, microphone mute, and leave controls. The seat mute indicator is synchronized through a self-only database RPC.
 - The room directory routes video rooms to `video-room.html?id=...`; voice rooms continue to `room.html?id=...`.
 - The platform video feature flag is currently **disabled**. No video session can start until Super Admin enables it.
 - LiveKit credentials are not yet configured. Set these Edge Function secrets in Supabase before testing: `LIVEKIT_URL`, `LIVEKIT_API_KEY`, and `LIVEKIT_API_SECRET`. Keep them server-side only. The Supabase Edge Function runtime provides `SUPABASE_URL`, `SUPABASE_ANON_KEY`, and `SUPABASE_SERVICE_ROLE_KEY`.
@@ -130,3 +131,13 @@ The Supabase critical-severity security check returned no findings after the mig
 - `auth.html` now invokes that Edge Function automatically after the requested email signs in, and displays the admin link only after the response user ID and role match the signed-in user.
 - The account still must be registered and email-confirmed by its owner. Never insert directly into `auth.users`, request a password in chat, or manually grant the role to an unverified identity.
 - The `video_rooms_enabled` feature flag remains false. The auth flow and bootstrap have not yet been exercised with a real account.
+
+
+## Room UI and Realtime audit — 2026-12-17
+
+- Audited `auth.html`, `index.html`, `room-create.html`, `room.html`, and `supabase.js` against the live Supabase schema.
+- Confirmed the create-room page calls the existing `ghazala_create_room_with_mode` RPC with the correct arguments. The database enforces the allowed seat counts and keeps video-room creation blocked while `video_rooms_enabled` is false.
+- Fixed a literal backslash-n sequence in `room.html` that appeared between JavaScript function declarations and could prevent the module script from parsing. GitHub commit: `ef99650b37be5440f362ba8dd8e1c602e4fae5dc`.
+- Found that `room.html` subscribed to Realtime changes for `room_moderators`, but that table was missing from the `supabase_realtime` publication. Applied migration `add_room_moderators_to_realtime` and verified the table is now included.
+- Confirmed authenticated-only execution grants for the room creation, seat claim, room chat, and microphone-state RPCs; no anonymous execution grant was found for these functions.
+- Confirmed room seats and room messages are in Realtime. Real sign-in, room creation, multi-user chat, and audio behavior still require authenticated test accounts; LiveKit secrets and two-device testing remain outstanding.
