@@ -63,7 +63,14 @@ const $=id=>document.getElementById(id);
 const safeUrl=value=>{try{const u=new URL(value);return ["https:","http:"].includes(u.protocol)?u.href:""}catch{return ""}};
 function setText(id,value){$(id).textContent=value}
 function fmt(value){return Number(value||0).toLocaleString("en-US")}
-function setAvatar(url){const safe=safeUrl(url);$("avatar").innerHTML=safe?'<img alt="الصورة الشخصية" src="'+safe.replace(/"/g,"&quot;")+'" style="width:100%;height:100%;object-fit:cover;border-radius:50%">':"👤"}
+function setAvatar(url){
+ const safe=safeUrl(url),frame=isOwner?equippedCosmetics.find(x=>x.item_type==="frame"):null,frameUrl=safeUrl(frame?.asset_url||"");
+ const el=$("avatar");
+ el.style.backgroundImage=frameUrl?'url("'+frameUrl.replace(/["\\]/g,"\\function setAvatar(url){const safe=safeUrl(url);$("avatar").innerHTML=safe?'<img alt="الصورة الشخصية" src="'+safe.replace(/"/g,"&quot;")+'" style="width:100%;height:100%;object-fit:cover;border-radius:50%">':"👤"}")+'")':"";
+ el.style.backgroundSize="contain";el.style.backgroundPosition="center";el.style.backgroundRepeat="no-repeat";
+ el.style.border=frameUrl?"0":"4px solid #211932";
+ el.innerHTML=safe?'<img alt="الصورة الشخصية" src="'+safe.replace(/"/g,"&quot;")+'" style="width:'+(frameUrl?"72%":"100%")+';height:'+(frameUrl?"72%":"100%")+';object-fit:cover;border-radius:50%">':"👤";
+}
 function showError(text){$("tabContent").innerHTML='<p class="empty-note">'+text+'</p>'}
 function setMode(next){isOwner=next==="owner";$("privateWallet").style.display=isOwner?"grid":"none";$("editButton").style.display=isOwner?"block":"none";$("followButton").hidden=isOwner;$("profileModeLabel").textContent=isOwner?"ملفك الشخصي":"الملف الشخصي للزائر";}
 function openEditor(){$("nameInput").value=currentProfile.display_name||"";$("bioInput").value=currentProfile.bio||"";$("avatarInput").value=currentProfile.avatar_url||"";$("editPreview").textContent=$("nameInput").value;$("editor").classList.add("show")}
