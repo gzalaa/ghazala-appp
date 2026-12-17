@@ -4,7 +4,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#100d20"><title>دخول غزالة | GHAZALA</title>
 <style>
-*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:18px;background:radial-gradient(ellipse at 50% 0,#49305c,transparent 55%),#100d20;color:#fff;font-family:Tahoma,Arial,sans-serif}.card{width:min(440px,100%);background:#211a35;border:1px solid #ffffff20;border-radius:24px;padding:26px;box-shadow:0 20px 60px #0005}.logo{text-align:center;color:#e9bd69;font-size:29px;font-weight:900}.logo small{display:block;color:#fff;font-size:10px;letter-spacing:5px}.tabs{display:flex;gap:8px;margin:25px 0 18px}.tabs button{flex:1;border:1px solid #ffffff22;background:#ffffff0b;color:#ddd;border-radius:12px;padding:11px;cursor:pointer}.tabs button.active{border-color:#e9bd69;color:#e9bd69;background:#e9bd6918}label{display:block;color:#b9afc9;font-size:12px;margin:13px 0}input{display:block;width:100%;margin-top:7px;padding:13px;border:1px solid #ffffff22;border-radius:11px;background:#120e20;color:white;font:inherit}.submit{width:100%;border:0;border-radius:12px;padding:13px;margin-top:10px;background:linear-gradient(120deg,#f5d99b,#e9bd69);font-weight:bold;cursor:pointer}.submit:disabled{opacity:.6;cursor:wait}.note{font-size:11px;color:#b9afc9;line-height:1.8;text-align:center;margin:17px 0 0}.message{display:none;margin-top:15px;padding:12px;border-radius:11px;font-size:12px;line-height:1.8;background:#ffffff10;color:#f5d99b}.message.show{display:block}.message.error{color:#ffb0bf;background:#ff6b8314}a{display:block;text-align:center;color:#e9bd69;text-decoration:none;font-size:12px;margin-top:17px}.signed{display:none;text-align:center}.signed.show{display:block}.signed p{color:#c8bdd5;line-height:1.8;font-size:13px}.secondary{border:1px solid #ffffff25;background:#ffffff0b;color:white;border-radius:12px;padding:11px 18px;cursor:pointer}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:18px;background:radial-gradient(ellipse at 50% 0,#49305c,transparent 55%),#100d20;color:#fff;font-family:Tahoma,Arial,sans-serif}.card{width:min(440px,100%);background:#211a35;border:1px solid #ffffff20;border-radius:24px;padding:26px;box-shadow:0 20px 60px #0005}.logo{text-align:center;color:#e9bd69;font-size:29px;font-weight:900}.logo small{display:block;color:#fff;font-size:10px;letter-spacing:5px}.tabs{display:flex;gap:8px;margin:25px 0 18px}.tabs button{flex:1;border:1px solid #ffffff22;background:#ffffff0b;color:#ddd;border-radius:12px;padding:11px;cursor:pointer}.tabs button.active{border-color:#e9bd69;color:#e9bd69;background:#e9bd6918}label{display:block;color:#b9afc9;font-size:12px;margin:13px 0}input{display:block;width:100%;margin-top:7px;padding:13px;border:1px solid #ffffff22;border-radius:11px;background:#120e20;color:white;font:inherit}.submit{width:100%;border:0;border-radius:12px;padding:13px;margin-top:10px;background:linear-gradient(120deg,#f5d99b,#e9bd69);font-weight:bold;cursor:pointer}.submit:disabled{opacity:.6;cursor:wait}.note{font-size:11px;color:#b9afc9;line-height:1.8;text-align:center;margin:17px 0 0}.message{display:none;margin-top:15px;padding:12px;border-radius:11px;font-size:12px;line-height:1.8;background:#ffffff10;color:#f5d99b}.message.show{display:block}.message.error{color:#ffb0bf;background:#ff6b8314}a{display:block;text-align:center;color:#e9bd69;text-decoration:none;font-size:12px;margin-top:17px}.account-link{padding:12px;border:1px solid #e9bd6966;border-radius:12px;background:#e9bd6918}.signed{display:none;text-align:center}.signed.show{display:block}.signed p{color:#c8bdd5;line-height:1.8;font-size:13px}.secondary{border:1px solid #ffffff25;background:#ffffff0b;color:white;border-radius:12px;padding:11px 18px;cursor:pointer}
 </style>
 </head>
 <body>
@@ -96,29 +96,27 @@ async function showSignedIn(user) {
   $("authView").hidden = true;
   $("signedView").classList.add("show");
   $("userEmail").textContent = user?.email || "تم تسجيل الدخول";
+  const appLink=document.createElement("a");
+  appLink.href="index.html";appLink.textContent="دخول التطبيق العادي";appLink.className="account-link";
+  $("signedView").append(appLink);
   try {
-    const { data: profile, error: profileError } = await supabase.from("profiles").select("role").eq("id", user.id).maybeSingle();
-    if (profileError) throw profileError;
-    if (profile?.role === "agency_owner") { location.replace("partner.html"); return; }
-  } catch (error) { message("تم تسجيل الدخول، لكن تعذر تحديد لوحة الحساب: " + String(error?.message || error), true); return; }
-  if ((user?.email || "").toLowerCase() !== "ahmedtonny88@gmail.com") return;
-  const status = document.createElement("p");
-  status.className = "note";
-  status.textContent = "جارٍ التحقق من إعداد حساب الإدارة...";
-  $("signedView").append(status);
-  try {
-    const { data, error } = await supabase.functions.invoke("bootstrap-first-super-admin");
-    if (error) throw error;
-    if (!data?.success || data?.user_id !== user.id || data?.role !== "super_admin") {
-      throw new Error(data?.error || "لم يتم تأكيد إعداد حساب الإدارة.");
+    const {data:profile,error:profileError}=await supabase.from("profiles").select("role,account_code").eq("id",user.id).maybeSingle();
+    if(profileError)throw profileError;
+    if(profile?.account_code){const id=document.createElement("p");id.className="note";id.textContent="رقم حسابك في غزالة: "+profile.account_code;$("signedView").append(id);}
+    const {data:ctx,error:ctxError}=await supabase.rpc("get_my_staff_session_context");
+    if(ctxError)throw ctxError;
+    if(ctx?.is_staff){
+      const adminLink=document.createElement("a");
+      adminLink.href=ctx.department==="vip"?"vip.html":"admin.html";
+      adminLink.textContent=ctx.department==="vip"?"فتح قسم VIP للتحكم":"فتح لوحة التحكم الإدارية";
+      adminLink.className="account-link";
+      $("signedView").append(adminLink);
     }
-    status.textContent = "تم إعداد حساب Super Admin بنجاح. افتح لوحة الإدارة.";
-    const adminLink = document.createElement("a");
-    adminLink.href = "admin.html";
-    adminLink.textContent = "فتح لوحة الإدارة";
-    status.after(adminLink);
+    if(profile?.role==="agency_owner"||profile?.role==="agency_staff"){
+      const partnerLink=document.createElement("a");partnerLink.href="partner.html";partnerLink.textContent="لوحة الوكالة";partnerLink.className="account-link";$("signedView").append(partnerLink);
+    }
   } catch (error) {
-    status.textContent = "تعذر إعداد السوبر أدمن: " + String(error?.message || "خطأ غير معروف");
+    const note=document.createElement("p");note.className="note";note.textContent="تم تسجيل الدخول، لكن تعذر تحميل صلاحيات الحساب: "+String(error?.message||error);$("signedView").append(note);
   }
 }
 $("signOutButton").addEventListener("click", async () => {
