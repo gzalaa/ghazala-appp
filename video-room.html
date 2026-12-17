@@ -30,7 +30,7 @@ function addTrack(track,participant,isLocal=false){
  const media=track.attach();if(track.kind===Track.Kind.Video){media.autoplay=true;media.playsInline=true;media.muted=isLocal;}
  tile.appendChild(media);const name=document.createElement("span");name.className="name";name.textContent=(participant.name||participant.identity)+(isLocal?" (أنت)":"");tile.appendChild(name);$("videoGrid").appendChild(tile);
 }
-function removeTrack(track){track.detach().forEach(el=>{audioEls.delete(el);el.remove()});document.querySelectorAll(".tile video").forEach(el=>{if(el.srcObject===track.mediaStreamTrack?.getSettings?.().stream)el.closest(".tile")?.remove()})}
+function removeTrack(track){track.detach().forEach(el=>{audioEls.delete(el);el.remove()})}
 function renderParticipants(){
  if(!liveRoom){$("participants").textContent="لم يتم الاتصال بعد.";return}
  const items=[liveRoom.localParticipant,...Array.from(liveRoom.remoteParticipants.values())];
