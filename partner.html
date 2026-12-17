@@ -22,7 +22,7 @@ main{max-width:1100px;margin:28px auto 70px;padding:0 16px}.top{display:flex;jus
 <div class="grid" id="summary"></div>
 <section class="card section" id="agencySection" hidden><h2>بيانات الوكالة</h2><div id="agencyDetails"></div></section>
 <section class="card section" id="manageHostsSection" hidden><h2>ربط مضيف بالوكالة</h2><p class="muted">أدخل معرّف حساب المضيف من ملفه الشخصي. لا يمكن ربط حساب تابع لوكالة أخرى.</p><div style="display:grid;gap:10px;max-width:560px"><input id="hostUserId" placeholder="معرّف حساب المضيف UUID" style="padding:12px;border-radius:10px;background:#100d20;color:white;border:1px solid #ffffff30"><input id="hostReason" placeholder="سبب الربط (5 أحرف على الأقل)" style="padding:12px;border-radius:10px;background:#100d20;color:white;border:1px solid #ffffff30"><button class="button" id="addHost">ربط المضيف</button><div class="muted" id="manageMessage"></div></div></section>
-<section class="card section" id="membersSection" hidden><h2>المضيفون والأعضاء المرتبطون بالوكالة</h2><div class="tablewrap"><table><thead><tr><th>الحساب</th><th>النوع</th><th>المستوى</th><th>الهدايا المستلمة</th><th>أرباح المضيف</th><th>إجراء</th></tr></thead><tbody id="members"></tbody></table></div></section>
+<section class="card section" id="rechargeInfo" hidden><h2>متابعة وكالة الشحن</h2><p class="state">بيانات التأمين والهدف المسجلين ظاهرة بالأعلى. سجل عمليات الشحن وعمولات الوكالة غير مفعّل بعد؛ لأن قاعدة البيانات الحالية لا تحتوي على سجل شحن خاص بالوكالات أو قواعد احتساب عمولتها. لن يتم تسجيل شحن أو تحصيل أموال من هذه اللوحة قبل اعتماد آلية الشحن والعمولة وربط بوابة الدفع.</p></section>\n<section class="card section" id="membersSection" hidden><h2>المضيفون والأعضاء المرتبطون بالوكالة</h2><div class="tablewrap"><table><thead><tr><th>الحساب</th><th>النوع</th><th>المستوى</th><th>الهدايا المستلمة</th><th>أرباح المضيف</th><th>إجراء</th></tr></thead><tbody id="members"></tbody></table></div></section>
 <section class="card section" id="hostSection" hidden><h2>لوحة المضيف</h2><div id="hostDetails"></div></section>
 <p class="notice">هذه اللوحة تعرض بيانات الحساب المرتبط فقط. بيانات الوكالة تظهر لصاحب الوكالة أو الموظف/المدير المضاف رسميًا، وبيانات المضيف تظهر لصاحب الحساب. الأرقام المعروضة تقارير فقط؛ لا يوجد هنا تنفيذ شحن أو تحويل أو سحب أموال.</p>
 </div>
@@ -43,7 +43,7 @@ async function load(){
   if(agency){
    $("title").textContent=agency.is_recharge_agency?"لوحة وكالة الشحن":"لوحة الوكالة";
    $("subtitle").textContent=agency.name||"وكالة غزالة";
-   $("agencySection").hidden=false;$("membersSection").hidden=false;$("hostSection").hidden=true;$("manageHostsSection").hidden=data.role!=="agency_owner";
+   $("agencySection").hidden=false;$("membersSection").hidden=!agency.is_recharge_agency;$("rechargeInfo").hidden=!agency.is_recharge_agency;$("hostSection").hidden=true;$("manageHostsSection").hidden=data.role!=="agency_owner"||agency.is_recharge_agency;
    $("agencyDetails").innerHTML=[
     ["اسم الوكالة",agency.name],["كود الوكالة",agency.agency_code||"غير محدد"],["الحالة",agency.status],["نوع الوكالة",agency.is_recharge_agency?"وكالة شحن":"وكالة مضيفين"],["التأمين/الإيداع المسجل",fmt(agency.deposit_egp)+" ج.م"],["هدف الشحن المسجل",fmt(agency.recharge_target_egp)+" ج.م"],["موعد الهدف",agency.target_deadline?new Date(agency.target_deadline).toLocaleString("ar-EG"):"غير محدد"]
    ].map(x=>'<div class="row"><span>'+esc(x[0])+'</span><b>'+esc(x[1])+'</b></div>').join("");
@@ -52,7 +52,7 @@ async function load(){
    $("members").innerHTML=members.length?members.map(m=>'<tr><td><a href="profile.html?id='+encodeURIComponent(m.user_id)+'">'+esc(m.display_name||"مضيف")+'</a><div class="muted">'+esc(m.user_id)+'</div></td><td>'+esc(m.member_type)+'</td><td>'+fmt(m.level)+' / VIP '+fmt(m.vip_level)+'</td><td>'+fmt(m.gifts_received_coins)+'</td><td>'+fmt(m.creator_earnings_egp)+' ج.م</td><td><button class="button removeHost" data-user="'+esc(m.user_id)+'">إزالة</button></td></tr>').join(""):'<tr><td colspan="6">لا يوجد أعضاء مرتبطون حاليًا.</td></tr>';
   }else if(host.user_id){
    $("title").textContent="لوحة المضيف";$("subtitle").textContent="متابعة الهدايا والأرباح والتارجت الشهري";
-   $("agencySection").hidden=true;$("membersSection").hidden=true;$("hostSection").hidden=false;$("manageHostsSection").hidden=true;
+   $("agencySection").hidden=true;$("membersSection").hidden=true;$("rechargeInfo").hidden=true;$("hostSection").hidden=false;$("manageHostsSection").hidden=true;
    const wallet=host.wallet||{},target=host.target_progress||{};
    $("summary").innerHTML=metric("الهدايا المستلمة",fmt(host.gifts_received_coins)+" كوينز")+metric("أرباح الهدايا المسجلة",fmt(host.creator_earnings_egp)+" ج.م")+metric("أيام التفعيل المؤهلة",fmt(host.activation_days)+" يوم")+metric("رصيد الكوينز",fmt(wallet.coin_balance)+" 🪙")+metric("رصيد الأرباح",fmt(wallet.earnings_balance_egp)+" ج.م");
    $("hostDetails").innerHTML=[
