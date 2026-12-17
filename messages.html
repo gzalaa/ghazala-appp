@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>الرسائل الخاصة | غزالة</title>
+<style>
+:root{--gold:#e9bd69;--gold2:#f5d99b;--bg:#100d19;--panel:#1c1728;--muted:#b9afc9;--line:#ffffff20}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at top,#30213c,#100d19 55%);color:#fff;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100vh}
+header{height:62px;display:flex;align-items:center;justify-content:space-between;padding:0 16px;border-bottom:1px solid var(--line);background:#100d19cc;position:sticky;top:0;z-index:5;backdrop-filter:blur(12px)}
+.logo{font-weight:1000;color:var(--gold);font-size:22px}.logo small{display:block;font-size:9px;letter-spacing:3px;text-align:center;color:#fff}
+a{color:inherit;text-decoration:none}.back{border:1px solid #e9bd6955;padding:8px 12px;border-radius:12px;color:var(--gold);font-size:12px}
+main{max-width:1050px;margin:22px auto;padding:0 14px}.layout{display:grid;grid-template-columns:330px minmax(0,1fr);gap:14px;min-height:calc(100vh - 110px)}
+.panel{background:#1c1728eF;border:1px solid var(--line);border-radius:18px;overflow:hidden;box-shadow:0 12px 40px #0003}
+.panel-title{padding:16px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}.panel-title h2{font-size:16px;margin:0;color:var(--gold2)}
+.sub{color:var(--muted);font-size:12px}.list{padding:8px;max-height:calc(100vh - 210px);overflow:auto}
+.person{display:flex;gap:11px;align-items:center;padding:11px;border-radius:13px;cursor:pointer;border:1px solid transparent}.person:hover,.person.active{background:#e9bd6914;border-color:#e9bd6944}
+.avatar{width:43px;height:43px;border-radius:50%;background:#3b2d4c;display:grid;place-items:center;overflow:hidden;flex:none;color:var(--gold);font-weight:bold}.avatar img{width:100%;height:100%;object-fit:cover}
+.person-info{min-width:0;flex:1}.person-info b{display:block;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.person-info small{display:block;color:var(--muted);font-size:11px;margin-top:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.empty{padding:24px 14px;text-align:center;color:var(--muted);font-size:13px;line-height:1.8}
+.chat{display:flex;flex-direction:column;min-height:520px}.chat-head{padding:14px 17px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px;min-height:72px}
+.chat-head b{color:var(--gold2)}.feed{flex:1;padding:16px;overflow:auto;display:flex;flex-direction:column;gap:10px;min-height:360px;max-height:calc(100vh - 280px)}
+.bubble{max-width:min(82%,520px);padding:10px 13px;border-radius:15px;background:#ffffff10;border:1px solid #ffffff14;align-self:flex-start;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.65;font-size:13px}
+.bubble.mine{align-self:flex-end;background:#e9bd6920;border-color:#e9bd694c}.time{display:block;color:#b9afc9;font-size:10px;margin-top:4px;direction:ltr;text-align:left}
+.compose{display:flex;gap:8px;padding:13px;border-top:1px solid var(--line)}input{min-width:0;flex:1;background:#100d19;color:#fff;border:1px solid #ffffff25;border-radius:12px;padding:12px;font:inherit;outline:none}input:focus{border-color:var(--gold)}
+button{border:0;border-radius:12px;padding:0 17px;background:linear-gradient(120deg,var(--gold2),var(--gold));color:#25192d;font-weight:900;cursor:pointer}button:disabled{opacity:.5;cursor:wait}
+.hint{padding:0 14px 12px;color:var(--muted);font-size:11px;min-height:25px}
+@media(max-width:720px){main{margin:12px auto}.layout{grid-template-columns:1fr;min-height:0}.panel{max-height:250px}.list{max-height:185px}.chat{min-height:58vh}.feed{max-height:55vh;min-height:260px}.chat-head{min-height:60px}}
+</style>
+</head>
+<body>
+<header><div class="logo">غزالة<small>GHAZALA</small></div><a class="back" href="index.html">العودة للتطبيق ←</a></header>
+<main><div class="layout">
+<section class="panel"><div class="panel-title"><h2>الرسائل الخاصة</h2><span class="sub">محادثاتك وأصدقاؤك</span></div><div id="conversationList" class="list"><div class="empty">جارٍ تحميل المحادثات...</div></div></section>
+<section class="panel chat"><div class="chat-head"><div class="avatar" id="chatAvatar">💬</div><div><b id="chatName">اختر محادثة</b><div class="sub" id="chatSub">الرسائل الخاصة بين الأصدقاء</div></div></div><div class="feed" id="messageFeed"><div class="empty">اختر محادثة من القائمة أو ابدأ محادثة مع أحد أصدقائك.</div></div><div class="compose"><input id="messageInput" maxlength="4000" placeholder="اكتب رسالتك الخاصة..." disabled><button id="sendButton" disabled>إرسال</button></div><div class="hint" id="messageHint"></div></section>
+</div></main>
+<script type="module">
+import { supabase } from "./supabase.js";
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const safeUrl=v=>{try{const u=new URL(v);return ["https:","http:"].includes(u.protocol)?u.href:""}catch{return ""}};
+let user=null,activeConversation=null,activePerson=null,channel=null,conversationRows=[],friendRows=[];
+function avatar(url,name){const safe=safeUrl(url);return safe?'<img src="'+esc(safe)+'" alt="">':esc((name||"؟").trim().slice(0,1)||"؟")}
+function setHint(v){$("messageHint").textContent=v||""}
+function showPeople(){
+ const root=$("conversationList");
+ const convHtml=conversationRows.map(c=>'<div class="person '+(c.id===activeConversation?"active":"")+'" data-conv="'+c.id+'"><div class="avatar">'+avatar(c.person?.avatar_url,c.person?.display_name)+'</div><div class="person-info"><b>'+esc(c.person?.display_name||"مستخدم غزالة")+'</b><small>'+esc(c.last?.body||"ابدأ المحادثة")+'</small></div></div>').join("");
+ const seen=new Set(conversationRows.map(c=>c.person?.id));
+ const friends=friendRows.filter(f=>!seen.has(f.id));
+ const friendHtml=friends.map(f=>'<div class="person" data-friend="'+f.id+'"><div class="avatar">'+avatar(f.avatar_url,f.display_name)+'</div><div class="person-info"><b>'+esc(f.display_name||"مستخدم غزالة")+'</b><small>ابدأ محادثة جديدة</small></div></div>').join("");
+ root.innerHTML=(convHtml?'<div class="sub" style="padding:8px 10px">محادثاتك</div>'+convHtml:"")+(friendHtml?'<div class="sub" style="padding:12px 10px 6px">الأصدقاء</div>'+friendHtml:"")||'<div class="empty">لا توجد محادثات أو أصدقاء بعد. يمكنك إضافة أصدقاء من ملفاتهم الشخصية.</div>';
+ root.querySelectorAll("[data-conv]").forEach(el=>el.addEventListener("click",()=>openConversation(el.dataset.conv)));
+ root.querySelectorAll("[data-friend]").forEach(el=>el.addEventListener("click",()=>startConversation(el.dataset.friend)));
+}
+async function loadFriends(){
+ const {data,error}=await supabase.from("friendships").select("user_low,user_high,accepted_at").not("accepted_at","is",null).or("user_low.eq."+user.id+",user_high.eq."+user.id).limit(200);
+ if(error){setHint("تعذر تحميل الأصدقاء: "+error.message);return}
+ const ids=(data||[]).map(x=>x.user_low===user.id?x.user_high:x.user_low);
+ if(!ids.length){friendRows=[];return}
+ const {data:profiles,error:e}=await supabase.from("profiles").select("id,display_name,avatar_url,account_code").in("id",ids);
+ if(e){setHint("تعذر تحميل ملفات الأصدقاء: "+e.message);return}
+ friendRows=profiles||[];
+}
+async function loadConversations(){
+ const {data:members,error}=await supabase.from("conversation_members").select("conversation_id").eq("user_id",user.id);
+ if(error){$("conversationList").innerHTML='<div class="empty">تعذر تحميل المحادثات: '+esc(error.message)+'</div>';return}
+ const ids=[...new Set((members||[]).map(x=>x.conversation_id))];
+ if(!ids.length){conversationRows=[];showPeople();return}
+ const {data:convs,error:e}=await supabase.from("conversations").select("id,created_at").in("id",ids).order("created_at",{ascending:false});
+ if(e){setHint("تعذر تحميل قائمة المحادثات: "+e.message);return}
+ const {data:allMembers,error:m}=await supabase.from("conversation_members").select("conversation_id,user_id").in("conversation_id",ids);
+ if(m){setHint("تعذر تحميل أطراف المحادثات: "+m.message);return}
+ const others=[...new Set((allMembers||[]).filter(x=>x.user_id!==user.id).map(x=>x.user_id))];
+ const [{data:profiles},{data:messages}]=await Promise.all([
+  others.length?supabase.from("profiles").select("id,display_name,avatar_url,account_code").in("id",others):Promise.resolve({data:[]}),
+  supabase.from("messages").select("id,conversation_id,sender_id,body,created_at").in("conversation_id",ids).is("deleted_at",null).order("created_at",{ascending:false}).limit(300)
+ ]);
+ const byId=Object.fromEntries((profiles||[]).map(p=>[p.id,p]));
+ const latest={};(messages||[]).forEach(msg=>{if(!latest[msg.conversation_id])latest[msg.conversation_id]=msg});
+ conversationRows=(convs||[]).map(c=>({ ...c,person:byId[(allMembers||[]).find(x=>x.conversation_id===c.id&&x.user_id!==user.id)?.user_id],last:latest[c.id]})).sort((a,b)=>new Date(b.last?.created_at||b.created_at)-new Date(a.last?.created_at||a.created_at));
+ showPeople();
+}
+function renderMessages(rows){
+ const feed=$("messageFeed");
+ if(!rows.length){feed.innerHTML='<div class="empty">لا توجد رسائل بعد. ابدأ الحديث!</div>';return}
+ feed.innerHTML=rows.map(m=>'<div class="bubble '+(m.sender_id===user.id?"mine":"")+'">'+esc(m.body)+'<span class="time">'+new Date(m.created_at).toLocaleString("ar-EG",{dateStyle:"short",timeStyle:"short"})+'</span></div>').join("");
+ feed.scrollTop=feed.scrollHeight;
+}
+async function openConversation(id){
+ activeConversation=id;const row=conversationRows.find(c=>c.id===id);activePerson=row?.person||null;
+ $("chatName").textContent=activePerson?.display_name||"محادثة خاصة";
+ $("chatSub").textContent="محادثة خاصة";
+ $("chatAvatar").innerHTML=avatar(activePerson?.avatar_url,activePerson?.display_name);
+ $("messageInput").disabled=false;$("sendButton").disabled=false;setHint("جارٍ تحميل الرسائل...");
+ const {data,error}=await supabase.from("messages").select("id,sender_id,body,created_at").eq("conversation_id",id).is("deleted_at",null).order("created_at",{ascending:true}).limit(300);
+ if(error){setHint("تعذر تحميل الرسائل: "+error.message);return}
+ renderMessages(data||[]);showPeople();
+ if(channel){await supabase.removeChannel(channel);channel=null}
+ channel=supabase.channel("private-messages-"+id).on("postgres_changes",{event:"INSERT",schema:"public",table:"messages",filter:"conversation_id=eq."+id},payload=>{
+  const msg=payload.new;if(msg.sender_id!==user.id){const item=document.createElement("div");item.className="bubble";item.textContent=msg.body;const time=document.createElement("span");time.className="time";time.textContent=new Date(msg.created_at).toLocaleString("ar-EG",{dateStyle:"short",timeStyle:"short"});item.appendChild(time);$("messageFeed").appendChild(item);$("messageFeed").scrollTop=$("messageFeed").scrollHeight;}
+ }).subscribe();
+ setHint("");
+}
+async function startConversation(otherId){
+ setHint("جارٍ فتح المحادثة...");
+ const {data,error}=await supabase.rpc("ghazala_open_friend_conversation",{p_other:otherId});
+ if(error){setHint(error.message.includes("friendship_required")?"المراسلة الخاصة متاحة للأصدقاء بعد قبول طلب الصداقة.":error.message.includes("interaction_blocked")?"لا يمكن بدء المحادثة بسبب إعدادات الحظر.":"تعذر فتح المحادثة: "+error.message);return}
+ await loadConversations();await openConversation(data);
+}
+async function sendMessage(){
+ const body=$("messageInput").value.trim();if(!activeConversation||!body)return;
+ if(body.length>4000){setHint("الرسالة أطول من الحد المسموح.");return}
+ $("sendButton").disabled=true;setHint("جارٍ الإرسال...");
+ const {error}=await supabase.rpc("ghazala_send_message",{p_conversation_id:activeConversation,p_body:body});
+ $("sendButton").disabled=false;
+ if(error){setHint(error.message.includes("interaction_blocked")?"لا يمكن إرسال الرسائل بسبب إعدادات الحظر.":"تعذر إرسال الرسالة: "+error.message);return}
+ $("messageInput").value="";setHint("");
+ const {data}=await supabase.from("messages").select("id,sender_id,body,created_at").eq("conversation_id",activeConversation).is("deleted_at",null).order("created_at",{ascending:true}).limit(300);
+ renderMessages(data||[]);await loadConversations();
+}
+$("sendButton").addEventListener("click",sendMessage);
+$("messageInput").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();sendMessage()}});
+(async()=>{
+ const {data:{session}}=await supabase.auth.getSession();
+ if(!session){location.href="auth.html";return}
+ user=session.user;
+ await Promise.all([loadFriends(),loadConversations()]);
+ const target=new URLSearchParams(location.search).get("conversation");
+ if(target&&conversationRows.some(c=>c.id===target))await openConversation(target);
+})();
+window.addEventListener("beforeunload",()=>{if(channel)supabase.removeChannel(channel)});
+</script>
+</body></html>
