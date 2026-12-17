@@ -38,3 +38,15 @@ The migration was applied and verified through database inspection. The feature 
 - Production admin UI authorization and workflows.
 
 The current HTML files are previews. They must not imply that payments, balances, broadcasting, or user sessions are live until those services are implemented and tested.
+
+## Additional verified migration
+Migration: `ghazala_auth_profile_wallet_bootstrap`
+
+- A private-schema trigger now runs after a new Supabase Auth user is created.
+- It creates the matching `public.profiles` record and initial `public.wallets` record.
+- User-selected display name and Arabic/English preference are copied from sign-up metadata with safe defaults.
+- The trigger function is not executable by public client roles directly.
+- Trigger definition was verified after migration. A real sign-up test still requires using an actual test account through the app.
+
+## Latest critical security check
+The Supabase critical-severity security check returned no findings after the migration. Warning-level items remain and still need careful review.
