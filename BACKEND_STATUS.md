@@ -84,3 +84,12 @@ The Supabase critical-severity security check returned no findings after the mig
 - Re-verified the video page's chat initialization and Realtime subscriptions, the create-page video route, and the room-message RLS policy.
 - Supabase critical-severity checks returned no findings after the migration. Warning-level performance/security findings remain and need a deliberate, function-by-function review; no broad permission revocations were made.
 - Video feature flag remains disabled, and LiveKit secrets are still not configured. No real broadcast or two-device test has been claimed.
+
+## Admin dashboard read-only integration — 2026-12-17
+
+- Added `ghazala_admin_dashboard_summary()`, a read-only SECURITY DEFINER RPC that requires the existing `audit.read` staff permission (Super Admin is authorized through the existing permission helper).
+- The summary returns aggregate counts only: profiles, live rooms, pending withdrawals, open/reviewing reports, pending payment orders, active agencies, and the video feature-flag state. It does not expose user records or financial destinations.
+- The `admin.html` page now checks Supabase Auth and `get_my_staff_session_context()`, blocks non-authorized accounts, and loads live summary values from the RPC.
+- The dashboard is read-only. No financial approvals, payouts, account suspensions, or feature-flag changes are exposed from this page.
+- The report count uses the actual `report_status` enum values `open` and `reviewing`.
+- This UI and RPC have been deployed, but an authenticated Super Admin/admin test session has not yet been used to verify the rendered dashboard.
