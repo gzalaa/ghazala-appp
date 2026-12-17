@@ -68,10 +68,13 @@ async function loadSection(section){
   const {data,error}=await supabase.rpc("super_admin_admin_section",{p_section:section,p_limit:100});
   if(error)throw error;
   const rows=data?.rows||[];
-  if(!rows.length && section!=="staff"){out.innerHTML='<p class="note">لا توجد سجلات في هذا القسم حاليًا.</p>';status.textContent="تم تحميل القسم.";return}
+  if(!rows.length && section!=="staff" && section!=="reports"){out.innerHTML='<p class="note">لا توجد سجلات في هذا القسم حاليًا.</p>';status.textContent="تم تحميل القسم.";return}
   let toolsHtml="";
   if(section==="staff"){
    toolsHtml='<div class="card" style="margin-bottom:12px"><h2>تعيين موظف أو مسؤول</h2><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px"><input id="staffUserId" placeholder="UUID حساب المستخدم" style="padding:10px;border-radius:8px;background:#100d20;color:white;border:1px solid #ffffff33"><select id="staffDept" style="padding:10px;border-radius:8px;background:#100d20;color:white"><option value="admin">إدارة</option><option value="bd">BD</option><option value="vip">VIP</option><option value="cs">خدمة العملاء</option></select><input id="staffReason" placeholder="سبب التعيين (5 أحرف+)" style="padding:10px;border-radius:8px;background:#100d20;color:white;border:1px solid #ffffff33"><button class="action" id="assignStaffBtn">تأكيد التعيين</button></div><small class="note">يتم تعيين حساب موجود فقط. صلاحية السوبر أدمن لا تُمنح من هذه الواجهة.</small></div>';
+  }
+  if(section==="reports"){
+   toolsHtml='<div class="card" style="margin-bottom:12px"><h2>تحديث حالة بلاغ</h2><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px"><input id="reportId" placeholder="UUID البلاغ" style="padding:10px;border-radius:8px;background:#100d20;color:white;border:1px solid #ffffff33"><select id="reportStatus" style="padding:10px;border-radius:8px;background:#100d20;color:white"><option value="reviewing">قيد المراجعة</option><option value="resolved">تم الحل</option><option value="rejected">مرفوض</option><option value="open">مفتوح</option></select><input id="reportReason" placeholder="سبب التحديث (5 أحرف+)" style="padding:10px;border-radius:8px;background:#100d20;color:white;border:1px solid #ffffff33"><button class="action" id="updateReportBtn">حفظ حالة البلاغ</button></div></div>';
   }
   if(section==="permissions"){
    const roleOpts=["admin","bd","vip_staff","cs","moderator","agency_owner","agency_staff","host","user"].map(x=>'<option value="'+x+'">'+x+'</option>').join("");
@@ -87,6 +90,15 @@ async function loadSection(section){
     if(!confirm("تأكيد تعيين هذا الحساب ضمن قسم "+dept+"؟"))return;
     b.disabled=true;const {error:e}=await supabase.rpc("super_admin_assign_staff",{p_staff_user_id:userId,p_department_code:dept,p_scope:{global:false},p_reason:reason,p_request_id:crypto.randomUUID()});b.disabled=false;
     if(e){status.textContent="تعذر التعيين: "+e.message;return}status.textContent="تم تعيين الموظف وتسجيل الإجراء.";loadSection("staff");
+   });
+  }
+  if(section==="reports"){
+   document.getElementById("updateReportBtn").addEventListener("click",async()=>{
+    const id=document.getElementById("reportId").value.trim(),next=document.getElementById("reportStatus").value,reason=document.getElementById("reportReason").value.trim(),b=document.getElementById("updateReportBtn");
+    if(!id||reason.length<5){status.textContent="أدخل UUID البلاغ وسببًا لا يقل عن 5 أحرف.";return}
+    if(!confirm("تأكيد تغيير حالة البلاغ إلى "+next+"؟"))return;
+    b.disabled=true;const {error:e}=await supabase.rpc("super_admin_update_report_status",{p_report_id:id,p_status:next,p_reason:reason,p_request_id:crypto.randomUUID()});b.disabled=false;
+    if(e){status.textContent="تعذر تحديث البلاغ: "+e.message;return}status.textContent="تم تحديث البلاغ وتسجيل الإجراء.";loadSection("reports");
    });
   }
   if(section==="permissions"){
