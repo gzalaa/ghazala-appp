@@ -100,3 +100,11 @@ The Supabase critical-severity security check returned no findings after the mig
 - Added the host earnings balance in EGP and the latest 20 entries from the user's own `wallet_ledger`, using existing row-level security.
 - Logged-out users are asked to sign in; the page no longer presents a fake sample balance.
 - Top-up and withdrawal buttons remain non-operational notices. No payment provider, cash-out execution, or external money movement has been enabled.
+
+## Room gifts UI integration — 2026-12-17
+
+- Added gift selection, recipient selection (room owner or occupied seat), and quantity controls to both voice and video room pages.
+- Both pages call the existing `ghazala_send_gift` SECURITY DEFINER RPC with a fresh idempotency key. The RPC checks room/recipient membership, blocks self-gifting and blocked relationships, checks active catalog items and sender balance, and records the immutable gift event and sender ledger debit.
+- Verified existing database triggers: every gift creates a recipient notification, applies the configured 70/30 creator/platform revenue allocation, credits the creator's EGP earnings ledger, and contributes to an active PK round when the recipient is one of its hosts and the gift timestamp falls inside the round.
+- Confirmed the catalog includes the premium `غزالة` gift at 1,000,000 coins.
+- Gift sending is wired but has not been tested with real authenticated accounts and funded wallets. Production gift animation assets/effects are still pending; no fake animation is shown as completed.
