@@ -92,10 +92,29 @@ function toArabicError(error) {
   if (/rate limit/i.test(text)) return "محاولات كثيرة. انتظر قليلاً ثم حاول مرة أخرى.";
   return "تعذر إكمال العملية: " + text;
 }
-function showSignedIn(user) {
+async function showSignedIn(user) {
   $("authView").hidden = true;
   $("signedView").classList.add("show");
   $("userEmail").textContent = user?.email || "تم تسجيل الدخول";
+  if ((user?.email || "").toLowerCase() !== "ahmedtonny88@gmail.com") return;
+  const status = document.createElement("p");
+  status.className = "note";
+  status.textContent = "جارٍ التحقق من إعداد حساب الإدارة...";
+  $("signedView").append(status);
+  try {
+    const { data, error } = await supabase.functions.invoke("bootstrap-first-super-admin");
+    if (error) throw error;
+    if (!data?.success || data?.user_id !== user.id || data?.role !== "super_admin") {
+      throw new Error(data?.error || "لم يتم تأكيد إعداد حساب الإدارة.");
+    }
+    status.textContent = "تم إعداد حساب Super Admin بنجاح. افتح لوحة الإدارة.";
+    const adminLink = document.createElement("a");
+    adminLink.href = "admin.html";
+    adminLink.textContent = "فتح لوحة الإدارة";
+    status.after(adminLink);
+  } catch (error) {
+    status.textContent = "تعذر إعداد السوبر أدمن: " + String(error?.message || "خطأ غير معروف");
+  }
 }
 $("signOutButton").addEventListener("click", async () => {
   const { error } = await supabase.auth.signOut();
