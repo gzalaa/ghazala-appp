@@ -25,7 +25,7 @@ main{max-width:1180px;margin:28px auto 70px;padding:0 16px}.top{display:flex;jus
 <div class="top"><div><h1>لوحة مسؤول تطوير الأعمال BD</h1><div class="sub" id="period">متابعة الوكالات والمضيفين والتارجت الشهري</div></div><button class="button" id="refresh">تحديث البيانات</button></div>
 <div id="state" class="card state">جارٍ التحقق من صلاحية حساب BD...</div>
 <div id="dashboard" hidden>
-<div class="grid" id="summary"></div>
+<section class="card" style="margin:16px 0"><h2 style="color:var(--gold);margin-top:0">طلب تفعيل وكالة جديدة</h2><p class="state">سجّل اسم الوكالة ومعرّف حساب المالك، وارفع صورة البطاقة الأمامية والخلفية. الصور خاصة ولا يستطيع BD فتحها أو تنزيلها؛ المراجعة للإدارة العليا فقط. رفع الصور لا يعني تفعيل الوكالة قبل الاعتماد.</p><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px"><label style="font-size:12px;color:var(--muted)">اسم الوكالة<input id="newAgencyName" maxlength="80" placeholder="اسم الوكالة" style="display:block;width:100%;margin-top:7px;padding:12px;border-radius:10px;background:#100d20;color:white;border:1px solid var(--line)"></label><label style="font-size:12px;color:var(--muted)">ID حساب صاحب الوكالة<input id="newAgencyOwner" placeholder="UUID حساب المالك" style="display:block;width:100%;margin-top:7px;padding:12px;border-radius:10px;background:#100d20;color:white;border:1px solid var(--line)"></label><label style="font-size:12px;color:var(--muted)">صورة البطاقة — الوجه الأمامي<input id="agencyIdFront" type="file" accept="image/jpeg,image/png,image/webp" style="display:block;width:100%;margin-top:7px"></label><label style="font-size:12px;color:var(--muted)">صورة البطاقة — الوجه الخلفي<input id="agencyIdBack" type="file" accept="image/jpeg,image/png,image/webp" style="display:block;width:100%;margin-top:7px"></label></div><button class="button" id="submitAgencyRequest" style="margin-top:14px">إرسال طلب التفعيل للمراجعة</button><div id="agencyRequestStatus" class="state" style="margin-top:10px"></div></section><section class="card" style="margin:14px 0"><h2 style="color:var(--gold);margin-top:0">طلبات الوكالات التي أرسلتها</h2><div id="myAgencyRequests" class="state">جارٍ تحميل الطلبات...</div></section><div class="grid" id="summary"></div>
 <div class="toolbar"><input id="search" placeholder="ابحث بكود الوكالة أو اسمها أو ID أو اسم المضيف..."></div>
 <div id="agencies"></div>
 <p class="foot">تعرض هذه اللوحة الوكالات المسندة إلى حساب BD الحالي فقط. أيام التفعيل والساعات محسوبة من سجلات النشاط الموثقة في النظام للشهر الحالي، والتارجت من سجل التقدم الشهري. اللوحة للمتابعة فقط ولا تسمح بتعديل بيانات الوكالات أو المضيفين أو النسب.</p>
@@ -57,6 +57,34 @@ function render(){
  const filtered=rows.filter(a=>(a.agency_name+" "+a.agency_code+" "+a.agency_id+" "+(a.hosts||[]).map(h=>(h.display_name||"")+" "+h.user_id).join(" ")).toLowerCase().includes(q));
  $("agencies").innerHTML=filtered.length?filtered.map(agencyCard).join(""):'<div class="card empty">لا توجد وكالات مطابقة للبحث.</div>';
 }
+async function loadAgencyRequests(){
+ const box=$("myAgencyRequests");if(!box)return;
+ const {data,error}=await supabase.from("agency_activation_requests").select("id,agency_name,owner_user_id,status,created_at,review_note").order("created_at",{ascending:false}).limit(30);
+ if(error){box.textContent="تعذر تحميل الطلبات: "+error.message;return}
+ box.innerHTML=data?.length?'<div class="tablewrap"><table><thead><tr><th>الوكالة</th><th>صاحب الحساب ID</th><th>الحالة</th><th>التاريخ</th><th>ملاحظة الإدارة</th></tr></thead><tbody>'+data.map(x=>'<tr><td>'+esc(x.agency_name)+'</td><td>'+esc(x.owner_user_id)+'</td><td>'+esc(x.status==="pending"?"بانتظار المراجعة":x.status==="approved"?"تم التفعيل":"مرفوض")+'</td><td>'+new Date(x.created_at).toLocaleDateString("ar-EG")+'</td><td>'+esc(x.review_note||"—")+'</td></tr>').join("")+'</tbody></table></div>':'لا توجد طلبات حتى الآن.';
+}
+async function submitAgencyRequest(){
+ const b=$("submitAgencyRequest"),name=$("newAgencyName").value.trim(),owner=$("newAgencyOwner").value.trim(),front=$("agencyIdFront").files?.[0],back=$("agencyIdBack").files?.[0],msg=$("agencyRequestStatus");
+ if(name.length<2||!owner||!front||!back){msg.textContent="أكمل اسم الوكالة وID المالك وصورتي البطاقة.";return}
+ const valid=f=>["image/jpeg","image/png","image/webp"].includes(f.type)&&f.size<=10*1024*1024;
+ if(!valid(front)||!valid(back)){msg.textContent="المسموح صور JPG أو PNG أو WEBP، بحد أقصى 10 ميجابايت لكل صورة.";return}
+ if(!confirm("إرسال طلب تفعيل الوكالة وصور البطاقة للمراجعة؟"))return;
+ b.disabled=true;msg.textContent="جارٍ رفع صور البطاقة وإرسال الطلب...";
+ try{
+  const {data:{session},error:authError}=await supabase.auth.getSession();if(authError)throw authError;if(!session)throw new Error("سجّل الدخول أولًا.");
+  const requestId=crypto.randomUUID(),base=session.user.id+"/"+requestId+"/";
+  const ext=f=>f.type==="image/png"?"png":f.type==="image/webp"?"webp":"jpg";
+  const frontPath=base+"front."+ext(front),backPath=base+"back."+ext(back);
+  const up1=await supabase.storage.from("agency-id-verification").upload(frontPath,front,{contentType:front.type,upsert:false});if(up1.error)throw up1.error;
+  const up2=await supabase.storage.from("agency-id-verification").upload(backPath,back,{contentType:back.type,upsert:false});if(up2.error)throw up2.error;
+  const {error}=await supabase.from("agency_activation_requests").insert({id:requestId,agency_name:name,owner_user_id:owner,bd_user_id:session.user.id,id_front_path:frontPath,id_back_path:backPath});
+  if(error)throw error;
+  msg.textContent="تم إرسال طلب الوكالة بنجاح. ستظل بانتظار مراجعة الهوية واعتماد الإدارة العليا.";
+  $("newAgencyName").value="";$("newAgencyOwner").value="";$("agencyIdFront").value="";$("agencyIdBack").value="";
+  await loadAgencyRequests();
+ }catch(e){msg.textContent="تعذر إرسال الطلب: "+(e.message||String(e))}
+ finally{b.disabled=false}
+}
 async function load(){
  $("refresh").disabled=true;state("جارٍ تحميل بيانات BD والوكالات...");
  try{
@@ -70,6 +98,6 @@ async function load(){
  }catch(e){state("تعذر فتح لوحة BD: "+(e.message||String(e)),true)}
  finally{$("refresh").disabled=false}
 }
-$("refresh").addEventListener("click",load);$("search").addEventListener("input",render);load();
+$("refresh").addEventListener("click",load);$("search").addEventListener("input",render);$("submitAgencyRequest").addEventListener("click",submitAgencyRequest);loadAgencyRequests();load();
 </script>
 </body></html>
