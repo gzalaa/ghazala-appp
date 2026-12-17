@@ -58,7 +58,7 @@ main{max-width:980px;margin:28px auto 70px;padding:0 16px}
 </div></div>
 <script type="module">
 import { supabase } from "./supabase.js";
-let currentUser=null,currentProfile=null,profileSummary=null,isOwner=true;
+let currentUser=null,currentProfile=null,profileSummary=null,isOwner=true,equippedCosmetics=[];
 const $=id=>document.getElementById(id);
 const safeUrl=value=>{try{const u=new URL(value);return ["https:","http:"].includes(u.protocol)?u.href:""}catch{return ""}};
 function setText(id,value){$(id).textContent=value}
@@ -141,14 +141,21 @@ async function loadTab(name){
   $("tabContent").innerHTML="<h3>الأوسمة والإنجازات</h3>"+(list.length?'<div class="gift-grid">'+list.map(x=>'<div class="gift">🏅<span>'+String(x.title_ar||"إنجاز")+(x.expires_at?'<br>ينتهي '+new Date(x.expires_at).toLocaleDateString("ar-EG"):"")+'</span></div>').join("")+'</div>':'<p class="empty-note">لا توجد إنجازات نشطة معروضة لهذا الحساب حتى الآن.</p>');
  }else if(name==="frames"||name==="bag"){
   if(!isOwner){$("tabContent").innerHTML="<h3>"+(name==="frames"?"الإطارات":"الشنطة")+"</h3><p class='empty-note'>محتويات الشنطة خاصة بصاحب الحساب.</p>";return}
-  const {data:items,error:inventoryError}=await supabase.rpc("ghazala_get_my_inventory");
+  const {data:items,error:inventoryError}=await supabase.rpc("ghazala_get_my_inventory_v2");
   if(inventoryError){showError("تعذر تحميل الشنطة: "+inventoryError.message);return}
   const rows=(items||[]).filter(x=>name!=="frames"||x.item_type==="frame");
   const active=rows.filter(x=>x.status==="active"&&new Date(x.expires_at)>new Date());
   const expired=rows.filter(x=>x.status!=="active"||new Date(x.expires_at)<=new Date());
   const dateLabel=value=>new Date(value).toLocaleDateString("ar-EG",{year:"numeric",month:"long",day:"numeric"});
-  const cards=list=>list.map(x=>'<div class="gift">'+(x.item_type==="frame"?"🖼️":x.item_type==="entrance_effect"?"🚘":"🎁")+'<span><b>'+String(x.name_ar||x.item_code)+'</b><br>تاريخ الشراء: '+dateLabel(x.purchased_at)+'<br>ينتهي: '+dateLabel(x.expires_at)+'</span></div>').join("");
+  const cards=list=>list.map(x=>'<div class="gift">'+(x.item_type==="frame"?"🖼️":x.item_type==="entrance_effect"?"🚘":"🎁")+'<span><b>'+String(x.name_ar||x.item_code)+'</b><br>تاريخ الشراء: '+dateLabel(x.purchased_at)+'<br>ينتهي: '+dateLabel(x.expires_at)+(x.is_equipped?'<br><b style="color:#e9bd69">مفعّل حاليًا</b>':(x.status==="active"&&(x.item_type==="frame"||x.item_type==="entrance_effect")?'<br><button type="button" data-equip="'+String(x.inventory_id)+'" style="margin-top:8px;padding:7px 10px;border:1px solid #e9bd69;background:#e9bd6918;color:#e9bd69;border-radius:9px;cursor:pointer">تفعيل</button>':''))+'</span></div>').join("");
   $("tabContent").innerHTML="<h3>"+(name==="frames"?"إطاراتك":"شنطتك")+"</h3>"+(active.length?'<p class="empty-note">العناصر المتاحة حاليًا</p><div class="gift-grid">'+cards(active)+'</div>':'<p class="empty-note">لا توجد عناصر سارية في الشنطة حاليًا.</p>')+(expired.length?'<h3 style="margin-top:20px">عناصر منتهية</h3><div class="gift-grid">'+cards(expired)+'</div>':"")+'<p class="empty-note" style="margin-top:14px">كل عنصر يتم شراؤه من المتجر تنتهي صلاحيته بعد شهر من تاريخ الشراء.</p>';
+  $("tabContent").querySelectorAll("button[data-equip]").forEach(b=>b.addEventListener("click",async()=>{
+   b.disabled=true;b.textContent="جارٍ التفعيل...";
+   const {error:e}=await supabase.rpc("ghazala_equip_inventory_item",{p_inventory_id:b.dataset.equip});
+   if(e){alert("تعذر تفعيل العنصر: "+e.message);b.disabled=false;b.textContent="تفعيل";return}
+   const {data:cosmetics}=await supabase.rpc("ghazala_get_my_equipped_cosmetics");
+   equippedCosmetics=cosmetics||[];renderProfile();await loadTab(name);
+  }));
  }else{
   $("tabContent").innerHTML="<h3>الدعم والترتيب</h3><p class='empty-note'>بيانات ترتيب ودعم المضيف تُعرض في لوحة المضيف بعد ربط صفحة التقارير الخاصة بها.</p>";
  }
@@ -165,7 +172,7 @@ $("editor").addEventListener("click",e=>{if(e.target.id==="editor")closeEditor()
  setMode(targetId===currentUser.id?"owner":"visitor");
  const {data,error}=await supabase.from("profiles").select("id,display_name,avatar_url,bio,role,exp,level,vip_level,is_verified").eq("id",targetId).single();
  if(error||!data){$("displayName").textContent="تعذر تحميل الملف الشخصي";$("displayBio").textContent=error?.message||"لم يتم العثور على الملف.";return}
- currentProfile=data;renderProfile();await loadStats();await loadTab("gifts");
+ currentProfile=data;const {data:cosmetics}=await supabase.rpc("ghazala_get_my_equipped_cosmetics");equippedCosmetics=cosmetics||[];renderProfile();await loadStats();await loadTab("gifts");
 })();
 </script>
 </body></html>
