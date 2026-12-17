@@ -35,7 +35,7 @@ The migration was applied and verified through database inspection. The feature 
 - Payment provider credentials and verified webhooks.
 - LiveKit camera/microphone signaling is implemented in the browser pages; actual session behavior remains unverified until server secrets are configured.
 - Production gift animations and media assets.
-- Production admin UI authorization and workflows.
+- Broader admin workflows (account management, moderation actions, financial reviews, and operational controls) remain to be implemented and tested.
 
 The current HTML files are previews. They must not imply that payments, balances, broadcasting, or user sessions are live until those services are implemented and tested.
 
@@ -121,3 +121,10 @@ The Supabase critical-severity security check returned no findings after the mig
 
 - Added a Super Admin-only control in `admin.html` to enable/disable `video_rooms_enabled`. The browser update is protected by the existing database RLS policy, records `updated_by`, and writes an audit event through `write_admin_audit_event`. The control is not shown to other staff roles.
 - The video feature remains disabled in the database until a Super Admin deliberately presses the control and confirms the change.
+
+## Initial Super Admin account setup — 2026-12-17
+
+- The configured Supabase project currently has zero Auth users and zero profile rows.
+- The requested Super Admin email `ahmedtonny88@gmail.com` is not registered in Auth yet.
+- Do not insert users directly into `auth.users` or accept a password in chat. The owner must register through `auth.html` and confirm the email first; then assign `profiles.role = 'super_admin'` to that exact confirmed Auth user and verify the staff-session context.
+- Until that verified assignment is completed, no account is considered Super Admin. The `video_rooms_enabled` feature flag remains false.
