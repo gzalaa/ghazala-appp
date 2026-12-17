@@ -96,6 +96,11 @@ async function showSignedIn(user) {
   $("authView").hidden = true;
   $("signedView").classList.add("show");
   $("userEmail").textContent = user?.email || "تم تسجيل الدخول";
+  try {
+    const { data: profile, error: profileError } = await supabase.from("profiles").select("role").eq("id", user.id).maybeSingle();
+    if (profileError) throw profileError;
+    if (profile?.role === "agency_owner") { location.replace("partner.html"); return; }
+  } catch (error) { message("تم تسجيل الدخول، لكن تعذر تحديد لوحة الحساب: " + String(error?.message || error), true); return; }
   if ((user?.email || "").toLowerCase() !== "ahmedtonny88@gmail.com") return;
   const status = document.createElement("p");
   status.className = "note";
