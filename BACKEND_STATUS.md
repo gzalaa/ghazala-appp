@@ -29,11 +29,11 @@ The migration was applied and verified through database inspection. The feature 
 - Never place the Supabase service-role or secret key in frontend code. Only the publishable key may be used by a public client.
 
 ## Not connected yet
-- WebRTC/SFU live audio and multi-user video transport.
-- Real user login screens wired to Supabase Auth.
+- LiveKit audio/video client and token integration are implemented; LiveKit server credentials and an end-to-end two-device test remain outstanding.
+- Auth screens are wired to Supabase Auth; a real sign-up/login test with a test account remains outstanding.
 - Mobile app shell and native push notifications.
 - Payment provider credentials and verified webhooks.
-- Actual camera/microphone participant signaling.
+- LiveKit camera/microphone signaling is implemented in the browser pages; actual session behavior remains unverified until server secrets are configured.
 - Production gift animations and media assets.
 - Production admin UI authorization and workflows.
 
