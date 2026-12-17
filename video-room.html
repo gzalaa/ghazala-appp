@@ -42,12 +42,16 @@ async function loadRoom(){
  if(authError||!user){setStatus("يلزم تسجيل الدخول");$("notice").textContent="سجل الدخول أولاً ثم ارجع إلى الغرفة."; $("connectBtn").disabled=true;return}
  const {data:room,error}=await supabase.from("rooms").select("id,title,description,owner_id,status,room_mode").eq("id",roomId).maybeSingle();
  if(error||!room||room.status!=="live"){setStatus("الغرفة غير متاحة");$("connectBtn").disabled=true;return}
+ currentUser=user;
  if(room.room_mode!=="video"){setStatus("هذه ليست غرفة فيديو");$("connectBtn").disabled=true;return}
  const {data:flag}=await supabase.from("platform_feature_flags").select("enabled").eq("feature_key","video_rooms_enabled").maybeSingle();
  $("title").textContent=room.title;$("description").textContent=room.description||"بث فيديو مباشر من غزالة";
  if(!flag?.enabled){setStatus("الفيديو متوقف من الإدارة");$("connectBtn").disabled=true;$("notice").textContent="غرف الفيديو متوقفة حاليًا بقرار الإدارة العليا. لن يتم تشغيل الكاميرا أو إصدار رمز دخول.";return}
  $("notice").textContent="اضغط دخول البث للسماح بالميكروفون والكاميرا والاتصال بباقي المشاركين.";
  setStatus("جاهز للاتصال");
+ await loadVideoChatMute();
+ await loadVideoChat();
+ chatChannel=supabase.channel("video-chat-"+roomId).on("postgres_changes",{event:"*",schema:"public",table:"room_messages",filter:"room_id=eq."+roomId},loadVideoChat).on("postgres_changes",{event:"*",schema:"public",table:"room_chat_mutes",filter:"room_id=eq."+roomId},async()=>{await loadVideoChatMute();await loadVideoChat()}).subscribe();
 }
 async function connect(){
  $("connectBtn").disabled=true;setStatus("جارٍ طلب صلاحية البث...");
