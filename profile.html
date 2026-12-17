@@ -39,15 +39,15 @@ main{max-width:980px;margin:28px auto 70px;padding:0 16px}
 <section class="profile">
 <div class="cover" id="cover"><span class="cover-label">GHAZALA • YOUR SPACE</span></div>
 <div class="identity"><div class="avatar-wrap"><div class="avatar" id="avatar">🦋</div><i class="online"></i></div>
-<div class="name-area"><div class="name-line"><h1 id="displayName">Luna Queen</h1><span class="vip">VIP 12</span><span class="verified">✦</span></div><div class="handle">ID: 88302147　•　@luna.ghazala</div></div>
+<div class="name-area"><div class="name-line"><h1 id="displayName">جارٍ تحميل الملف...</h1><span class="vip" id="vipBadge" hidden></span><span class="verified" id="verifiedBadge" hidden>✦</span></div><div class="handle" id="userHandle">معرّف الحساب</div></div>
 <button class="edit" id="editButton" onclick="openEditor()">✎ تعديل الملف الشخصي</button></div>
-<div class="bio" id="displayBio">أهلاً بكم في عالمي 💜 أحب التعارف والموسيقى واللحظات الحلوة مع أصدقاء غزالة.</div>
-<div class="stats"><div class="stat"><b>2.8K</b><span>متابعون</span></div><div class="stat"><b>315</b><span>أتابع</span></div><div class="stat"><b>46</b><span>هدايا</span></div><div class="stat"><b>28</b><span>إنجاز</span></div></div>
-<div class="private" id="privateWallet"><div class="wallet"><span>رصيد الكوينز</span><b>125,800 🪙</b></div><div class="wallet"><span>المحفظة والأرباح</span><b>عرض المحفظة　›</b></div></div>
+<div class="bio" id="displayBio">أهلاً بك في غزالة.</div>
+<div class="stats"><div class="stat"><b id="followersCount">—</b><span>متابعون</span></div><div class="stat"><b id="followingCount">—</b><span>أتابع</span></div><div class="stat"><b id="giftsCount">—</b><span>هدايا مستلمة</span></div><div class="stat"><b id="levelCount">—</b><span>المستوى</span></div></div>
+<div class="private" id="privateWallet"><div class="wallet"><span>رصيد الكوينز</span><b id="coinBalance">— 🪙</b></div><div class="wallet"><span>الأرباح بالجنيه</span><b id="earningsBalance">— ج.م</b></div></div>
 <div class="tabs"><button class="tab active" data-tab="gifts">الهدايا</button><button class="tab" data-tab="frames">الإطارات</button><button class="tab" data-tab="achievements">الإنجازات</button><button class="tab" data-tab="support">الدعم والترتيب</button></div>
 <div class="content" id="tabContent"><h3>الهدايا المميزة</h3><div class="gift-grid"><div class="gift">🦋<span>فراشة ملكية</span></div><div class="gift">🌹<span>وردة ذهبية</span></div><div class="gift">👑<span>تاج غزالة</span></div><div class="gift">🚘<span>سيارة فاخرة</span></div></div></div>
 </section>
-<p class="notice">غزالة GHAZALA © 2026 — نموذج تفاعلي أولي لواجهة الملف الشخصي.</p>
+<p class="notice">غزالة GHAZALA © 2026 — بيانات الحساب من قاعدة بيانات غزالة.</p>
 </main>
 <div class="modal" id="editor"><div class="dialog"><h2>تعديل الملف الشخصي</h2>
 <label class="field">الاسم الظاهر<input id="nameInput" maxlength="30" value="Luna Queen"></label>
@@ -57,15 +57,60 @@ main{max-width:980px;margin:28px auto 70px;padding:0 16px}
 <div class="preview" id="editPreview">Luna Queen — أهلاً بكم في عالمي 💜</div>
 <div class="dialog-actions"><button class="save" onclick="saveProfile()">حفظ التعديلات</button><button class="cancel" onclick="closeEditor()">إلغاء</button></div>
 </div></div>
-<script>
-let mode='owner';
-const tabs={gifts:['الهدايا المميزة','<div class="gift-grid"><div class="gift">🦋<span>فراشة ملكية</span></div><div class="gift">🌹<span>وردة ذهبية</span></div><div class="gift">👑<span>تاج غزالة</span></div><div class="gift">🚘<span>سيارة فاخرة</span></div></div>'],frames:['الإطارات المتاحة','<div class="gift-grid"><div class="gift">✨<span>إطار ذهبي</span></div><div class="gift">💜<span>إطار ملكي</span></div><div class="gift">🌟<span>إطار VIP</span></div><div class="gift">🦋<span>إطار فراشة</span></div></div>'],achievements:['إنجازاتي','<p class="empty-note">🏆 عضو مميز　 •　⭐ تفاعل مستمر　 •　🎁 داعم كريم<br>الإنجازات والأوسمة التي حصل عليها المستخدم تظهر هنا.</p>'],support:['الدعم والترتيب','<p class="empty-note">يظهر هنا سجل الدعم والترتيب العام وفق إعدادات الخصوصية، دون كشف رصيد المحفظة أو الأرباح.</p>']};
-function setMode(next){mode=next;document.getElementById('privateWallet').style.display=mode==='owner'?'grid':'none';document.getElementById('editButton').style.display=mode==='owner'?'block':'none';document.getElementById('ownerMode').classList.toggle('selected',mode==='owner');document.getElementById('visitorMode').classList.toggle('selected',mode==='visitor')}
-document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));b.classList.add('active');const v=tabs[b.dataset.tab];document.getElementById('tabContent').innerHTML='<h3>'+v[0]+'</h3>'+v[1]}));
-function openEditor(){document.getElementById('editor').classList.add('show');previewEdit()}
-function closeEditor(){document.getElementById('editor').classList.remove('show')}
-function previewEdit(){document.getElementById('editPreview').textContent=document.getElementById('nameInput').value+' — '+document.getElementById('bioInput').value;document.getElementById('displayName').textContent=document.getElementById('nameInput').value;document.getElementById('displayBio').textContent=document.getElementById('bioInput').value;document.getElementById('avatar').textContent=document.getElementById('avatarInput').value||'👤';document.getElementById('cover').style.background='linear-gradient(115deg,'+document.getElementById('coverInput').value+',#b77b72 55%,#e9bd69)'}
-['nameInput','bioInput','avatarInput','coverInput'].forEach(id=>document.getElementById(id).addEventListener('input',previewEdit));
-function saveProfile(){previewEdit();closeEditor();alert('تم تحديث المعاينة. ربط الحفظ الدائم بقاعدة البيانات سيتم في مرحلة الخادم.')}
+<script type="module">
+import { supabase } from "./supabase.js";
+let currentUser=null,currentProfile=null,mode="owner";
+const $=id=>document.getElementById(id);
+const safeUrl=value=>{try{const u=new URL(value);return ["https:","http:"].includes(u.protocol)?u.href:""}catch{return ""}};
+function setText(id,value){$(id).textContent=value}
+function fmt(value){return Number(value||0).toLocaleString("en-US")}
+function setAvatar(url){const safe=safeUrl(url);$("avatar").innerHTML=safe?'<img alt="الصورة الشخصية" src="'+safe.replace(/"/g,"&quot;")+'" style="width:100%;height:100%;object-fit:cover;border-radius:50%">':"👤"}
+function showError(text){$("tabContent").innerHTML='<p class="empty-note">'+text+'</p>'}
+function setMode(next){mode=next;$("privateWallet").style.display=mode==="owner"?"grid":"none";$("editButton").style.display=mode==="owner"?"block":"none";$("ownerMode").classList.toggle("selected",mode==="owner");$("visitorMode").classList.toggle("selected",mode==="visitor")}
+window.setMode=setMode;
+function openEditor(){$("nameInput").value=currentProfile.display_name||"";$("bioInput").value=currentProfile.bio||"";$("avatarInput").value=currentProfile.avatar_url||"";$("editPreview").textContent=$("nameInput").value;$("editor").classList.add("show")}
+function closeEditor(){$("editor").classList.remove("show")}
+window.openEditor=openEditor;window.closeEditor=closeEditor;
+async function saveProfile(){
+ const display_name=$("nameInput").value.trim(),bio=$("bioInput").value.trim(),avatar_url=safeUrl($("avatarInput").value.trim())||null;
+ if(!display_name){alert("اكتب الاسم الظاهر أولاً.");return}
+ const btn=document.querySelector(".save");btn.disabled=true;btn.textContent="جارٍ الحفظ...";
+ const {data,error}=await supabase.from("profiles").update({display_name,bio,avatar_url,updated_at:new Date().toISOString()}).eq("id",currentUser.id).select().single();
+ btn.disabled=false;btn.textContent="حفظ التعديلات";
+ if(error){alert("لم يتم حفظ التعديلات: "+error.message);return}
+ currentProfile=data;renderProfile();closeEditor();
+}
+window.saveProfile=saveProfile;
+function renderProfile(){
+ setText("displayName",currentProfile.display_name||"مستخدم غزالة");
+ setText("displayBio",currentProfile.bio||"لم يضف المستخدم نبذة شخصية بعد.");
+ setText("userHandle","ID: "+currentUser.id.slice(0,8).toUpperCase()+"　•　"+(currentUser.email||""));
+ $("vipBadge").hidden=!(currentProfile.vip_level>0);setText("vipBadge","VIP "+currentProfile.vip_level);
+ $("verifiedBadge").hidden=!currentProfile.is_verified;
+ setText("levelCount",fmt(currentProfile.level));
+ setAvatar(currentProfile.avatar_url);
+}
+async function loadStats(){
+ const id=currentUser.id;
+ const results=await Promise.all([
+ supabase.from("follows").select("*",{count:"exact",head:true}).eq("followed_id",id),
+ supabase.from("follows").select("*",{count:"exact",head:true}).eq("follower_id",id),
+ supabase.from("gift_events").select("*",{count:"exact",head:true}).eq("recipient_id",id),
+ supabase.from("wallets").select("coin_balance,earnings_balance_egp").eq("user_id",id).maybeSingle()
+ ]);
+ setText("followersCount",fmt(results[0].count));setText("followingCount",fmt(results[1].count));setText("giftsCount",fmt(results[2].count));
+ if(results[3].data){setText("coinBalance",fmt(results[3].data.coin_balance)+" 🪙");setText("earningsBalance",fmt(results[3].data.earnings_balance_egp)+" ج.م")}
+}
+const tabs={gifts:["الهدايا المستلمة","يتم تسجيل الهدايا تلقائيًا وربطها بالحساب المستلم. ستظهر تفاصيل الهدايا هنا بعد ربط سجل العرض."],frames:["الإطارات","ستظهر الإطارات التي يمتلكها الحساب هنا."],achievements:["الإنجازات","ستظهر الأوسمة والإنجازات ومستويات الخبرة المعتمدة للحساب هنا."],support:["الدعم والترتيب","ستظهر بيانات الدعم والترتيب العامة وفق إعدادات الخصوصية."]};
+document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll(".tab").forEach(x=>x.classList.remove("active"));b.classList.add("active");const v=tabs[b.dataset.tab];$("tabContent").innerHTML="<h3>"+v[0]+"</h3><p class='empty-note'>"+v[1]+"</p>"}));
+$("editor").addEventListener("click",e=>{if(e.target.id==="editor")closeEditor()});
+(async()=>{
+ const {data:{session}}=await supabase.auth.getSession();
+ if(!session){location.href="auth.html";return}
+ currentUser=session.user;
+ const {data,error}=await supabase.from("profiles").select("id,display_name,avatar_url,bio,role,exp,level,vip_level,is_verified").eq("id",currentUser.id).single();
+ if(error||!data){$("displayName").textContent="تعذر تحميل الملف الشخصي";$("displayBio").textContent=error?.message||"لم يتم العثور على الملف.";return}
+ currentProfile=data;renderProfile();await loadStats();
+})();
 </script>
 </body></html>
