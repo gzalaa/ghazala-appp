@@ -6,20 +6,20 @@
 <title>الملف الشخصي | غزالة</title>
 <style>
 :root{--bg:#100d20;--panel:#1d1730;--panel2:#281f40;--gold:#e9bd69;--pink:#e77cae;--muted:#b9afc9;--line:#ffffff18}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#49305c 0,transparent 55%),var(--bg);color:#fff;font-family:Tahoma,Arial,sans-serif;min-height:100vh}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -15%,#58336c 0,transparent 43%),linear-gradient(180deg,#100a1d,#0b0815 72%);color:#fff;font-family:Tahoma,Arial,sans-serif;min-height:100vh}
 header{height:68px;padding:0 max(5%,calc((100% - 1080px)/2));display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);background:#100d20dd;position:sticky;top:0;z-index:4;backdrop-filter:blur(12px)}
 .logo{font-size:23px;font-weight:900;color:var(--gold)}.logo small{display:block;font-size:9px;letter-spacing:4px;text-align:center;color:#fff}
 a{color:inherit;text-decoration:none}.back{color:var(--muted);font-size:13px}
 main{max-width:980px;margin:28px auto 70px;padding:0 16px}
-.profile{background:linear-gradient(150deg,#241b3a,#171226);border:1px solid var(--line);border-radius:25px;overflow:hidden;box-shadow:0 20px 60px #0004}
-.cover{height:210px;background:linear-gradient(115deg,#59365e,#b77b72 48%,#e9bd69);position:relative;overflow:hidden}
+.profile{background:linear-gradient(150deg,#211632,#120e1e);border:1px solid #e9bd6933;border-radius:28px;overflow:hidden;box-shadow:0 22px 65px #0006}
+.cover{height:210px;background:radial-gradient(circle at 20% 20%,#eac36f44,transparent 28%),linear-gradient(115deg,#28163e,#56336d 48%,#9a674d);position:relative;overflow:hidden}
 .cover:before,.cover:after{content:"";position:absolute;border:1px solid #fff5;border-radius:50%;width:290px;height:290px;transform:rotate(-25deg)}.cover:before{top:-170px;right:12%}.cover:after{bottom:-230px;left:8%;width:390px;height:390px}
 .cover-label{position:absolute;bottom:16px;left:20px;color:#fff9;font-size:11px;letter-spacing:2px}
 .identity{padding:0 25px 22px;display:flex;align-items:end;gap:18px;flex-wrap:wrap}
-.avatar-wrap{width:116px;height:116px;margin-top:-56px;position:relative;flex:none;padding:4px;border-radius:50%;background:conic-gradient(from 0deg,var(--gold),#fff1c4,var(--pink),var(--gold));box-shadow:0 0 25px #e9bd6944}
+.avatar-wrap{width:116px;height:116px;margin-top:-56px;position:relative;flex:none;padding:4px;border-radius:50%;background:conic-gradient(from 0deg,var(--gold),#fff1c4,#b78ae7,var(--gold));box-shadow:0 0 25px #e9bd6944}
 .avatar{width:100%;height:100%;border-radius:50%;display:grid;place-items:center;background:linear-gradient(145deg,#5c426d,#251b3b);font-size:46px;border:4px solid #211932}
 .online{position:absolute;bottom:7px;right:7px;width:17px;height:17px;border:3px solid #211932;border-radius:50%;background:#59d69a}
-.name-area{padding:8px 0 4px;flex:1;min-width:180px}.name-line{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.name-line h1{font-size:24px;margin:0}.vip{font-size:10px;font-weight:bold;color:#281b0a;background:linear-gradient(120deg,#f5d99b,var(--gold));padding:5px 9px;border-radius:20px}.verified{color:#75caff;font-size:15px}.handle{color:var(--muted);font-size:12px;margin-top:8px}.edit{border:1px solid #e9bd6977;background:#e9bd6918;color:var(--gold);padding:11px 18px;border-radius:13px;font-weight:bold;cursor:pointer}
+.name-area{padding:8px 0 4px;flex:1;min-width:180px}.name-line{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.name-line h1{font-size:24px;margin:0}.vip{font-size:10px;font-weight:bold;color:#281b0a;background:linear-gradient(120deg,#f5d99b,var(--gold));padding:5px 9px;border-radius:20px}.verified{color:#75caff;font-size:15px}.handle{color:var(--muted);font-size:12px;margin-top:8px}.edit{border:1px solid #e9bd6977;background:#e9bd6918;color:var(--gold);padding:11px 18px;border-radius:13px;font-weight:bold;cursor:pointer;text-align:center;display:inline-flex;align-items:center;justify-content:center}.edit:hover{background:#e9bd6930;border-color:var(--gold)}
 .bio{padding:0 25px 20px;color:#ded6e9;line-height:1.8;font-size:13px}
 .stats{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:17px 10px}
 .stat{text-align:center;border-left:1px solid var(--line)}.stat:last-child{border:0}.stat b{display:block;font-size:19px;color:var(--gold)}.stat span{font-size:11px;color:var(--muted)}
@@ -40,7 +40,7 @@ main{max-width:980px;margin:28px auto 70px;padding:0 16px}
 <div class="cover" id="cover"><span class="cover-label">GHAZALA • YOUR SPACE</span></div>
 <div class="identity"><div class="avatar-wrap"><div class="avatar" id="avatar">🦋</div><i class="online"></i></div>
 <div class="name-area"><div class="name-line"><h1 id="displayName">جارٍ تحميل الملف...</h1><span class="vip" id="vipBadge" hidden></span><span class="verified" id="verifiedBadge" hidden>✦</span></div><div class="handle" id="userHandle">معرّف الحساب</div></div>
-<button class="edit" id="followButton" hidden>متابعة</button><a class="edit" id="partnerDashboardLink" href="partner.html" hidden>لوحة الشريك</a><button class="edit" id="editButton" onclick="openEditor()">✎ تعديل الملف الشخصي</button></div>
+<button class="edit" id="followButton" hidden>متابعة</button><a class="edit" id="partnerDashboardLink" href="partner.html" hidden>لوحة الشريك</a><a class="edit" id="staffDashboardLink" href="admin.html" hidden>⚙ لوحة التحكم</a><button class="edit" id="editButton" onclick="openEditor()">✎ تعديل الملف الشخصي</button></div>
 <div class="bio" id="displayBio">أهلاً بك في غزالة.</div>
 <div class="stats"><div class="stat"><b id="followersCount">—</b><span>متابعون</span></div><div class="stat"><b id="followingCount">—</b><span>أتابع</span></div><div class="stat"><b id="giftsCount">—</b><span>هدايا مستلمة</span></div><div class="stat"><b id="levelCount">—</b><span>المستوى</span></div></div>
 <div class="private" id="privateWallet"><div class="wallet"><span>رصيد الكوينز</span><b id="coinBalance">— 🪙</b></div><div class="wallet"><span>الأرباح بالجنيه</span><b id="earningsBalance">— ج.م</b></div></div>
@@ -52,7 +52,7 @@ main{max-width:980px;margin:28px auto 70px;padding:0 16px}
 <div class="modal" id="editor"><div class="dialog"><h2>تعديل الملف الشخصي</h2>
 <label class="field">الاسم الظاهر<input id="nameInput" maxlength="30" value="Luna Queen"></label>
 <label class="field">النبذة الشخصية<textarea id="bioInput" maxlength="180">أهلاً بكم في عالمي 💜 أحب التعارف والموسيقى واللحظات الحلوة مع أصدقاء غزالة.</textarea></label>
-<label class="field">رابط الصورة الشخصية<input id="avatarInput" type="url" maxlength="500" placeholder="https://..."></label>
+<label class="field">الصورة الشخصية (JPG / PNG / WEBP)<input id="avatarFile" type="file" accept="image/jpeg,image/png,image/webp"><small style="display:block;margin-top:6px;color:#b9afc9">اختار صورة من موبايلك — حتى 5 ميجابايت.</small></label><label class="field">أو رابط صورة مباشر<input id="avatarInput" type="url" maxlength="500" placeholder="https://..."></label>
 <div class="preview" id="editPreview">Luna Queen — أهلاً بكم في عالمي 💜</div>
 <div class="dialog-actions"><button class="save" onclick="saveProfile()">حفظ التعديلات</button><button class="cancel" onclick="closeEditor()">إلغاء</button></div>
 </div></div>
@@ -73,14 +73,14 @@ function setAvatar(url){
 }
 function showError(text){$("tabContent").innerHTML='<p class="empty-note">'+text+'</p>'}
 function setMode(next){isOwner=next==="owner";$("privateWallet").style.display=isOwner?"grid":"none";$("editButton").style.display=isOwner?"block":"none";$("followButton").hidden=isOwner;$("profileModeLabel").textContent=isOwner?"ملفك الشخصي":"الملف الشخصي للزائر";}
-function openEditor(){$("nameInput").value=currentProfile.display_name||"";$("bioInput").value=currentProfile.bio||"";$("avatarInput").value=currentProfile.avatar_url||"";$("editPreview").textContent=$("nameInput").value;$("editor").classList.add("show")}
+function openEditor(){$("nameInput").value=currentProfile.display_name||"";$("bioInput").value=currentProfile.bio||"";$("avatarInput").value=currentProfile.avatar_url||"";$("avatarFile").value="";$("editPreview").textContent=$("nameInput").value;$("editor").classList.add("show")}
 function closeEditor(){$("editor").classList.remove("show")}
 window.openEditor=openEditor;window.closeEditor=closeEditor;
 async function saveProfile(){
- const display_name=$("nameInput").value.trim(),bio=$("bioInput").value.trim(),avatar_url=safeUrl($("avatarInput").value.trim())||null;
+ const display_name=$("nameInput").value.trim(),bio=$("bioInput").value.trim();let avatar_url=safeUrl($("avatarInput").value.trim())||currentProfile.avatar_url||null;const file=$("avatarFile").files?.[0];if(file){if(!["image/jpeg","image/png","image/webp"].includes(file.type)){alert("الصورة لازم تكون JPG أو PNG أو WEBP.");return}if(file.size>5*1024*1024){alert("حجم الصورة أكبر من 5 ميجابايت.");return}}
  if(!display_name){alert("اكتب الاسم الظاهر أولاً.");return}
  const btn=document.querySelector(".save");btn.disabled=true;btn.textContent="جارٍ الحفظ...";
- const {data,error}=await supabase.from("profiles").update({display_name,bio,avatar_url,updated_at:new Date().toISOString()}).eq("id",currentUser.id).select().single();
+ if(file){const ext=file.type==="image/png"?"png":file.type==="image/webp"?"webp":"jpg";const path=currentUser.id+"/profile/"+crypto.randomUUID()+"."+ext;const {data:uploaded,error:uploadError}=await supabase.storage.from("room-covers").upload(path,file,{upsert:false,contentType:file.type});if(uploadError){btn.disabled=false;btn.textContent="حفظ التعديلات";alert("تعذر رفع الصورة: "+uploadError.message);return}avatar_url=supabase.storage.from("room-covers").getPublicUrl(uploaded.path).data.publicUrl}const {data,error}=await supabase.from("profiles").update({display_name,bio,avatar_url,updated_at:new Date().toISOString()}).eq("id",currentUser.id).select().single();
  btn.disabled=false;btn.textContent="حفظ التعديلات";
  if(error){alert("لم يتم حفظ التعديلات: "+error.message);return}
  currentProfile=data;renderProfile();closeEditor();
@@ -96,6 +96,8 @@ function renderProfile(){
  setAvatar(currentProfile.avatar_url);
  const partnerRoles=["host","agency_owner","agency_staff"];
  $("partnerDashboardLink").hidden=!isOwner||!partnerRoles.includes(currentProfile.role);
+ $("staffDashboardLink").hidden=true;
+ if(isOwner){const {data:staffCtx}=await supabase.rpc("get_my_staff_session_context");if(staffCtx?.is_staff){$("staffDashboardLink").href=staffCtx.department==="vip"?"vip.html":staffCtx.department==="bd"?"bd.html":staffCtx.department==="cs"?"cs.html":"admin.html";$("staffDashboardLink").textContent=staffCtx.department==="vip"?"لوحة VIP":staffCtx.department==="bd"?"لوحة BD":staffCtx.department==="cs"?"لوحة CS":"لوحة التحكم";$("staffDashboardLink").hidden=false;}}
 }
 async function loadStats(){
  const {data,error}=await supabase.rpc("ghazala_public_profile_summary",{p_target_user_id:currentProfile.id});
