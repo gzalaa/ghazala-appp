@@ -14,29 +14,50 @@ nav{display:flex;gap:20px;color:var(--muted);font-size:14px}nav a{color:inherit;
 .actions{display:flex;justify-content:center;gap:12px;margin-top:24px;flex-wrap:wrap}.btn{border:0;border-radius:14px;padding:13px 23px;font-weight:bold;cursor:pointer;background:linear-gradient(135deg,var(--gold),#f5d99b);color:#24172d}.btn.secondary{background:#ffffff12;color:#fff;border:1px solid #ffffff24}
 .section-head{display:flex;justify-content:space-between;align-items:center;margin:34px 0 16px}.section-head h2{font-size:21px;margin:0}.section-head span{font-size:12px;color:var(--muted)}
 .filters{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:17px}.filter{border:1px solid #ffffff20;background:#ffffff0b;color:#ddd;padding:9px 15px;border-radius:30px;cursor:pointer}.filter.active{background:#e9bd6920;color:var(--gold);border-color:var(--gold)}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(235px,1fr));gap:15px}.room{background:linear-gradient(145deg,var(--panel2),var(--panel));border:1px solid #ffffff14;border-radius:20px;padding:17px;min-height:178px;transition:.2s}.room:hover{transform:translateY(-3px);border-color:#e9bd6977}.room-top{display:flex;justify-content:space-between;align-items:center}.room-icon{width:48px;height:48px;border-radius:15px;display:grid;place-items:center;font-size:24px;background:#e9bd691c}.live{font-size:11px;color:#ff9dbd}.room h3{margin:15px 0 6px;font-size:17px}.room p{margin:0;color:var(--muted);font-size:12px}.room-foot{display:flex;justify-content:space-between;align-items:center;margin-top:17px;color:#c9bfd6;font-size:12px}.join{background:#ffffff12;border:1px solid #ffffff20;color:#fff;border-radius:10px;padding:8px 13px;cursor:pointer}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(235px,1fr));gap:15px}.room{background:linear-gradient(145deg,var(--panel2),var(--panel));border:1px solid #ffffff14;border-radius:20px;padding:17px;min-height:178px;transition:.2s}.room:hover{transform:translateY(-3px);border-color:#e9bd6977}.room-top{display:flex;justify-content:space-between;align-items:center}.room-icon{width:48px;height:48px;border-radius:15px;display:grid;place-items:center;font-size:24px;background:#e9bd691c}.live{font-size:11px;color:#ff9dbd}.room h3{margin:15px 0 6px;font-size:17px}.room p{margin:0;color:var(--muted);font-size:12px;line-height:1.7}.room-foot{display:flex;justify-content:space-between;align-items:center;margin-top:17px;color:#c9bfd6;font-size:12px}.join{background:#ffffff12;border:1px solid #ffffff20;color:#fff;border-radius:10px;padding:8px 13px;cursor:pointer}
+.state{padding:22px;border:1px dashed #ffffff25;border-radius:18px;text-align:center;color:var(--muted);line-height:1.9}.state a{color:var(--gold);text-decoration:none}
 .notice{text-align:center;margin-top:36px;color:#8e849e;font-size:12px;line-height:1.8}
 .modal{position:fixed;inset:0;background:#080611cc;display:none;place-items:center;padding:20px;z-index:10}.modal.show{display:grid}.modal-box{width:min(440px,100%);background:#211a35;border:1px solid #e9bd6955;border-radius:22px;padding:25px;text-align:center}.modal-box h3{margin-top:0}.modal-box p{color:var(--muted);line-height:1.8}.close{margin-top:12px}
 @media(max-width:600px){nav{gap:10px;font-size:12px}.logo{font-size:21px}.wrap{padding-top:20px}.hero{padding-top:25px}}
 </style>
 </head>
 <body>
-<header><div class="logo">غزالة<small>GHAZALA</small></div><nav><a href="#rooms">الغرف</a><a href="profile.html">الملف الشخصي</a><a href="auth.html">دخول / حساب جديد</a><a href="#about">عن غزالة</a></nav></header>
+<header><div class="logo">غزالة<small>GHAZALA</small></div><nav><a href="#rooms">الغرف</a><a href="profile.html">الملف الشخصي</a><a id="authLink" href="auth.html">دخول / حساب جديد</a><a href="#about">عن غزالة</a></nav></header>
 <main class="wrap">
-<section class="hero"><div class="eyebrow">صوتك • صورتك • عالمك</div><h1>أهلاً بك في عالم غزالة</h1><p>مساحة تجمع الأصدقاء والمجتمعات في غرف صوتية وبث مباشر بالفيديو، بتجربة عربية أنيقة.</p><div class="actions"><button class="btn" onclick="showInfo('إنشاء غرفة','واجهة إنشاء الغرف ستكون ضمن التطبيق بعد ربط الخادم وتسجيل الدخول.')">＋ إنشاء غرفة</button><button class="btn secondary" onclick="document.getElementById('rooms').scrollIntoView({behavior:'smooth'})">اكتشف الغرف</button></div></section>
-<section id="rooms"><div class="section-head"><h2>اكتشف الغرف</h2><span>نموذج واجهة أولي</span></div><div class="filters"><button class="filter active" data-filter="all">الكل</button><button class="filter" data-filter="voice">غرف صوتية</button><button class="filter" data-filter="video">بث فيديو مباشر</button></div>
-<div class="grid" id="roomGrid">
-<article class="room" data-type="voice"><div class="room-top"><div class="room-icon">🎙️</div><span class="live">● مباشر</span></div><h3>لمة الأصدقاء</h3><p>دردشة صوتية • تعارف وموسيقى</p><div class="room-foot"><span>♙ 18 / 20</span><button class="join" onclick="location.href='room.html'">دخول الغرفة</button></div></article>
-<article class="room" data-type="video"><div class="room-top"><div class="room-icon">📹</div><span class="live">● مباشر</span></div><h3>استوديو غزالة</h3><p>بث فيديو مباشر • تواصل بالصوت والصورة</p><div class="room-foot"><span>♙ 42 متابع</span><button class="join" onclick="location.href='video-room.html'">مشاهدة المعاينة</button></div></article>
-<article class="room" data-type="voice"><div class="room-top"><div class="room-icon">🎧</div><span class="live">● مباشر</span></div><h3>سهرة آخر الليل</h3><p>غرفة صوتية • دردشة هادئة</p><div class="room-foot"><span>♙ 7 / 10</span><button class="join" onclick="location.href='room.html'">دخول الغرفة</button></div></article>
-<article class="room" data-type="video"><div class="room-top"><div class="room-icon">🌟</div><span class="live">● مباشر</span></div><h3>مواهب على الهواء</h3><p>بث فيديو مباشر • مواهب وترفيه</p><div class="room-foot"><span>♙ 126 متابع</span><button class="join" onclick="location.href='video-room.html'">مشاهدة المعاينة</button></div></article>
-</div></section>
-<section id="about" class="notice">غزالة GHAZALA © 2026<br>هذه نسخة واجهة أولية للتجربة، وليست تطبيقاً متصلاً بعد بخدمات الصوت والفيديو أو الحسابات والمدفوعات.</section>
+<section class="hero"><div class="eyebrow">صوتك • صورتك • عالمك</div><h1>أهلاً بك في عالم غزالة</h1><p>مساحة تجمع الأصدقاء والمجتمعات في غرف صوتية وبث مباشر بالفيديو، بتجربة عربية أنيقة.</p><div class="actions"><button class="btn" onclick="showInfo('إنشاء غرفة','إنشاء الغرف سيُفعّل بعد استكمال ربط صلاحيات الغرف وواجهة الإنشاء.')">＋ إنشاء غرفة</button><button class="btn secondary" onclick="document.getElementById('rooms').scrollIntoView({behavior:'smooth'})">اكتشف الغرف</button></div></section>
+<section id="rooms"><div class="section-head"><h2>الغرف المباشرة</h2><span id="roomCount">جارٍ تحميل الغرف...</span></div>
+<div class="filters"><button class="filter active" data-filter="all">الكل</button><button class="filter" data-filter="voice">غرف صوتية</button><button class="filter" data-filter="video">بث فيديو مباشر</button></div>
+<div class="grid" id="roomGrid"><div class="state">جارٍ الاتصال بغزالة...</div></div></section>
+<section id="about" class="notice">غزالة GHAZALA © 2026<br>يتم عرض الغرف المسجلة في قاعدة بيانات غزالة. البث الصوتي والمرئي الفعلي ما زال قيد الربط والاختبار.</section>
 </main>
 <div class="modal" id="modal" role="dialog" aria-modal="true"><div class="modal-box"><h3 id="modalTitle"></h3><p id="modalText"></p><button class="btn close" onclick="document.getElementById('modal').classList.remove('show')">إغلاق</button></div></div>
-<script>
-function showInfo(title,text){document.getElementById('modalTitle').textContent=title;document.getElementById('modalText').textContent=text;document.getElementById('modal').classList.add('show')}
-document.querySelectorAll('.filter').forEach(button=>button.addEventListener('click',()=>{document.querySelectorAll('.filter').forEach(b=>b.classList.remove('active'));button.classList.add('active');const type=button.dataset.filter;document.querySelectorAll('.room').forEach(card=>card.style.display=type==='all'||card.dataset.type===type?'':'none')}));
-document.getElementById('modal').addEventListener('click',e=>{if(e.target.id==='modal')e.currentTarget.classList.remove('show')});
+<script type="module">
+import { supabase } from "./supabase.js";
+const grid=document.getElementById("roomGrid");
+const count=document.getElementById("roomCount");
+let rooms=[];
+function esc(value){return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function render(){
+ const active=document.querySelector(".filter.active")?.dataset.filter||"all";
+ const visible=rooms.filter(r=>active==="all"||r.room_mode===active);
+ count.textContent=rooms.length+" غرفة";
+ if(!visible.length){grid.innerHTML='<div class="state">لا توجد غرف مباشرة في هذا التصنيف حاليًا.</div>';return;}
+ grid.innerHTML=visible.map(r=>{const video=r.room_mode==="video";return `
+ <article class="room"><div class="room-top"><div class="room-icon">${video?"📹":"🎙️"}</div><span class="live">● مباشر</span></div>
+ <h3>${esc(r.title)}</h3><p>${esc(r.description|| (video?"بث فيديو مباشر":"غرفة صوتية"))}</p>
+ <div class="room-foot"><span>${video?"بث فيديو":"غرفة صوتية"} • ${Number(r.max_seats)} مقعد</span><button class="join" data-room="${r.id}">معاينة الغرفة</button></div></article>`;}).join("");
+ grid.querySelectorAll("[data-room]").forEach(btn=>btn.addEventListener("click",()=>showInfo("غرفة غزالة","الغرفة مسجلة في قاعدة البيانات، لكن اتصال المشاركين والبث المباشر لم يُفعّلا بعد. سنكمل ربط Agora قبل فتح الدخول الحقيقي.")));
+}
+function showInfo(title,text){document.getElementById("modalTitle").textContent=title;document.getElementById("modalText").textContent=text;document.getElementById("modal").classList.add("show");}
+document.querySelectorAll(".filter").forEach(button=>button.addEventListener("click",()=>{document.querySelectorAll(".filter").forEach(b=>b.classList.remove("active"));button.classList.add("active");render();}));
+document.getElementById("modal").addEventListener("click",e=>{if(e.target.id==="modal")e.currentTarget.classList.remove("show");});
+const {data:{session}}=await supabase.auth.getSession();
+if(session?.user){document.getElementById("authLink").textContent="حسابي";document.getElementById("authLink").href="profile.html";}
+if(!session){grid.innerHTML='<div class="state">سجّل الدخول لعرض الغرف المباشرة.<br><a href="auth.html">تسجيل الدخول أو إنشاء حساب</a></div>';count.textContent="يتطلب تسجيل الدخول";}
+else{
+ const {data,error}=await supabase.from("rooms").select("id,title,description,room_mode,max_seats,created_at").eq("status","live").eq("visibility","public").order("created_at",{ascending:false}).limit(50);
+ if(error){grid.innerHTML='<div class="state">تعذر تحميل الغرف الآن. حاول مرة أخرى بعد قليل.</div>';count.textContent="تعذر الاتصال";}
+ else{rooms=data||[];render();}
+}
 </script>
 </body></html>
