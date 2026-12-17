@@ -71,6 +71,31 @@ async function loadSection(section){
  status.textContent="جارٍ تحميل "+labels[section]+"...";out.innerHTML="";
  document.querySelectorAll("[data-section]").forEach(b=>b.disabled=true);
  try{
+  if(section==="agencies"){
+   const {data:requests,error:reqError}=await supabase.from("agency_activation_requests").select("id,agency_name,owner_user_id,bd_user_id,id_front_path,id_back_path,status,created_at,review_note").order("created_at",{ascending:false}).limit(100);
+   if(reqError)throw reqError;
+   const cards=await Promise.all((requests||[]).map(async x=>{
+    let frontUrl="",backUrl="";
+    const [f,b]=await Promise.all([supabase.storage.from("agency-id-verification").createSignedUrl(x.id_front_path,120),supabase.storage.from("agency-id-verification").createSignedUrl(x.id_back_path,120)]);
+    if(!f.error)frontUrl=f.data.signedUrl;if(!b.error)backUrl=b.data.signedUrl;
+    const pending=x.status==="pending";
+    return '<article class="card" style="margin:12px 0;padding:14px"><div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center"><div style="flex:1;min-width:220px"><b>'+esc(x.agency_name)+'</b><div class="note">صاحب الوكالة: '+esc(x.owner_user_id)+'</div><div class="note">مسؤول BD: '+esc(x.bd_user_id)+'</div><div class="note">تاريخ الطلب: '+new Date(x.created_at).toLocaleString("ar-EG")+'</div><div class="note">الحالة: '+esc(x.status==="pending"?"بانتظار مراجعة الهوية":x.status==="approved"?"تم التفعيل":"مرفوض")+'</div>'+(x.review_note?'<div class="note">ملاحظة: '+esc(x.review_note)+'</div>':'')+'</div></div><div style="display:flex;gap:12px;flex-wrap:wrap;margin:12px 0">'+(frontUrl?'<a href="'+esc(frontUrl)+'" target="_blank" rel="noopener"><img src="'+esc(frontUrl)+'" alt="الوجه الأمامي للبطاقة" style="width:220px;height:140px;object-fit:contain;background:#100d20;border:1px solid #ffffff22;border-radius:10px"></a>':'<span class="note">تعذر فتح صورة الوجه الأمامي — تأكد من صلاحية السوبر أدمن.</span>')+(backUrl?'<a href="'+esc(backUrl)+'" target="_blank" rel="noopener"><img src="'+esc(backUrl)+'" alt="الوجه الخلفي للبطاقة" style="width:220px;height:140px;object-fit:contain;background:#100d20;border:1px solid #ffffff22;border-radius:10px"></a>':'<span class="note">تعذر فتح صورة الوجه الخلفي — تأكد من صلاحية السوبر أدمن.</span>')+'</div>'+(pending?'<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="action" data-agency-review="approve" data-id="'+esc(x.id)+'">اعتماد الهوية وتفعيل الوكالة</button><button class="action" data-agency-review="reject" data-id="'+esc(x.id)+'">رفض الطلب</button></div>':'<small class="note">تمت مراجعة الطلب.</small>')+'</article>';
+   }));
+   out.innerHTML='<div class="card"><h2>طلبات تفعيل الوكالات والتحقق من الهوية</h2><p class="note">صور البطاقات داخل مساحة خاصة. الروابط المعروضة مؤقتة وتنتهي خلال دقيقتين. مراجعة الهوية وتفعيل حساب مالك الوكالة من صلاحية السوبر أدمن فقط.</p></div>'+(cards.join("")||'<p class="note">لا توجد طلبات تفعيل حتى الآن.</p>');
+   out.querySelectorAll("[data-agency-review]").forEach(b=>b.addEventListener("click",async()=>{
+    const approve=b.dataset.agencyReview==="approve",reason=prompt(approve?"اكتب سبب اعتماد الهوية وتفعيل الوكالة (5 أحرف على الأقل):":"اكتب سبب رفض طلب الوكالة (5 أحرف على الأقل):");
+    if(!reason||reason.trim().length<5){status.textContent="اكتب سببًا واضحًا لا يقل عن 5 أحرف.";return}
+    if(!confirm(approve?"تأكيد اعتماد البطاقة وتفعيل الوكالة وتحويل حساب المالك إلى صاحب وكالة؟":"تأكيد رفض طلب تفعيل الوكالة؟"))return;
+    b.disabled=true;
+    const {data,error:e}=await supabase.rpc(approve?"super_admin_approve_agency_activation":"super_admin_reject_agency_activation",approve?{p_request_id:b.dataset.id,p_reason:reason.trim()}:{p_request_id:b.dataset.id,p_reason:reason.trim()});
+    b.disabled=false;
+    if(e){status.textContent="تعذر تنفيذ المراجعة: "+e.message;return}
+    status.textContent=approve?"تم اعتماد الهوية وتفعيل الوكالة وربط لوحة الوكالة بحساب المالك.":"تم رفض الطلب وتسجيل السبب.";
+    loadSection("agencies");
+   }));
+   status.textContent="طلبات التفعيل: "+(requests||[]).length+". صور الهوية لا تظهر إلا بصلاحية السوبر أدمن.";
+   document.querySelectorAll("[data-section]").forEach(x=>x.disabled=false);return;
+  }
   let data,error;if(section==="banners"){const result=await supabase.rpc("ghazala_admin_list_banners");data={rows:result.data};error=result.error}else{const result=await supabase.rpc("super_admin_admin_section",{p_section:section,p_limit:100});data=result.data;error=result.error}if(error)throw error;
   const rows=data?.rows||[];
   if(section==="banners"){
