@@ -45,7 +45,7 @@ function render(){
  grid.innerHTML=visible.map(r=>{return `
  <article class="room">${r.room_image_url?'<img class="room-cover" src="'+esc(r.room_image_url)+'" alt="صورة الغرفة">':''}<div class="room-content"><div class="room-top"><div class="room-icon">🎙️</div><span class="live">● مباشر</span></div>
  <h3>${esc(r.title)}</h3><p>${esc(r.description||"غرفة صوتية")}</p>
- <div class="room-foot"><span>غرفة صوتية • ${Number(r.max_seats)} مقعد</span><button class="join" data-room="${r.id}" data-mode="voice">معاينة الغرفة</button></div></div></article>`;}).join("");
+ <div class="room-foot"><span>غرفة صوتية • ${Number(r.max_seats)} مقعد</span><button class="join" data-room="${r.room_code||r.id}" data-mode="voice">معاينة الغرفة</button></div></div></article>`;}).join("");
  grid.querySelectorAll("[data-room]").forEach(btn=>btn.addEventListener("click",()=>{location.href="room.html?id="+encodeURIComponent(btn.dataset.room)}));
 }
 function showInfo(title,text){document.getElementById("modalTitle").textContent=title;document.getElementById("modalText").textContent=text;document.getElementById("modal").classList.add("show");}
@@ -55,7 +55,7 @@ const {data:{session}}=await supabase.auth.getSession();
 if(session?.user){document.getElementById("authLink").textContent="حسابي";document.getElementById("authLink").href="profile.html";}
 if(!session){grid.innerHTML='<div class="state">سجّل الدخول لعرض الغرف المباشرة.<br><a href="auth.html">تسجيل الدخول أو إنشاء حساب</a></div>';count.textContent="يتطلب تسجيل الدخول";}
 else{
- const {data,error}=await supabase.from("rooms").select("id,title,description,room_image_url,room_mode,max_seats,created_at").eq("status","live").eq("visibility","public").eq("room_mode","voice").order("created_at",{ascending:false}).limit(50);
+ const {data,error}=await supabase.from("rooms").select("id,room_code,title,description,room_image_url,room_mode,max_seats,created_at").eq("status","live").eq("visibility","public").eq("room_mode","voice").order("created_at",{ascending:false}).limit(50);
  if(error){grid.innerHTML='<div class="state">تعذر تحميل الغرف الآن. حاول مرة أخرى بعد قليل.</div>';count.textContent="تعذر الاتصال";}
  else{rooms=data||[];render();}
 }
