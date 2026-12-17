@@ -108,3 +108,13 @@ The Supabase critical-severity security check returned no findings after the mig
 - Verified existing database triggers: every gift creates a recipient notification, applies the configured 70/30 creator/platform revenue allocation, credits the creator's EGP earnings ledger, and contributes to an active PK round when the recipient is one of its hosts and the gift timestamp falls inside the round.
 - Confirmed the catalog includes the premium `غزالة` gift at 1,000,000 coins.
 - Gift sending is wired but has not been tested with real authenticated accounts and funded wallets. Production gift animation assets/effects are still pending; no fake animation is shown as completed.
+
+## Public profile and follow integration — 2026-12-17
+
+- `profile.html` now supports viewing the signed-in user's own profile or another member through `profile.html?id=<user-uuid>`.
+- Visitor mode is derived from the target account; visitors cannot reveal the owner's wallet or edit controls.
+- Added follow/unfollow buttons using the existing block-aware `ghazala_follow_user` and `ghazala_unfollow_user` RPCs.
+- Added `ghazala_public_profile_summary(uuid)` as an authenticated, read-only RPC exposing only public counts (followers, following, gifts received), follow state for the current viewer, and active public achievements. It rejects suspended targets and blocked user relationships.
+- Owner-only wallet values remain loaded directly from the owner's RLS-protected wallet row.
+- The profile's own gift history and active achievements are now rendered from database records. The frame inventory is not yet represented by a database table, so the frame tab remains explicitly marked as not connected.
+- Visitor-profile and follow flows are wired but still need testing with two real accounts.
