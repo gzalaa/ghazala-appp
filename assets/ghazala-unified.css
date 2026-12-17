@@ -267,8 +267,8 @@ body.ghz-auth label{display:grid;gap:8px;color:#e8d9f2;font-size:13px}
 body.ghz-auth input{min-height:48px;padding:12px 14px}
 body.ghz-room .wrap{max-width:1120px;padding-bottom:36px}
 body.ghz-room .room-topbar{position:sticky;top:8px;z-index:8;backdrop-filter:blur(18px);background:rgba(15,10,26,.84)!important;box-shadow:0 12px 32px rgba(0,0,0,.22)}
-body.ghz-room .room-info-card{display:grid;grid-template-columns:112px minmax(0,1fr) auto;align-items:center;gap:16px;padding:16px!important;margin:14px 0 18px;background:linear-gradient(120deg,rgba(47,30,66,.96),rgba(17,11,28,.98))!important}
-body.ghz-room .room-info-card .room-cover{width:112px;height:96px;border-radius:18px;object-fit:cover}
+body.ghz-room .room-info-card{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:16px;padding:16px!important;margin:14px 0 18px;background:linear-gradient(120deg,rgba(47,30,66,.96),rgba(17,11,28,.98))!important}
+body.ghz-room .room-info-card .room-cover{display:block;width:112px;height:96px;border-radius:18px;object-fit:cover}
 body.ghz-room .room-info-meta{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
 body.ghz-room .stage{padding:clamp(14px,3vw,26px)!important}
 body.ghz-admin .side{box-shadow:12px 0 45px rgba(0,0,0,.24)}
