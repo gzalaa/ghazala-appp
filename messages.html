@@ -25,11 +25,11 @@ main{max-width:1050px;margin:22px auto;padding:0 14px}.layout{display:grid;grid-
 button{border:0;border-radius:12px;padding:0 17px;background:linear-gradient(120deg,var(--gold2),var(--gold));color:#25192d;font-weight:900;cursor:pointer}button:disabled{opacity:.5;cursor:wait}
 .hint{padding:0 14px 12px;color:var(--muted);font-size:11px;min-height:25px}
 @media(max-width:720px){main{margin:12px auto}.layout{grid-template-columns:1fr;min-height:0}.panel{max-height:250px}.list{max-height:185px}.chat{min-height:58vh}.feed{max-height:55vh;min-height:260px}.chat-head{min-height:60px}}
-</style>
+.message-hub{margin-bottom:14px}.hub-title{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 15px}.hub-title h1{margin:0;font-size:23px;color:#fff}.hub-title span{display:block;color:var(--muted);font-size:11px;margin-top:5px}.hub-title input{max-width:260px}.hub-shortcuts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.hub-shortcuts button{display:flex;flex-direction:column;align-items:center;gap:8px;min-width:0;padding:13px 6px;background:transparent;border:0;color:#fff;border-radius:16px;cursor:pointer}.hub-shortcuts button:hover,.hub-shortcuts button.active{background:#ffffff0b;outline:1px solid #e9bd6944}.hub-icon{width:64px;height:64px;display:grid;place-items:center;border-radius:20px;font-size:27px;font-weight:900}.hub-icon.requests{background:#0f8e7040;color:#36d39c}.hub-icon.notifications{background:#bd8e1f30;color:#f2ca56}.hub-icon.events{background:#2c72b844;color:#54aaff}.hub-icon.visitors{background:#b3386840;color:#ee6d9e}.hub-shortcuts b{font-size:12px}.hub-shortcuts small{font-size:10px;color:var(--muted)}.hub-empty{padding:30px 16px;text-align:center;color:var(--muted);line-height:1.9}.hub-person{display:flex;align-items:center;gap:10px;padding:12px;border-bottom:1px solid var(--line)}.hub-person .avatar{flex:none}.hub-person-info{flex:1;min-width:0}.hub-person-info b{display:block;font-size:13px}.hub-person-info small{display:block;color:var(--muted);font-size:10px;margin-top:4px}.hub-person button{padding:8px 11px;min-height:34px}.hub-person button.secondary{background:#ffffff12;color:#fff;border:1px solid var(--line)}.hub-note{font-size:12px;color:var(--muted);padding:16px;line-height:1.8}@media(max-width:520px){.hub-title{align-items:flex-start;flex-direction:column}.hub-title input{max-width:none}.hub-shortcuts{gap:4px}.hub-shortcuts button{padding:9px 2px}.hub-icon{width:54px;height:54px;border-radius:17px;font-size:24px}.hub-shortcuts b{font-size:10px}}</style>
 </head>
 <body>
 <header><div class="logo">غزالة<small>GHAZALA</small></div><a class="back" href="index.html">العودة للتطبيق ←</a></header>
-<main><div class="layout">
+<main><section class="message-hub"><div class="hub-title"><div><h1>الرسائل</h1><span>تواصل مع أصدقائك داخل غزالة</span></div><input id="messageSearch" type="search" placeholder="ابحث عن صديق أو محادثة..." aria-label="بحث"></div><div class="hub-shortcuts"><button type="button" data-hub="requests"><span class="hub-icon requests">♧</span><b>طلبات الصداقة</b><small id="requestCount">—</small></button><button type="button" data-hub="notifications"><span class="hub-icon notifications">♟</span><b>الإشعارات</b><small id="notificationCount">—</small></button><button type="button" data-hub="events"><span class="hub-icon events">📣</span><b>الفعاليات</b><small>قريبًا</small></button><button type="button" data-hub="visitors"><span class="hub-icon visitors">♙</span><b>الزوار</b><small>قريبًا</small></button></div></section><div class="layout">
 <section class="panel"><div class="panel-title"><h2>الرسائل الخاصة</h2><span class="sub">محادثاتك وأصدقاؤك</span></div><div id="conversationList" class="list"><div class="empty">جارٍ تحميل المحادثات...</div></div></section>
 <section class="panel chat"><div class="chat-head"><div class="avatar" id="chatAvatar">💬</div><div><b id="chatName">اختر محادثة</b><div class="sub" id="chatSub">الرسائل الخاصة بين الأصدقاء</div></div></div><div class="feed" id="messageFeed"><div class="empty">اختر محادثة من القائمة أو ابدأ محادثة مع أحد أصدقائك.</div></div><div class="compose"><input id="messageInput" maxlength="4000" placeholder="اكتب رسالتك الخاصة..." disabled><button id="sendButton" disabled>إرسال</button></div><div class="hint" id="messageHint"></div></section>
 </div></main>
@@ -128,5 +128,31 @@ $("messageInput").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey
  if(target&&conversationRows.some(c=>c.id===target))await openConversation(target);
 })();
 window.addEventListener("beforeunload",()=>{if(channel)supabase.removeChannel(channel)});
+
+function hubEmpty(text){$("conversationList").innerHTML='<div class="hub-empty">'+text+'</div>'}
+async function showFriendRequests(){
+ const root=$("conversationList");root.innerHTML='<div class="hub-empty">جارٍ تحميل طلبات الصداقة...</div>';
+ const {data,error}=await supabase.from("friendships").select("user_low,user_high,requested_by,created_at").or("user_low.eq."+user.id+",user_high.eq."+user.id).is("accepted_at",null).neq("requested_by",user.id).order("created_at",{ascending:false}).limit(100);
+ if(error){hubEmpty("تعذر تحميل الطلبات: "+esc(error.message));return}
+ const rows=data||[];$("requestCount").textContent=String(rows.length);
+ if(!rows.length){hubEmpty("لا توجد طلبات صداقة جديدة.");return}
+ const ids=rows.map(x=>x.requested_by);const {data:people,error:pe}=await supabase.from("profiles").select("id,display_name,avatar_url,account_code").in("id",ids);
+ if(pe){hubEmpty("تعذر تحميل بيانات أصحاب الطلبات: "+esc(pe.message));return}
+ const byId=Object.fromEntries((people||[]).map(x=>[x.id,x]));
+ root.innerHTML=rows.map(x=>{const p=byId[x.requested_by]||{};return '<div class="hub-person"><div class="avatar">'+avatar(p.avatar_url,p.display_name)+'</div><div class="hub-person-info"><b>'+esc(p.display_name||"عضو غزالة")+'</b><small>طلب صداقة جديد · '+new Date(x.created_at).toLocaleDateString("ar-EG")+'</small></div><button data-accept="'+x.requested_by+'">قبول</button><button class="secondary" data-ignore="'+x.requested_by+'">إخفاء</button></div>'}).join("");
+ root.querySelectorAll("[data-accept]").forEach(b=>b.addEventListener("click",async()=>{b.disabled=true;const {error}=await supabase.rpc("ghazala_accept_friend",{p_other:b.dataset.accept});if(error){b.disabled=false;setHint("تعذر قبول الطلب: "+error.message);return}await loadFriends();await loadConversations();showFriendRequests()}));
+ root.querySelectorAll("[data-ignore]").forEach(b=>b.addEventListener("click",()=>b.closest(".hub-person").remove()));
+}
+async function showNotifications(){
+ const root=$("conversationList");root.innerHTML='<div class="hub-empty">جارٍ تحميل الإشعارات...</div>';
+ const {data,error}=await supabase.from("notifications").select("id,kind,title_ar,body_ar,created_at,read_at").eq("user_id",user.id).order("created_at",{ascending:false}).limit(80);
+ if(error){hubEmpty("تعذر تحميل الإشعارات: "+esc(error.message));return}
+ const rows=data||[];$("notificationCount").textContent=String(rows.filter(x=>!x.read_at).length);
+ if(!rows.length){hubEmpty("لا توجد إشعارات حتى الآن.");return}
+ root.innerHTML=rows.map(x=>'<div class="hub-person" style="'+(!x.read_at?'background:#e9bd6910;':'')+'"><div class="avatar">🔔</div><div class="hub-person-info"><b>'+esc(x.title_ar||"إشعار من غزالة")+'</b><small>'+esc(x.body_ar||"")+' · '+new Date(x.created_at).toLocaleString("ar-EG")+'</small></div>'+(x.read_at?'':'<button data-read="'+x.id+'">تمت القراءة</button>')+'</div>').join("");
+ root.querySelectorAll("[data-read]").forEach(b=>b.addEventListener("click",async()=>{const {error}=await supabase.from("notifications").update({read_at:new Date().toISOString()}).eq("id",b.dataset.read).eq("user_id",user.id);if(error){setHint("تعذر تحديث الإشعار: "+error.message);return}showNotifications()}));
+}
+document.querySelectorAll("[data-hub]").forEach(btn=>btn.addEventListener("click",()=>{document.querySelectorAll("[data-hub]").forEach(x=>x.classList.toggle("active",x===btn));const key=btn.dataset.hub;if(key==="requests")showFriendRequests();else if(key==="notifications")showNotifications();else if(key==="events")hubEmpty("مساحة الفعاليات قيد التجهيز في غزالة.");else if(key==="visitors")hubEmpty("سجل الزوار قيد التجهيز في غزالة.");}));
+$("messageSearch").addEventListener("input",()=>{const q=$("messageSearch").value.trim().toLowerCase();$("conversationList").querySelectorAll("[data-conv],[data-friend]").forEach(el=>el.style.display=el.textContent.toLowerCase().includes(q)?"":"none")});
 </script>
 </body></html>
