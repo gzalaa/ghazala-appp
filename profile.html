@@ -44,7 +44,7 @@ main{max-width:980px;margin:28px auto 70px;padding:0 16px}
 <div class="bio" id="displayBio">أهلاً بك في غزالة.</div>
 <div class="stats"><div class="stat"><b id="followersCount">—</b><span>متابعون</span></div><div class="stat"><b id="followingCount">—</b><span>أتابع</span></div><div class="stat"><b id="giftsCount">—</b><span>هدايا مستلمة</span></div><div class="stat"><b id="levelCount">—</b><span>المستوى</span></div></div>
 <div class="private" id="privateWallet"><div class="wallet"><span>رصيد الكوينز</span><b id="coinBalance">— 🪙</b></div><div class="wallet"><span>الأرباح بالجنيه</span><b id="earningsBalance">— ج.م</b></div></div>
-<div class="tabs"><button class="tab active" data-tab="gifts">الهدايا</button><button class="tab" data-tab="frames">الإطارات</button><button class="tab" data-tab="achievements">الإنجازات</button><button class="tab" data-tab="support">الدعم والترتيب</button></div>
+<div class="tabs"><button class="tab active" data-tab="gifts">الهدايا</button><button class="tab" data-tab="frames">الإطارات</button><button class="tab" data-tab="bag">الشنطة</button><button class="tab" data-tab="achievements">الإنجازات</button><button class="tab" data-tab="support">الدعم والترتيب</button></div>
 <div class="content" id="tabContent"><h3>الهدايا المميزة</h3><div class="gift-grid"><div class="gift">🦋<span>فراشة ملكية</span></div><div class="gift">🌹<span>وردة ذهبية</span></div><div class="gift">👑<span>تاج غزالة</span></div><div class="gift">🚘<span>سيارة فاخرة</span></div></div></div>
 </section>
 <p class="notice">غزالة GHAZALA © 2026 — بيانات الحساب من قاعدة بيانات غزالة.</p>
@@ -123,8 +123,16 @@ async function loadTab(name){
  }else if(name==="achievements"){
   const list=profileSummary?.achievements||[];
   $("tabContent").innerHTML="<h3>الأوسمة والإنجازات</h3>"+(list.length?'<div class="gift-grid">'+list.map(x=>'<div class="gift">🏅<span>'+String(x.title_ar||"إنجاز")+(x.expires_at?'<br>ينتهي '+new Date(x.expires_at).toLocaleDateString("ar-EG"):"")+'</span></div>').join("")+'</div>':'<p class="empty-note">لا توجد إنجازات نشطة معروضة لهذا الحساب حتى الآن.</p>');
- }else if(name==="frames"){
-  $("tabContent").innerHTML="<h3>الإطارات</h3><p class='empty-note'>قسم الإطارات موجود في واجهة الملف الشخصي، لكن مخزن امتلاك الإطارات لم يُربط بقاعدة البيانات بعد.</p>";
+ }else if(name==="frames"||name==="bag"){
+  if(!isOwner){$("tabContent").innerHTML="<h3>"+(name==="frames"?"الإطارات":"الشنطة")+"</h3><p class='empty-note'>محتويات الشنطة خاصة بصاحب الحساب.</p>";return}
+  const {data:items,error:inventoryError}=await supabase.rpc("ghazala_get_my_inventory");
+  if(inventoryError){showError("تعذر تحميل الشنطة: "+inventoryError.message);return}
+  const rows=(items||[]).filter(x=>name!=="frames"||x.item_type==="frame");
+  const active=rows.filter(x=>x.status==="active"&&new Date(x.expires_at)>new Date());
+  const expired=rows.filter(x=>x.status!=="active"||new Date(x.expires_at)<=new Date());
+  const dateLabel=value=>new Date(value).toLocaleDateString("ar-EG",{year:"numeric",month:"long",day:"numeric"});
+  const cards=list=>list.map(x=>'<div class="gift">'+(x.item_type==="frame"?"🖼️":x.item_type==="entrance_effect"?"🚘":"🎁")+'<span><b>'+String(x.name_ar||x.item_code)+'</b><br>تاريخ الشراء: '+dateLabel(x.purchased_at)+'<br>ينتهي: '+dateLabel(x.expires_at)+'</span></div>').join("");
+  $("tabContent").innerHTML="<h3>"+(name==="frames"?"إطاراتك":"شنطتك")+"</h3>"+(active.length?'<p class="empty-note">العناصر المتاحة حاليًا</p><div class="gift-grid">'+cards(active)+'</div>':'<p class="empty-note">لا توجد عناصر سارية في الشنطة حاليًا.</p>')+(expired.length?'<h3 style="margin-top:20px">عناصر منتهية</h3><div class="gift-grid">'+cards(expired)+'</div>':"")+'<p class="empty-note" style="margin-top:14px">كل عنصر يتم شراؤه من المتجر تنتهي صلاحيته بعد شهر من تاريخ الشراء.</p>';
  }else{
   $("tabContent").innerHTML="<h3>الدعم والترتيب</h3><p class='empty-note'>بيانات ترتيب ودعم المضيف تُعرض في لوحة المضيف بعد ربط صفحة التقارير الخاصة بها.</p>";
  }
