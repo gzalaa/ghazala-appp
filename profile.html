@@ -89,7 +89,7 @@ window.saveProfile=saveProfile;
 function renderProfile(){
  setText("displayName",currentProfile.display_name||"مستخدم غزالة");
  setText("displayBio",currentProfile.bio||"لم يضف المستخدم نبذة شخصية بعد.");
- setText("userHandle","ID: "+currentProfile.id.slice(0,8).toUpperCase()+(isOwner&&currentUser.email?"　•　"+currentUser.email:""));
+ setText("userHandle","ID: "+(currentProfile.account_code||currentProfile.id.slice(0,8).toUpperCase())+(isOwner&&currentUser.email?"　•　"+currentUser.email:""));
  $("vipBadge").hidden=!(currentProfile.vip_level>0);setText("vipBadge","VIP "+currentProfile.vip_level);
  $("verifiedBadge").hidden=!currentProfile.is_verified;
  setText("levelCount",fmt(currentProfile.level));
@@ -183,7 +183,7 @@ $("editor").addEventListener("click",e=>{if(e.target.id==="editor")closeEditor()
  const requestedId=new URLSearchParams(location.search).get("id");
  const targetId=requestedId||currentUser.id;
  setMode(targetId===currentUser.id?"owner":"visitor");
- const {data,error}=await supabase.from("profiles").select("id,display_name,avatar_url,bio,role,exp,level,vip_level,is_verified").eq("id",targetId).single();
+ const {data,error}=await supabase.from("profiles").select("id,account_code,display_name,avatar_url,bio,role,exp,level,vip_level,is_verified").eq("id",targetId).single();
  if(error||!data){$("displayName").textContent="تعذر تحميل الملف الشخصي";$("displayBio").textContent=error?.message||"لم يتم العثور على الملف.";return}
  currentProfile=data;const {data:staffTitle}=await supabase.rpc("ghazala_public_staff_title",{p_user_id:targetId});if(staffTitle){const avatarWrap=$("avatar").parentElement;avatarWrap.classList.add("staff-avatar");avatarWrap.dataset.job=staffTitle;const logo=document.createElement("span");logo.className="ghazala-staff-logo";logo.textContent="غ";logo.title="إدارة غزالة الرسمية";$("displayName").after(logo);}const {data:cosmetics}=await supabase.rpc("ghazala_get_my_equipped_cosmetics");equippedCosmetics=cosmetics||[];renderProfile();await loadStats();await loadTab("gifts");
 })();
