@@ -19,11 +19,11 @@ nav{display:flex;gap:20px;color:var(--muted);font-size:14px}nav a{color:inherit;
 .notice{text-align:center;margin-top:36px;color:#8e849e;font-size:12px;line-height:1.8}
 .modal{position:fixed;inset:0;background:#080611cc;display:none;place-items:center;padding:20px;z-index:10}.modal.show{display:grid}.modal-box{width:min(440px,100%);background:#211a35;border:1px solid #e9bd6955;border-radius:22px;padding:25px;text-align:center}.modal-box h3{margin-top:0}.modal-box p{color:var(--muted);line-height:1.8}.close{margin-top:12px}
 @media(max-width:600px){nav{gap:10px;font-size:12px}.logo{font-size:21px}.wrap{padding-top:20px}.hero{padding-top:25px}}
-</style>
+.fullscreen-ad{position:fixed;inset:0;z-index:9999;background:#080611f5;display:grid;place-items:center;padding:14px}.fullscreen-ad[hidden]{display:none}.fullscreen-ad-inner{position:relative;width:100%;height:100%;display:grid;place-items:center}.fullscreen-ad-inner img,.fullscreen-ad-inner video{width:100%;height:100%;object-fit:contain}.fullscreen-ad-title{position:absolute;bottom:24px;right:20px;left:20px;text-align:center;padding:12px;background:#100d20bb;border:1px solid #e9bd6966;border-radius:12px;color:#f5d99b}.fullscreen-ad-close{position:absolute;top:14px;left:14px;border:1px solid #e9bd69;background:#100d20;color:#fff;border-radius:30px;padding:8px 13px;cursor:pointer}\n</style>
 </head>
 <body>
 <header><div class="logo">غزالة<small>GHAZALA</small></div><nav><a href="#rooms">الغرف الصوتية</a><a href="live.html">اللايف</a><a href="profile.html">الملف الشخصي</a><a id="authLink" href="auth.html">دخول / حساب جديد</a><a href="#about">عن غزالة</a></nav></header>
-<main class="wrap">
+<div class="fullscreen-ad" id="fullscreenAd" hidden><div class="fullscreen-ad-inner" id="fullscreenAdInner"></div></div><main class="wrap">
 <section class="hero"><div class="eyebrow">مجتمعك • صوتك • عالمك</div><h1>أهلاً بك في عالم غزالة</h1><p>غرف صوتية للمجتمعات والأصدقاء، وقسم لايف مستقل للبث المباشر بتجربة منفصلة.</p><div class="actions"><a class="btn" href="room-create.html" style="text-decoration:none">＋ إنشاء غرفة</a><button class="btn secondary" onclick="document.getElementById('rooms').scrollIntoView({behavior:'smooth'})">اكتشف الغرف</button></div></section>
 <section id="rooms"><div class="section-head"><h2>الغرف المباشرة</h2><span id="roomCount">جارٍ تحميل الغرف...</span></div>
 <div class="filters"><button class="filter active" data-filter="all">كل الغرف الصوتية</button><button class="filter" data-filter="voice">الغرف الصوتية</button></div>
@@ -60,4 +60,4 @@ else{
  else{rooms=data||[];render();}
 }
 </script>
-</body></html>
+<script type="module">import {supabase} from "./supabase.js";const {data:{session}}=await supabase.auth.getSession();if(session){const {data:ads}=await supabase.from("ghazala_banners").select("title,media_type,media_url,target_url,target_room_id,sort_order").eq("placement","fullscreen").eq("is_active",true).order("sort_order").limit(20);if(ads?.length){const wrap=document.getElementById("fullscreenAd"),inner=document.getElementById("fullscreenAdInner");let n=0,timer;const close=()=>{wrap.hidden=true;clearTimeout(timer)};const draw=()=>{if(n>=ads.length){close();return}const a=ads[n++];inner.innerHTML=(a.media_type==="video"?'<video autoplay muted playsinline src="'+a.media_url+'"></video>':'<img alt="" src="'+a.media_url+'">')+'<div class="fullscreen-ad-title">'+a.title+'</div><button class="fullscreen-ad-close" type="button">تخطي الإعلان ✕</button>';inner.querySelector("button").onclick=close;inner.onclick=e=>{if(e.target.tagName==="BUTTON")return;if(a.target_room_id)location.href="room.html?id="+encodeURIComponent(a.target_room_id);else if(a.target_url)window.open(a.target_url,"_blank","noopener")};timer=setTimeout(draw,6000)};wrap.hidden=false;draw()}}</script></body></html>
