@@ -50,3 +50,14 @@ Migration: `ghazala_auth_profile_wallet_bootstrap`
 
 ## Latest critical security check
 The Supabase critical-severity security check returned no findings after the migration. Warning-level items remain and still need careful review.
+
+
+## Live media integration — 2026-12-17
+
+- Deployed Supabase Edge Function `ghazala-media-token` (JWT verification enabled).
+- The function authenticates the Supabase user, checks suspension status, verifies the room is live and matches the requested mode, requires owner/seat membership, and only issues video tokens when `video_rooms_enabled` is enabled.
+- The browser video page now uses LiveKit Client SDK, requests a short-lived room token from the Edge Function, and provides real participant video/audio tracks, microphone mute, camera toggle, and leave controls.
+- The room directory routes video rooms to `video-room.html?id=...`; voice rooms continue to `room.html?id=...`.
+- The platform video feature flag is currently **disabled**. No video session can start until Super Admin enables it.
+- LiveKit credentials are not yet configured. Set these Edge Function secrets in Supabase before testing: `LIVEKIT_URL`, `LIVEKIT_API_KEY`, and `LIVEKIT_API_SECRET`. Keep them server-side only. The Supabase Edge Function runtime provides `SUPABASE_URL`, `SUPABASE_ANON_KEY`, and `SUPABASE_SERVICE_ROLE_KEY`.
+- Until those secrets are set and a two-device test succeeds, multi-user media is **implemented in code but not operationally verified**. Do not announce video broadcasting as launched.
