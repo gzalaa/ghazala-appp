@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#100d20"><meta name="description" content="غزالة GHAZALA - مجتمعك الصوتي والمرئي">
+<meta name="theme-color" content="#100d20"><meta name="description" content="غزالة GHAZALA - غرف صوتية ولايف مستقل">
 <title>غزالة | GHAZALA</title>
 <style>
 :root{color-scheme:dark;--bg:#100d20;--panel:#1b1630;--panel2:#251d3d;--gold:#e9bd69;--pink:#e77cae;--muted:#b9afc9}
@@ -22,13 +22,13 @@ nav{display:flex;gap:20px;color:var(--muted);font-size:14px}nav a{color:inherit;
 </style>
 </head>
 <body>
-<header><div class="logo">غزالة<small>GHAZALA</small></div><nav><a href="#rooms">الغرف</a><a href="profile.html">الملف الشخصي</a><a id="authLink" href="auth.html">دخول / حساب جديد</a><a href="#about">عن غزالة</a></nav></header>
+<header><div class="logo">غزالة<small>GHAZALA</small></div><nav><a href="#rooms">الغرف الصوتية</a><a href="live.html">اللايف</a><a href="profile.html">الملف الشخصي</a><a id="authLink" href="auth.html">دخول / حساب جديد</a><a href="#about">عن غزالة</a></nav></header>
 <main class="wrap">
-<section class="hero"><div class="eyebrow">صوتك • صورتك • عالمك</div><h1>أهلاً بك في عالم غزالة</h1><p>مساحة تجمع الأصدقاء والمجتمعات في غرف صوتية وبث مباشر بالفيديو، بتجربة عربية أنيقة.</p><div class="actions"><a class="btn" href="room-create.html" style="text-decoration:none">＋ إنشاء غرفة</a><button class="btn secondary" onclick="document.getElementById('rooms').scrollIntoView({behavior:'smooth'})">اكتشف الغرف</button></div></section>
+<section class="hero"><div class="eyebrow">مجتمعك • صوتك • عالمك</div><h1>أهلاً بك في عالم غزالة</h1><p>غرف صوتية للمجتمعات والأصدقاء، وقسم لايف مستقل للبث المباشر بتجربة منفصلة.</p><div class="actions"><a class="btn" href="room-create.html" style="text-decoration:none">＋ إنشاء غرفة</a><button class="btn secondary" onclick="document.getElementById('rooms').scrollIntoView({behavior:'smooth'})">اكتشف الغرف</button></div></section>
 <section id="rooms"><div class="section-head"><h2>الغرف المباشرة</h2><span id="roomCount">جارٍ تحميل الغرف...</span></div>
-<div class="filters"><button class="filter active" data-filter="all">الكل</button><button class="filter" data-filter="voice">غرف صوتية</button><button class="filter" data-filter="video">بث فيديو مباشر</button></div>
+<div class="filters"><button class="filter active" data-filter="all">كل الغرف الصوتية</button><button class="filter" data-filter="voice">الغرف الصوتية</button></div>
 <div class="grid" id="roomGrid"><div class="state">جارٍ الاتصال بغزالة...</div></div></section>
-<section id="about" class="notice">غزالة GHAZALA © 2026<br>يتم عرض الغرف المباشرة المسجلة في قاعدة بيانات غزالة. تشغيل الصوت والفيديو يتطلب إعداد خادم البث وتفعيل الفيديو من الإدارة العليا.</section>
+<section id="about" class="notice">غزالة GHAZALA © 2026<br>الغرف صوتية فقط. اللايف قسم مستقل وله نظام تشغيل وإدارة منفصلان.</section>
 </main>
 <div class="modal" id="modal" role="dialog" aria-modal="true"><div class="modal-box"><h3 id="modalTitle"></h3><p id="modalText"></p><button class="btn close" onclick="document.getElementById('modal').classList.remove('show')">إغلاق</button></div></div>
 <script type="module">
@@ -39,14 +39,14 @@ let rooms=[];
 function esc(value){return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 function render(){
  const active=document.querySelector(".filter.active")?.dataset.filter||"all";
- const visible=rooms.filter(r=>active==="all"||r.room_mode===active);
+ const visible=rooms.filter(r=>r.room_mode==="voice");
  count.textContent=rooms.length+" غرفة";
  if(!visible.length){grid.innerHTML='<div class="state">لا توجد غرف مباشرة في هذا التصنيف حاليًا.</div>';return;}
- grid.innerHTML=visible.map(r=>{const video=r.room_mode==="video";return `
- <article class="room"><div class="room-top"><div class="room-icon">${video?"📹":"🎙️"}</div><span class="live">● مباشر</span></div>
- <h3>${esc(r.title)}</h3><p>${esc(r.description|| (video?"بث فيديو مباشر":"غرفة صوتية"))}</p>
- <div class="room-foot"><span>${video?"بث فيديو":"غرفة صوتية"} • ${Number(r.max_seats)} مقعد</span><button class="join" data-room="${r.id}" data-mode="${video?"video":"voice"}">معاينة الغرفة</button></div></article>`;}).join("");
- grid.querySelectorAll("[data-room]").forEach(btn=>btn.addEventListener("click",()=>{const target=btn.dataset.mode==="video"?"video-room.html":"room.html";location.href=target+"?id="+encodeURIComponent(btn.dataset.room)}));
+ grid.innerHTML=visible.map(r=>{return `
+ <article class="room"><div class="room-top"><div class="room-icon">🎙️</div><span class="live">● مباشر</span></div>
+ <h3>${esc(r.title)}</h3><p>${esc(r.description||"غرفة صوتية")}</p>
+ <div class="room-foot"><span>غرفة صوتية • ${Number(r.max_seats)} مقعد</span><button class="join" data-room="${r.id}" data-mode="voice">معاينة الغرفة</button></div></article>`;}).join("");
+ grid.querySelectorAll("[data-room]").forEach(btn=>btn.addEventListener("click",()=>{location.href="room.html?id="+encodeURIComponent(btn.dataset.room)}));
 }
 function showInfo(title,text){document.getElementById("modalTitle").textContent=title;document.getElementById("modalText").textContent=text;document.getElementById("modal").classList.add("show");}
 document.querySelectorAll(".filter").forEach(button=>button.addEventListener("click",()=>{document.querySelectorAll(".filter").forEach(b=>b.classList.remove("active"));button.classList.add("active");render();}));
@@ -55,7 +55,7 @@ const {data:{session}}=await supabase.auth.getSession();
 if(session?.user){document.getElementById("authLink").textContent="حسابي";document.getElementById("authLink").href="profile.html";}
 if(!session){grid.innerHTML='<div class="state">سجّل الدخول لعرض الغرف المباشرة.<br><a href="auth.html">تسجيل الدخول أو إنشاء حساب</a></div>';count.textContent="يتطلب تسجيل الدخول";}
 else{
- const {data,error}=await supabase.from("rooms").select("id,title,description,room_mode,max_seats,created_at").eq("status","live").eq("visibility","public").order("created_at",{ascending:false}).limit(50);
+ const {data,error}=await supabase.from("rooms").select("id,title,description,room_mode,max_seats,created_at").eq("status","live").eq("visibility","public").eq("room_mode","voice").order("created_at",{ascending:false}).limit(50);
  if(error){grid.innerHTML='<div class="state">تعذر تحميل الغرف الآن. حاول مرة أخرى بعد قليل.</div>';count.textContent="تعذر الاتصال";}
  else{rooms=data||[];render();}
 }
