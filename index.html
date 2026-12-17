@@ -43,7 +43,7 @@ function render(){
  count.textContent=rooms.length+" غرفة";
  if(!visible.length){grid.innerHTML='<div class="state">لا توجد غرف مباشرة في هذا التصنيف حاليًا.</div>';return;}
  grid.innerHTML=visible.map(r=>{return `
- <article class="room"><div class="room-top"><div class="room-icon">🎙️</div><span class="live">● مباشر</span></div>
+ <article class="room">${r.room_image_url?'<img class="room-cover" src="'+esc(r.room_image_url)+'" alt="صورة الغرفة">':''}<div class="room-content"><div class="room-top"><div class="room-icon">🎙️</div><span class="live">● مباشر</span></div>
  <h3>${esc(r.title)}</h3><p>${esc(r.description||"غرفة صوتية")}</p>
  <div class="room-foot"><span>غرفة صوتية • ${Number(r.max_seats)} مقعد</span><button class="join" data-room="${r.id}" data-mode="voice">معاينة الغرفة</button></div></div></article>`;}).join("");
  grid.querySelectorAll("[data-room]").forEach(btn=>btn.addEventListener("click",()=>{location.href="room.html?id="+encodeURIComponent(btn.dataset.room)}));
