@@ -69,8 +69,37 @@ async function loadSection(section){
   if(error)throw error;
   const rows=data?.rows||[];
   if(!rows.length){out.innerHTML='<p class="note">لا توجد سجلات في هذا القسم حاليًا.</p>';status.textContent="تم تحميل القسم.";return}
+  let toolsHtml="";
+  if(section==="staff"){
+   toolsHtml='<div class="card" style="margin-bottom:12px"><h2>تعيين موظف أو مسؤول</h2><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px"><input id="staffUserId" placeholder="UUID حساب المستخدم" style="padding:10px;border-radius:8px;background:#100d20;color:white;border:1px solid #ffffff33"><select id="staffDept" style="padding:10px;border-radius:8px;background:#100d20;color:white"><option value="admin">إدارة</option><option value="bd">BD</option><option value="vip">VIP</option><option value="cs">خدمة العملاء</option></select><input id="staffReason" placeholder="سبب التعيين (5 أحرف+)" style="padding:10px;border-radius:8px;background:#100d20;color:white;border:1px solid #ffffff33"><button class="action" id="assignStaffBtn">تأكيد التعيين</button></div><small class="note">يتم تعيين حساب موجود فقط. صلاحية السوبر أدمن لا تُمنح من هذه الواجهة.</small></div>';
+  }
+  if(section==="permissions"){
+   const roleOpts=["admin","bd","vip_staff","cs","moderator","agency_owner","agency_staff","host","user"].map(x=>'<option value="'+x+'">'+x+'</option>').join("");
+   const permOpts=rows.map(x=>'<option value="'+esc(x.permission_code)+'">'+esc(x.title_ar||x.permission_code)+' ('+esc(x.permission_code)+')</option>').join("");
+   toolsHtml='<div class="card" style="margin-bottom:12px"><h2>تعديل صلاحيات دور</h2><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px"><select id="permRole" style="padding:10px;border-radius:8px;background:#100d20;color:white">'+roleOpts+'</select><select id="permCode" style="padding:10px;border-radius:8px;background:#100d20;color:white">'+permOpts+'</select><input id="permReason" placeholder="سبب التغيير (5 أحرف+)" style="padding:10px;border-radius:8px;background:#100d20;color:white;border:1px solid #ffffff33"><button class="action" id="grantPermBtn">منح الصلاحية</button><button class="action" id="revokePermBtn">سحب الصلاحية</button></div></div>';
+  }
   const keys=[...new Set(rows.flatMap(r=>Object.keys(r)))];
-  out.innerHTML='<table style="width:100%;border-collapse:collapse;font-size:11px;min-width:650px"><thead><tr>'+keys.map(k=>'<th style="text-align:right;padding:10px;border-bottom:1px solid #ffffff33;color:#e9bd69">'+esc(k)+'</th>').join("")+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+keys.map(k=>'<td style="padding:9px;border-bottom:1px solid #ffffff18;max-width:280px;overflow-wrap:anywhere">'+cell(r[k])+'</td>').join("")+'</tr>').join("")+'</tbody></table>';
+  out.innerHTML=toolsHtml+'<table style="width:100%;border-collapse:collapse;font-size:11px;min-width:650px"><thead><tr>'+keys.map(k=>'<th style="text-align:right;padding:10px;border-bottom:1px solid #ffffff33;color:#e9bd69">'+esc(k)+'</th>').join("")+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+keys.map(k=>'<td style="padding:9px;border-bottom:1px solid #ffffff18;max-width:280px;overflow-wrap:anywhere">'+cell(r[k])+'</td>').join("")+'</tr>').join("")+'</tbody></table>';
+  if(section==="staff"){
+   document.getElementById("assignStaffBtn").addEventListener("click",async()=>{
+    const userId=document.getElementById("staffUserId").value.trim(),dept=document.getElementById("staffDept").value,reason=document.getElementById("staffReason").value.trim(),b=document.getElementById("assignStaffBtn");
+    if(!userId||reason.length<5){status.textContent="أدخل UUID صحيحًا وسببًا لا يقل عن 5 أحرف.";return}
+    if(!confirm("تأكيد تعيين هذا الحساب ضمن قسم "+dept+"؟"))return;
+    b.disabled=true;const {error:e}=await supabase.rpc("super_admin_assign_staff",{p_staff_user_id:userId,p_department_code:dept,p_scope:{global:false},p_reason:reason,p_request_id:crypto.randomUUID()});b.disabled=false;
+    if(e){status.textContent="تعذر التعيين: "+e.message;return}status.textContent="تم تعيين الموظف وتسجيل الإجراء.";loadSection("staff");
+   });
+  }
+  if(section==="permissions"){
+   const change=async(granted)=>{
+    const role=document.getElementById("permRole").value,permission=document.getElementById("permCode").value,reason=document.getElementById("permReason").value.trim();
+    if(reason.length<5){status.textContent="اكتب سبب التغيير (5 أحرف على الأقل).";return}
+    if(!confirm((granted?"منح":"سحب")+" الصلاحية "+permission+" للدور "+role+"؟"))return;
+    const b=document.getElementById(granted?"grantPermBtn":"revokePermBtn");b.disabled=true;
+    const {error:e}=await supabase.rpc("super_admin_set_role_permission",{p_role_code:role,p_permission_code:permission,p_granted:granted,p_reason:reason,p_request_id:crypto.randomUUID()});b.disabled=false;
+    if(e){status.textContent="تعذر تعديل الصلاحية: "+e.message;return}status.textContent="تم "+(granted?"منح":"سحب")+" الصلاحية وتسجيل الإجراء.";loadSection("permissions");
+   };
+   document.getElementById("grantPermBtn").addEventListener("click",()=>change(true));document.getElementById("revokePermBtn").addEventListener("click",()=>change(false));
+  }
   status.textContent="تم تحميل "+rows.length+" سجل من "+labels[section]+".";
  }catch(e){status.textContent="تعذر تحميل القسم: "+(e.message||String(e));}
  finally{document.querySelectorAll("[data-section]").forEach(b=>b.disabled=false)}
