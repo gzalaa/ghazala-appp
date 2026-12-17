@@ -31,3 +31,10 @@
 7. اختبارات الأمان والأداء وتجهيز تطبيقات Android وiOS.
 
 لا تُعتبر الواجهات التجريبية تطبيقًا جاهزًا للإطلاق أو استقبال مدفوعات.
+
+
+## Backend status
+See [BACKEND_STATUS.md](BACKEND_STATUS.md) for the current Supabase project status, existing database modules, latest verified migration, and remaining integrations.
+
+## Additional screens
+- `video-room.html`: local camera preview only; not a multi-user broadcast.
