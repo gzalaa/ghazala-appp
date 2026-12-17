@@ -93,3 +93,10 @@ The Supabase critical-severity security check returned no findings after the mig
 - The dashboard is read-only. No financial approvals, payouts, account suspensions, or feature-flag changes are exposed from this page.
 - The report count uses the actual `report_status` enum values `open` and `reviewing`.
 - This UI and RPC have been deployed, but an authenticated Super Admin/admin test session has not yet been used to verify the rendered dashboard.
+
+## Wallet read-only integration — 2026-12-17
+
+- Replaced the hard-coded sample coin balance in `wallet.html` with the signed-in user's own `wallets` row.
+- Added the host earnings balance in EGP and the latest 20 entries from the user's own `wallet_ledger`, using existing row-level security.
+- Logged-out users are asked to sign in; the page no longer presents a fake sample balance.
+- Top-up and withdrawal buttons remain non-operational notices. No payment provider, cash-out execution, or external money movement has been enabled.
