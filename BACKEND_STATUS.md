@@ -124,7 +124,9 @@ The Supabase critical-severity security check returned no findings after the mig
 
 ## Initial Super Admin account setup — 2026-12-17
 
-- The configured Supabase project currently has zero Auth users and zero profile rows.
-- The requested Super Admin email `ahmedtonny88@gmail.com` is not registered in Auth yet.
-- Do not insert users directly into `auth.users` or accept a password in chat. The owner must register through `auth.html` and confirm the email first; then assign `profiles.role = 'super_admin'` to that exact confirmed Auth user and verify the staff-session context.
-- Until that verified assignment is completed, no account is considered Super Admin. The `video_rooms_enabled` feature flag remains false.
+- At the last live database check, the project had zero Auth users and zero profile rows; `ahmedtonny88@gmail.com` was not registered yet.
+- The one-time database routine `public.bootstrap_first_super_admin()` verifies `auth.uid()`, the confirmed email, and the absence of an existing active Super Admin; it then promotes only that user, creates a global `staff_assignments` row, and writes an audit event under an advisory transaction lock.
+- The routine is called by the ACTIVE `bootstrap-first-super-admin` Edge Function (JWT verification enabled). The function independently checks the authenticated user's confirmed email before calling the database routine.
+- `auth.html` now invokes that Edge Function automatically after the requested email signs in, and displays the admin link only after the response user ID and role match the signed-in user.
+- The account still must be registered and email-confirmed by its owner. Never insert directly into `auth.users`, request a password in chat, or manually grant the role to an unverified identity.
+- The `video_rooms_enabled` feature flag remains false. The auth flow and bootstrap have not yet been exercised with a real account.
