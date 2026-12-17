@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#100d20"><title>لوحة الشركاء والمضيفين | غزالة</title>
+<style>
+:root{--bg:#100d20;--panel:#211a35;--gold:#e9bd69;--muted:#b9afc9;--line:#ffffff20}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -15%,#49305c,transparent 55%),var(--bg);color:#fff;font-family:Tahoma,Arial,sans-serif;min-height:100vh}
+header{height:68px;padding:0 max(5%,calc((100% - 1100px)/2));display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);background:#100d20dd;position:sticky;top:0;z-index:3}
+.logo{font-size:23px;font-weight:900;color:var(--gold)}.logo small{display:block;font-size:9px;letter-spacing:4px;text-align:center;color:#fff}a{color:var(--gold);text-decoration:none}
+main{max-width:1100px;margin:28px auto 70px;padding:0 16px}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:20px}.top h1{font-size:24px;margin:0}.sub{color:var(--muted);font-size:12px;margin-top:8px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin:16px 0}.card{background:linear-gradient(145deg,#281f40,#1b152c);border:1px solid var(--line);border-radius:18px;padding:17px;min-width:0}.card span{display:block;color:var(--muted);font-size:12px}.card b{display:block;color:var(--gold);font-size:23px;margin-top:10px;overflow-wrap:anywhere}.section{margin-top:18px}.section h2{font-size:17px;margin:0 0 12px}.row{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:13px 0;border-bottom:1px solid var(--line);font-size:13px}.row:last-child{border:0}.muted{color:var(--muted);font-size:11px;margin-top:5px}.pill{font-size:10px;color:#f5d99b;border:1px solid #e9bd6955;border-radius:20px;padding:5px 9px;white-space:nowrap}.empty,.state{color:var(--muted);font-size:13px;line-height:1.9}.error{color:#ffb2c0}.notice{font-size:11px;color:#a99eb8;line-height:1.9;margin-top:20px}.button{border:1px solid #e9bd6966;background:#e9bd6918;color:var(--gold);border-radius:11px;padding:10px 14px;cursor:pointer}.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:580px;font-size:12px}th,td{text-align:right;padding:12px;border-bottom:1px solid var(--line)}th{color:var(--gold);font-weight:600}td{color:#eee}
+@media(max-width:600px){main{margin-top:18px}.top h1{font-size:20px}.card{padding:14px}.card b{font-size:20px}}
+</style>
+</head>
+<body>
+<header><div class="logo">غزالة<small>GHAZALA</small></div><a href="index.html">العودة للتطبيق ←</a></header>
+<main>
+<div class="top"><div><h1 id="title">لوحة الشركاء</h1><div class="sub" id="subtitle">إدارة الوكالة ومتابعة أداء المضيفين</div></div><button class="button" id="refresh">تحديث البيانات</button></div>
+<div id="state" class="card state">جارٍ التحقق من الحساب وتحميل بياناته...</div>
+<div id="dashboard" hidden>
+<div class="grid" id="summary"></div>
+<section class="card section" id="agencySection" hidden><h2>بيانات الوكالة</h2><div id="agencyDetails"></div></section>
+<section class="card section" id="membersSection" hidden><h2>المضيفون والأعضاء المرتبطون بالوكالة</h2><div class="tablewrap"><table><thead><tr><th>الحساب</th><th>النوع</th><th>المستوى</th><th>الهدايا المستلمة</th><th>أرباح المضيف</th></tr></thead><tbody id="members"></tbody></table></div></section>
+<section class="card section" id="hostSection" hidden><h2>لوحة المضيف</h2><div id="hostDetails"></div></section>
+<p class="notice">هذه اللوحة تعرض بيانات الحساب المرتبط فقط. بيانات الوكالة تظهر لصاحب الوكالة أو الموظف/المدير المضاف رسميًا، وبيانات المضيف تظهر لصاحب الحساب. الأرقام المعروضة تقارير فقط؛ لا يوجد هنا تنفيذ شحن أو تحويل أو سحب أموال.</p>
+</div>
+</main>
+<script type="module">
+import {supabase} from "./supabase.js";
+const $=id=>document.getElementById(id),fmt=n=>Number(n||0).toLocaleString("en-US"),esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function metric(label,value){return '<div class="card"><span>'+esc(label)+'</span><b>'+esc(value)+'</b></div>'}
+function showState(message,error=false){$("state").hidden=false;$("state").className="card state"+(error?" error":"");$("state").textContent=message;$("dashboard").hidden=true}
+async function load(){
+ $("refresh").disabled=true;showState("جارٍ تحميل لوحة الحساب...");
+ try{
+  const {data:{session},error:authError}=await supabase.auth.getSession();if(authError)throw authError;
+  if(!session){location.href="auth.html";return}
+  const {data,error}=await supabase.rpc("ghazala_partner_dashboard");if(error)throw error;
+  $("state").hidden=true;$("dashboard").hidden=false;
+  const agency=data.agency,host=data.host||{},members=data.members||[];
+  if(agency){
+   $("title").textContent=agency.is_recharge_agency?"لوحة وكالة الشحن":"لوحة الوكالة";
+   $("subtitle").textContent=agency.name||"وكالة غزالة";
+   $("agencySection").hidden=false;$("membersSection").hidden=false;$("hostSection").hidden=true;
+   $("agencyDetails").innerHTML=[
+    ["اسم الوكالة",agency.name],["كود الوكالة",agency.agency_code||"غير محدد"],["الحالة",agency.status],["نوع الوكالة",agency.is_recharge_agency?"وكالة شحن":"وكالة مضيفين"],["التأمين/الإيداع المسجل",fmt(agency.deposit_egp)+" ج.م"],["هدف الشحن المسجل",fmt(agency.recharge_target_egp)+" ج.م"],["موعد الهدف",agency.target_deadline?new Date(agency.target_deadline).toLocaleString("ar-EG"):"غير محدد"]
+   ].map(x=>'<div class="row"><span>'+esc(x[0])+'</span><b>'+esc(x[1])+'</b></div>').join("");
+   const totalCoins=members.reduce((s,m)=>s+Number(m.gifts_received_coins||0),0),totalEarn=members.reduce((s,m)=>s+Number(m.creator_earnings_egp||0),0);
+   $("summary").innerHTML=metric("عدد الأعضاء",members.length)+metric("إجمالي دعم الهدايا",fmt(totalCoins)+" كوينز")+metric("أرباح المضيفين المسجلة",fmt(totalEarn)+" ج.م");
+   $("members").innerHTML=members.length?members.map(m=>'<tr><td><a href="profile.html?id='+encodeURIComponent(m.user_id)+'">'+esc(m.display_name||"مضيف")+'</a><div class="muted">'+esc(m.user_id)+'</div></td><td>'+esc(m.member_type)+'</td><td>'+fmt(m.level)+' / VIP '+fmt(m.vip_level)+'</td><td>'+fmt(m.gifts_received_coins)+'</td><td>'+fmt(m.creator_earnings_egp)+' ج.م</td></tr>').join(""):'<tr><td colspan="5">لا يوجد أعضاء مرتبطون حاليًا.</td></tr>';
+  }else if(host.user_id){
+   $("title").textContent="لوحة المضيف";$("subtitle").textContent="متابعة الهدايا والأرباح والتارجت الشهري";
+   $("agencySection").hidden=true;$("membersSection").hidden=true;$("hostSection").hidden=false;
+   const wallet=host.wallet||{},target=host.target_progress||{};
+   $("summary").innerHTML=metric("الهدايا المستلمة",fmt(host.gifts_received_coins)+" كوينز")+metric("أرباح الهدايا المسجلة",fmt(host.creator_earnings_egp)+" ج.م")+metric("أيام التفعيل المؤهلة",fmt(host.activation_days)+" يوم")+metric("رصيد الكوينز",fmt(wallet.coin_balance)+" 🪙")+metric("رصيد الأرباح",fmt(wallet.earnings_balance_egp)+" ج.م");
+   $("hostDetails").innerHTML=[
+    ["تارجت الشهر",fmt(target.target_coins)+" كوينز"],["صافي كوينز المضيف",fmt(target.net_creator_coins)],["نسبة التقدم",fmt(target.progress_percent)+"%"],["أيام التفعيل المطلوبة",fmt(target.qualified_activation_days)],["تحقق التارجت",target.target_reached?"نعم":"لم يتحقق بعد"],["اكتمال شروط التفعيل",target.activation_days_reached?"نعم":"لم تكتمل"],["شروط السحب",target.withdrawal_conditions_met?"مستوفاة حسب سجل النظام":"غير مستوفاة"]
+   ].map(x=>'<div class="row"><span>'+esc(x[0])+'</span><b>'+esc(x[1])+'</b></div>').join("");
+  }else{throw new Error("لم يتم العثور على لوحة مرتبطة بهذا الحساب.")}
+ }catch(e){showState("تعذر فتح اللوحة: "+(e.message||String(e)),true)}
+ finally{$("refresh").disabled=false}
+}
+$("refresh").addEventListener("click",load);load();
+</script>
+</body></html>
