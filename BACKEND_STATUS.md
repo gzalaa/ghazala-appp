@@ -141,3 +141,13 @@ The Supabase critical-severity security check returned no findings after the mig
 - Found that `room.html` subscribed to Realtime changes for `room_moderators`, but that table was missing from the `supabase_realtime` publication. Applied migration `add_room_moderators_to_realtime` and verified the table is now included.
 - Confirmed authenticated-only execution grants for the room creation, seat claim, room chat, and microphone-state RPCs; no anonymous execution grant was found for these functions.
 - Confirmed room seats and room messages are in Realtime. Real sign-in, room creation, multi-user chat, and audio behavior still require authenticated test accounts; LiveKit secrets and two-device testing remain outstanding.
+
+
+## Video-room script and chat permission audit — 2026-12-17
+
+- Fixed two literal backslash-n sequences before async function declarations in `video-room.html`; they are now real line breaks. GitHub commit: `299b816dc65affede00f160f2ba82b39f0b12dd6`.
+- Verified the video page calls the existing room chat and gift RPCs with their current argument names.
+- Reviewed the database chat RPC: it requires an authenticated, non-suspended user, checks the shared public/private room participation rule, enforces the per-room mute record, and limits messages to 1,000 characters.
+- Reviewed room chat mute and moderator kick RPCs: only the room owner or a moderator with the corresponding permission can perform those actions; the owner cannot be muted/kicked through these functions.
+- Confirmed the password-aware seat-claim RPC exists separately from the ordinary seat-claim RPC. The room page uses the password-aware flow for joining; the create page uses the ordinary claim only to auto-claim the creator's own seat.
+- Remaining validation is runtime testing with real authenticated accounts. No live media, video feature activation, or payments are claimed as operational.
