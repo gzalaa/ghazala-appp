@@ -72,7 +72,7 @@ const safeUrl=value=>{try{const u=new URL(value);return ["https:","http:"].inclu
 function setText(id,value){$(id).textContent=value}
 function fmt(value){return Number(value||0).toLocaleString("en-US")}
 function setAvatar(url){
- const safe=safeUrl(url),frame=isOwner?equippedCosmetics.find(x=>x.item_type==="frame"):null,frameUrl=safeUrl(frame?.asset_url||"");
+ const safe=safeUrl(url),frame=isOwner?equippedCosmetics.find(x=>x.item_type==="frame"):null,isSuperAdmin=currentProfile?.role==="super_admin"||currentProfile?.account_code==="0000",frameUrl=safeUrl(frame?.asset_url||(isSuperAdmin?"https://raw.githubusercontent.com/gzalaa/ghazala-appp/main/assets/frames/frame-superadmin-animated.svg":""));
  const el=$("avatar"),overlay=$("equippedFrameOverlay");
  el.style.backgroundImage="none";el.style.backgroundSize="";el.style.backgroundPosition="";el.style.backgroundRepeat="";
  el.style.border="0";
