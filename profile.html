@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#100d20"><meta name="description" content="الملف الشخصي في غزالة GHAZALA">
+<title>الملف الشخصي | غزالة</title>
+<style>
+:root{--bg:#100d20;--panel:#1d1730;--panel2:#281f40;--gold:#e9bd69;--pink:#e77cae;--muted:#b9afc9;--line:#ffffff18}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#49305c 0,transparent 55%),var(--bg);color:#fff;font-family:Tahoma,Arial,sans-serif;min-height:100vh}
+header{height:68px;padding:0 max(5%,calc((100% - 1080px)/2));display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);background:#100d20dd;position:sticky;top:0;z-index:4;backdrop-filter:blur(12px)}
+.logo{font-size:23px;font-weight:900;color:var(--gold)}.logo small{display:block;font-size:9px;letter-spacing:4px;text-align:center;color:#fff}
+a{color:inherit;text-decoration:none}.back{color:var(--muted);font-size:13px}
+main{max-width:980px;margin:28px auto 70px;padding:0 16px}
+.profile{background:linear-gradient(150deg,#241b3a,#171226);border:1px solid var(--line);border-radius:25px;overflow:hidden;box-shadow:0 20px 60px #0004}
+.cover{height:210px;background:linear-gradient(115deg,#59365e,#b77b72 48%,#e9bd69);position:relative;overflow:hidden}
+.cover:before,.cover:after{content:"";position:absolute;border:1px solid #fff5;border-radius:50%;width:290px;height:290px;transform:rotate(-25deg)}.cover:before{top:-170px;right:12%}.cover:after{bottom:-230px;left:8%;width:390px;height:390px}
+.cover-label{position:absolute;bottom:16px;left:20px;color:#fff9;font-size:11px;letter-spacing:2px}
+.identity{padding:0 25px 22px;display:flex;align-items:end;gap:18px;flex-wrap:wrap}
+.avatar-wrap{width:116px;height:116px;margin-top:-56px;position:relative;flex:none;padding:4px;border-radius:50%;background:conic-gradient(from 0deg,var(--gold),#fff1c4,var(--pink),var(--gold));box-shadow:0 0 25px #e9bd6944}
+.avatar{width:100%;height:100%;border-radius:50%;display:grid;place-items:center;background:linear-gradient(145deg,#5c426d,#251b3b);font-size:46px;border:4px solid #211932}
+.online{position:absolute;bottom:7px;right:7px;width:17px;height:17px;border:3px solid #211932;border-radius:50%;background:#59d69a}
+.name-area{padding:8px 0 4px;flex:1;min-width:180px}.name-line{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.name-line h1{font-size:24px;margin:0}.vip{font-size:10px;font-weight:bold;color:#281b0a;background:linear-gradient(120deg,#f5d99b,var(--gold));padding:5px 9px;border-radius:20px}.verified{color:#75caff;font-size:15px}.handle{color:var(--muted);font-size:12px;margin-top:8px}.edit{border:1px solid #e9bd6977;background:#e9bd6918;color:var(--gold);padding:11px 18px;border-radius:13px;font-weight:bold;cursor:pointer}
+.bio{padding:0 25px 20px;color:#ded6e9;line-height:1.8;font-size:13px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:17px 10px}
+.stat{text-align:center;border-left:1px solid var(--line)}.stat:last-child{border:0}.stat b{display:block;font-size:19px;color:var(--gold)}.stat span{font-size:11px;color:var(--muted)}
+.private{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;padding:18px 22px}.wallet{background:#ffffff09;border:1px solid #e9bd6930;border-radius:16px;padding:14px 16px}.wallet span{font-size:11px;color:var(--muted)}.wallet b{display:block;color:var(--gold);font-size:20px;margin-top:7px}
+.tabs{display:flex;gap:8px;padding:17px 22px 0;overflow:auto}.tab{white-space:nowrap;border:1px solid var(--line);background:#ffffff08;color:#d8cfe2;padding:10px 17px;border-radius:22px;cursor:pointer}.tab.active{color:var(--gold);border-color:#e9bd6977;background:#e9bd6918}
+.content{padding:20px 22px 25px;min-height:145px}.content h3{font-size:15px;margin:0 0 14px}.gift-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.gift{background:#ffffff09;border:1px solid var(--line);border-radius:14px;text-align:center;padding:14px 5px;font-size:25px}.gift span{display:block;font-size:11px;color:var(--muted);margin-top:7px}.empty-note{color:var(--muted);font-size:12px;line-height:1.8}
+.mode{display:flex;justify-content:center;align-items:center;gap:10px;margin:0 0 15px;color:var(--muted);font-size:12px}.mode button{border:1px solid var(--line);background:#ffffff0b;color:#fff;border-radius:10px;padding:8px 12px;cursor:pointer}.mode button.selected{border-color:var(--gold);color:var(--gold)}
+.notice{text-align:center;color:#8f849e;font-size:11px;margin:18px}
+.modal{position:fixed;inset:0;background:#080611d9;display:none;place-items:center;padding:15px;z-index:10}.modal.show{display:grid}.dialog{width:min(510px,100%);max-height:90vh;overflow:auto;background:#211a35;border:1px solid #e9bd6955;border-radius:22px;padding:22px}.dialog h2{font-size:19px;margin:0 0 17px}.field{display:block;margin:12px 0;color:var(--muted);font-size:12px}.field input,.field textarea{display:block;width:100%;margin-top:7px;border:1px solid var(--line);border-radius:11px;padding:12px;background:#120e20;color:#fff;font:inherit;outline:none}.field textarea{min-height:75px;resize:vertical}.preview{border:1px solid var(--line);border-radius:13px;padding:12px;margin-top:12px;font-size:12px;color:var(--muted)}.dialog-actions{display:flex;gap:9px;margin-top:18px}.save,.cancel{flex:1;padding:12px;border:0;border-radius:12px;cursor:pointer;font-weight:bold}.save{background:linear-gradient(120deg,#f5d99b,var(--gold));color:#24172d}.cancel{background:#ffffff12;color:#fff}
+@media(max-width:600px){main{margin-top:16px}.cover{height:160px}.identity{padding:0 16px 18px;gap:12px}.avatar-wrap{width:94px;height:94px;margin-top:-44px}.name-line h1{font-size:20px}.edit{width:100%}.bio{padding:0 17px 17px}.stats{padding:14px 4px}.stat b{font-size:16px}.stat span{font-size:10px}.private{padding:14px;gap:8px}.wallet{padding:12px}.wallet b{font-size:17px}.tabs{padding-right:14px}.content{padding:18px 14px}.gift-grid{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<header><div class="logo">غزالة<small>GHAZALA</small></div><a class="back" href="index.html">العودة للغرف ←</a></header>
+<main>
+<div class="mode"><span>معاينة البروفايل:</span><button id="ownerMode" class="selected" onclick="setMode('owner')">صاحب الحساب</button><button id="visitorMode" onclick="setMode('visitor')">زائر</button></div>
+<section class="profile">
+<div class="cover" id="cover"><span class="cover-label">GHAZALA • YOUR SPACE</span></div>
+<div class="identity"><div class="avatar-wrap"><div class="avatar" id="avatar">🦋</div><i class="online"></i></div>
+<div class="name-area"><div class="name-line"><h1 id="displayName">Luna Queen</h1><span class="vip">VIP 12</span><span class="verified">✦</span></div><div class="handle">ID: 88302147　•　@luna.ghazala</div></div>
+<button class="edit" id="editButton" onclick="openEditor()">✎ تعديل الملف الشخصي</button></div>
+<div class="bio" id="displayBio">أهلاً بكم في عالمي 💜 أحب التعارف والموسيقى واللحظات الحلوة مع أصدقاء غزالة.</div>
+<div class="stats"><div class="stat"><b>2.8K</b><span>متابعون</span></div><div class="stat"><b>315</b><span>أتابع</span></div><div class="stat"><b>46</b><span>هدايا</span></div><div class="stat"><b>28</b><span>إنجاز</span></div></div>
+<div class="private" id="privateWallet"><div class="wallet"><span>رصيد الكوينز</span><b>125,800 🪙</b></div><div class="wallet"><span>المحفظة والأرباح</span><b>عرض المحفظة　›</b></div></div>
+<div class="tabs"><button class="tab active" data-tab="gifts">الهدايا</button><button class="tab" data-tab="frames">الإطارات</button><button class="tab" data-tab="achievements">الإنجازات</button><button class="tab" data-tab="support">الدعم والترتيب</button></div>
+<div class="content" id="tabContent"><h3>الهدايا المميزة</h3><div class="gift-grid"><div class="gift">🦋<span>فراشة ملكية</span></div><div class="gift">🌹<span>وردة ذهبية</span></div><div class="gift">👑<span>تاج غزالة</span></div><div class="gift">🚘<span>سيارة فاخرة</span></div></div></div>
+</section>
+<p class="notice">غزالة GHAZALA © 2026 — نموذج تفاعلي أولي لواجهة الملف الشخصي.</p>
+</main>
+<div class="modal" id="editor"><div class="dialog"><h2>تعديل الملف الشخصي</h2>
+<label class="field">الاسم الظاهر<input id="nameInput" maxlength="30" value="Luna Queen"></label>
+<label class="field">النبذة الشخصية<textarea id="bioInput" maxlength="180">أهلاً بكم في عالمي 💜 أحب التعارف والموسيقى واللحظات الحلوة مع أصدقاء غزالة.</textarea></label>
+<label class="field">رمز الصورة الشخصية (معاينة)<input id="avatarInput" maxlength="4" value="🦋"></label>
+<label class="field">لون الغلاف<input id="coverInput" type="color" value="#805477"></label>
+<div class="preview" id="editPreview">Luna Queen — أهلاً بكم في عالمي 💜</div>
+<div class="dialog-actions"><button class="save" onclick="saveProfile()">حفظ التعديلات</button><button class="cancel" onclick="closeEditor()">إلغاء</button></div>
+</div></div>
+<script>
+let mode='owner';
+const tabs={gifts:['الهدايا المميزة','<div class="gift-grid"><div class="gift">🦋<span>فراشة ملكية</span></div><div class="gift">🌹<span>وردة ذهبية</span></div><div class="gift">👑<span>تاج غزالة</span></div><div class="gift">🚘<span>سيارة فاخرة</span></div></div>'],frames:['الإطارات المتاحة','<div class="gift-grid"><div class="gift">✨<span>إطار ذهبي</span></div><div class="gift">💜<span>إطار ملكي</span></div><div class="gift">🌟<span>إطار VIP</span></div><div class="gift">🦋<span>إطار فراشة</span></div></div>'],achievements:['إنجازاتي','<p class="empty-note">🏆 عضو مميز　 •　⭐ تفاعل مستمر　 •　🎁 داعم كريم<br>الإنجازات والأوسمة التي حصل عليها المستخدم تظهر هنا.</p>'],support:['الدعم والترتيب','<p class="empty-note">يظهر هنا سجل الدعم والترتيب العام وفق إعدادات الخصوصية، دون كشف رصيد المحفظة أو الأرباح.</p>']};
+function setMode(next){mode=next;document.getElementById('privateWallet').style.display=mode==='owner'?'grid':'none';document.getElementById('editButton').style.display=mode==='owner'?'block':'none';document.getElementById('ownerMode').classList.toggle('selected',mode==='owner');document.getElementById('visitorMode').classList.toggle('selected',mode==='visitor')}
+document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));b.classList.add('active');const v=tabs[b.dataset.tab];document.getElementById('tabContent').innerHTML='<h3>'+v[0]+'</h3>'+v[1]}));
+function openEditor(){document.getElementById('editor').classList.add('show');previewEdit()}
+function closeEditor(){document.getElementById('editor').classList.remove('show')}
+function previewEdit(){document.getElementById('editPreview').textContent=document.getElementById('nameInput').value+' — '+document.getElementById('bioInput').value;document.getElementById('displayName').textContent=document.getElementById('nameInput').value;document.getElementById('displayBio').textContent=document.getElementById('bioInput').value;document.getElementById('avatar').textContent=document.getElementById('avatarInput').value||'👤';document.getElementById('cover').style.background='linear-gradient(115deg,'+document.getElementById('coverInput').value+',#b77b72 55%,#e9bd69)'}
+['nameInput','bioInput','avatarInput','coverInput'].forEach(id=>document.getElementById(id).addEventListener('input',previewEdit));
+function saveProfile(){previewEdit();closeEditor();alert('تم تحديث المعاينة. ربط الحفظ الدائم بقاعدة البيانات سيتم في مرحلة الخادم.')}
+</script>
+</body></html>
