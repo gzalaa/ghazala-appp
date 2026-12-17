@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#100d20"><title>CS — غزالة</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#100d20;color:#fff;font-family:Tahoma,Arial,sans-serif}.wrap{max-width:1200px;margin:auto;padding:24px}.head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.brand{color:#e9bd69;font-size:25px;font-weight:900}.sub,.muted{color:#b9afc9;font-size:12px;line-height:1.8}.panel{background:#211a35;border:1px solid #ffffff18;border-radius:15px;padding:17px;margin-top:15px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}input,select,textarea{padding:11px;border-radius:9px;border:1px solid #ffffff33;background:#100d20;color:#fff;font:inherit;min-width:0}input,textarea{flex:1}button,.btn{border:1px solid #e9bd6966;background:#e9bd6918;color:#e9bd69;border-radius:9px;padding:10px 13px;cursor:pointer;font:inherit;font-size:12px}button:disabled{opacity:.5;cursor:wait}.danger{border-color:#d66;background:#a33a3a22;color:#ffaaaa}.result{padding:12px 0;border-bottom:1px solid #ffffff16}.result:last-child{border:0}.meta{font-size:11px;color:#b9afc9;overflow-wrap:anywhere}.tag{color:#e9bd69;font-size:11px}.status{margin-top:10px;color:#e9bd69;font-size:12px;white-space:pre-wrap}.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;font-size:11px;min-width:700px}td,th{text-align:right;padding:10px;border-bottom:1px solid #ffffff18;vertical-align:top;overflow-wrap:anywhere}th{color:#e9bd69}.hidden{display:none!important}.avatar{width:52px;height:52px;object-fit:cover;border-radius:50%;border:1px solid #e9bd69}@media(max-width:760px){.grid{grid-template-columns:1fr}.wrap{padding:14px}}
+</style>
+</head>
+<body><main class="wrap">
+<header class="head"><div><div class="brand">غزالة | CS</div><div class="sub">مركز مراجعة البلاغات ومخالفات الحسابات والصور الشخصية</div></div><a class="btn" href="./admin.html">العودة للوحة الإدارة</a></header>
+<div id="gate" class="panel">جارٍ التحقق من صلاحية CS...</div>
+<div id="app" class="hidden">
+<section class="panel"><h3>البحث عن حساب</h3><div class="row"><input id="query" placeholder="ابحث بالـ UUID أو اسم المستخدم"><button id="searchBtn">بحث</button></div><div id="users" class="muted">اكتب UUID أو اسم المستخدم لبدء البحث.</div></section>
+<section class="panel"><h3>إجراء على الحساب المحدد</h3><div id="selected" class="muted">اختر حسابًا من نتائج البحث أولًا.</div>
+<div class="grid" style="margin-top:12px"><div><label class="muted">نوع الإجراء</label><select id="action"><option value="warning">إنذار الحساب</option><option value="avatar_remove">إزالة الصورة الشخصية وحظر رابطها</option><option value="permanent_ban_request">طلب حظر نهائي — يحتاج موافقة SUPER ADMIN</option></select></div><div><label class="muted">رابط الدليل (اختياري)</label><input id="evidence" placeholder="رابط صورة أو دليل محفوظ"></div></div>
+<textarea id="reason" rows="3" placeholder="سبب الإجراء — 5 أحرف على الأقل" style="width:100%;margin-top:10px"></textarea>
+<div class="row" style="margin-top:10px"><button id="applyBtn">تسجيل الإجراء</button><span class="muted">كل إجراء يسجل باسم الموظف ووقته وسببه.</span></div><div id="actionStatus" class="status"></div></section>
+<section class="panel"><div class="row" style="justify-content:space-between"><h3>قائمة البلاغات</h3><button id="reloadReports">تحديث البلاغات</button></div><div id="reports" class="tablewrap muted">جارٍ التحميل...</div></section>
+<section id="approvalPanel" class="panel hidden"><div class="row" style="justify-content:space-between"><h3>طلبات الحظر النهائي المعلقة</h3><button id="reloadApprovals">تحديث</button></div><div id="approvals" class="tablewrap muted"></div><p class="muted">الموافقة متاحة للسوبر أدمن فقط، ولا يمكن لمقدم الطلب اعتماد طلبه.</p></section>
+<div id="status" class="status"></div>
+</div></main>
+<script type="module">
+import {supabase} from "./supabase.js";
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let selected=null,isSuper=false;
+function message(t){$("status").textContent=t}
+async function boot(){
+ const {data:{session},error}=await supabase.auth.getSession();if(error)throw error;
+ if(!session){$("gate").textContent="سجل الدخول بحساب CS أو SUPER ADMIN.";return}
+ const {data:ctx,error:e}=await supabase.rpc("get_my_staff_session_context");if(e)throw e;
+ const perms=Array.isArray(ctx?.permissions)?ctx.permissions:[];
+ isSuper=ctx?.role==="super_admin";
+ if(!isSuper&&!perms.includes("cs.moderate")){$("gate").textContent="ليس لديك صلاحية CS. يلزم تعيينك في قسم CS ومنح cs.moderate.";return}
+ $("gate").classList.add("hidden");$("app").classList.remove("hidden");
+ if(isSuper){$("approvalPanel").classList.remove("hidden");loadApprovals()}
+ await loadReports();
+}
+async function search(){
+ const q=$("query").value.trim();$("users").textContent="جارٍ البحث...";
+ const {data,error}=await supabase.rpc("cs_search_users",{p_query:q,p_limit:30});
+ if(error){$("users").textContent="تعذر البحث: "+error.message;return}
+ if(!data?.length){$("users").textContent="لا توجد نتائج.";return}
+ $("users").innerHTML=data.map(u=>'<div class="result row"><div style="flex:1"><b>'+esc(u.display_name)+'</b><div class="meta">'+esc(u.id)+' · '+esc(u.role)+' · '+(u.is_suspended?'موقوف':'نشط')+'</div></div><button data-pick="'+esc(u.id)+'">اختيار</button></div>').join("");
+ $("users").querySelectorAll("[data-pick]").forEach(b=>b.onclick=()=>{selected=data.find(u=>u.id===b.dataset.pick);$("selected").innerHTML="<b>"+esc(selected.display_name)+"</b><div class='meta'>"+esc(selected.id)+" · "+esc(selected.role)+" · "+(selected.is_suspended?"موقوف":"نشط")+"</div>"+(selected.avatar_url?'<img class="avatar" src="'+esc(selected.avatar_url)+'" alt="الصورة الحالية">':"<div class='muted'>لا توجد صورة شخصية</div>");$("actionStatus").textContent=""});
+}
+async function apply(){
+ if(!selected){$("actionStatus").textContent="اختر حسابًا أولًا.";return}
+ const reason=$("reason").value.trim(),action=$("action").value,evidence=$("evidence").value.trim();
+ if(reason.length<5){$("actionStatus").textContent="اكتب سببًا لا يقل عن 5 أحرف.";return}
+ if(!confirm("تأكيد تسجيل الإجراء على "+selected.display_name+"؟"))return;
+ $("applyBtn").disabled=true;
+ const {data,error}=await supabase.rpc("cs_apply_action",{p_target_user_id:selected.id,p_action_type:action,p_reason:reason,p_duration_minutes:null,p_evidence_url:evidence||null});
+ $("applyBtn").disabled=false;
+ if(error){$("actionStatus").textContent="تعذر تنفيذ الإجراء: "+error.message;return}
+ $("actionStatus").textContent=action==="permanent_ban_request"?"تم إرسال طلب الحظر النهائي للموافقة العليا.":action==="avatar_remove"?"تمت إزالة الصورة الحالية وإضافة رابطها لقائمة الصور المرفوضة.":"تم تسجيل الإنذار.";
+ $("reason").value="";await search();await loadReports();
+}
+async function loadReports(){
+ $("reports").textContent="جارٍ تحميل البلاغات...";
+ const {data,error}=await supabase.rpc("cs_list_reports",{p_limit:80});
+ if(error){$("reports").textContent="تعذر تحميل البلاغات: "+error.message;return}
+ if(!data?.length){$("reports").textContent="لا توجد بلاغات.";return}
+ $("reports").innerHTML="<table><thead><tr><th>البلاغ</th><th>المبلّغ</th><th>الحساب المبلّغ عنه</th><th>التفاصيل</th><th>الحالة</th><th>إجراء</th></tr></thead><tbody>"+data.map(r=>"<tr><td>"+esc(r.id)+"<div class='meta'>"+esc(r.created_at)+"</div></td><td>"+esc(r.reporter_name)+"<div class='meta'>"+esc(r.reporter_id)+"</div></td><td>"+esc(r.target_name)+"<div class='meta'>"+esc(r.reported_user_id||"—")+"</div></td><td>"+esc(r.category)+"<div>"+esc(r.details||"—")+"</div><div class='meta'>غرفة: "+esc(r.room_id||"—")+"</div></td><td>"+esc(r.status)+"</td><td><select data-state='"+esc(r.id)+"'><option value='reviewing'>قيد المراجعة</option><option value='resolved'>تم الحل</option><option value='rejected'>مرفوض</option><option value='open'>مفتوح</option></select><button data-report='"+esc(r.id)+"'>حفظ</button></td></tr>").join("")+"</tbody></table>";
+ $("reports").querySelectorAll("[data-report]").forEach(b=>b.onclick=async()=>{const id=b.dataset.report,next=$("reports").querySelector('[data-state="'+id+'"]').value,reason=prompt("سبب تحديث البلاغ (5 أحرف على الأقل):");if(!reason||reason.trim().length<5)return; b.disabled=true;const {error:e}=await supabase.rpc("cs_update_report_status",{p_report_id:id,p_status:next,p_reason:reason.trim()});b.disabled=false;if(e){message("تعذر تحديث البلاغ: "+e.message);return}message("تم تحديث البلاغ وتسجيله.");loadReports()});
+}
+async function loadApprovals(){
+ const {data,error}=await supabase.rpc("cs_list_ban_requests");if(error){$("approvals").textContent="تعذر تحميل الطلبات: "+error.message;return}
+ if(!data?.length){$("approvals").textContent="لا توجد طلبات معلقة.";return}
+ $("approvals").innerHTML=data.map(r=>'<div class="result"><b>'+esc(r.target_name)+'</b><div class="meta">'+esc(r.target_user_id)+' · '+esc(r.created_at)+'</div><p>'+esc(r.reason)+'</p><div class="row"><button data-approve="'+esc(r.id)+'">موافقة</button><button class="danger" data-reject="'+esc(r.id)+'">رفض</button></div></div>').join("");
+ const review=async(id,approved)=>{const reason=prompt("اكتب سبب القرار (5 أحرف على الأقل):");if(!reason||reason.trim().length<5)return;const {error:e}=await supabase.rpc("cs_review_permanent_ban",{p_request_id:id,p_approved:approved,p_reason:reason.trim()});if(e){message("تعذر حفظ القرار: "+e.message);return}message(approved?"تم اعتماد طلب الحظر وتسجيل القرار.":"تم رفض الطلب وتسجيل القرار.");loadApprovals()};
+ $("approvals").querySelectorAll("[data-approve]").forEach(b=>b.onclick=()=>review(b.dataset.approve,true));
+ $("approvals").querySelectorAll("[data-reject]").forEach(b=>b.onclick=()=>review(b.dataset.reject,false));
+}
+$("searchBtn").onclick=search;$("applyBtn").onclick=apply;$("reloadReports").onclick=loadReports;$("reloadApprovals").onclick=loadApprovals;
+try{await boot()}catch(e){$("gate").textContent="تعذر فتح CS: "+(e.message||String(e))}
+</script></body></html>
