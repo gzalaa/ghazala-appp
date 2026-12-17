@@ -24,7 +24,7 @@ nav{display:flex;gap:20px;color:var(--muted);font-size:14px}nav a{color:inherit;
 <body>
 <header><div class="logo">غزالة<small>GHAZALA</small></div><nav><a href="#rooms">الغرف</a><a href="profile.html">الملف الشخصي</a><a id="authLink" href="auth.html">دخول / حساب جديد</a><a href="#about">عن غزالة</a></nav></header>
 <main class="wrap">
-<section class="hero"><div class="eyebrow">صوتك • صورتك • عالمك</div><h1>أهلاً بك في عالم غزالة</h1><p>مساحة تجمع الأصدقاء والمجتمعات في غرف صوتية وبث مباشر بالفيديو، بتجربة عربية أنيقة.</p><div class="actions"><button class="btn" onclick="showInfo('إنشاء غرفة','إنشاء الغرف سيُفعّل بعد استكمال ربط صلاحيات الغرف وواجهة الإنشاء.')">＋ إنشاء غرفة</button><button class="btn secondary" onclick="document.getElementById('rooms').scrollIntoView({behavior:'smooth'})">اكتشف الغرف</button></div></section>
+<section class="hero"><div class="eyebrow">صوتك • صورتك • عالمك</div><h1>أهلاً بك في عالم غزالة</h1><p>مساحة تجمع الأصدقاء والمجتمعات في غرف صوتية وبث مباشر بالفيديو، بتجربة عربية أنيقة.</p><div class="actions"><a class="btn" href="room-create.html" style="text-decoration:none">＋ إنشاء غرفة</a><button class="btn secondary" onclick="document.getElementById('rooms').scrollIntoView({behavior:'smooth'})">اكتشف الغرف</button></div></section>
 <section id="rooms"><div class="section-head"><h2>الغرف المباشرة</h2><span id="roomCount">جارٍ تحميل الغرف...</span></div>
 <div class="filters"><button class="filter active" data-filter="all">الكل</button><button class="filter" data-filter="voice">غرف صوتية</button><button class="filter" data-filter="video">بث فيديو مباشر</button></div>
 <div class="grid" id="roomGrid"><div class="state">جارٍ الاتصال بغزالة...</div></div></section>
