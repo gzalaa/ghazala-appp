@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#100d20"><title>لوحة BD | غزالة</title>
+<style>
+:root{--bg:#100d20;--panel:#211a35;--gold:#e9bd69;--muted:#b9afc9;--line:#ffffff20;--green:#54d6a0;--red:#ff899b}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -15%,#49305c,transparent 55%),var(--bg);color:#fff;font-family:Tahoma,Arial,sans-serif;min-height:100vh}
+header{height:68px;padding:0 max(5%,calc((100% - 1180px)/2));display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);background:#100d20dd;position:sticky;top:0;z-index:5}
+.logo{font-size:23px;font-weight:900;color:var(--gold)}.logo small{display:block;font-size:9px;letter-spacing:4px;text-align:center;color:#fff}a{color:var(--gold);text-decoration:none}
+main{max-width:1180px;margin:28px auto 70px;padding:0 16px}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:20px}.top h1{font-size:25px;margin:0}.sub{color:var(--muted);font-size:12px;margin-top:8px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:12px;margin:16px 0}.card{background:linear-gradient(145deg,#281f40,#1b152c);border:1px solid var(--line);border-radius:18px;padding:17px;min-width:0}.metric span{display:block;color:var(--muted);font-size:12px}.metric b{display:block;color:var(--gold);font-size:24px;margin-top:10px;overflow-wrap:anywhere}
+.button{border:1px solid #e9bd6966;background:#e9bd6918;color:var(--gold);border-radius:11px;padding:10px 14px;cursor:pointer}.button:disabled{opacity:.5;cursor:wait}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0}.toolbar input{flex:1;min-width:220px;padding:12px 14px;border-radius:11px;background:#100d20;color:white;border:1px solid var(--line)}
+.state{color:var(--muted);font-size:13px;line-height:1.9}.error{color:#ffb2c0}
+.agency{margin:14px 0;padding:0;overflow:hidden}.agency-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:17px;border-bottom:1px solid var(--line)}.agency-title{font-size:17px;font-weight:700}.meta{font-size:11px;color:var(--muted);margin-top:6px;overflow-wrap:anywhere}.status{font-size:10px;border:1px solid #e9bd6955;border-radius:20px;padding:5px 9px;color:var(--gold)}
+.agency-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:9px;padding:13px 17px}.mini{background:#ffffff08;border:1px solid var(--line);border-radius:12px;padding:11px}.mini span{display:block;color:var(--muted);font-size:10px}.mini b{display:block;color:#fff;font-size:16px;margin-top:7px}
+.tablewrap{overflow:auto;padding:0 17px 16px}table{width:100%;border-collapse:collapse;min-width:800px;font-size:12px}th,td{text-align:right;padding:12px;border-bottom:1px solid var(--line);vertical-align:middle}th{color:var(--gold);font-weight:600;white-space:nowrap}td{color:#eee}.host-name{font-weight:700}.muted{color:var(--muted);font-size:10px;margin-top:5px;overflow-wrap:anywhere}.progress{height:7px;background:#ffffff18;border-radius:20px;overflow:hidden;min-width:90px;margin-top:7px}.progress i{display:block;height:100%;background:var(--green);border-radius:20px}.good{color:var(--green)}.bad{color:var(--red)}.empty{padding:20px;color:var(--muted);font-size:13px;text-align:center}.foot{color:#a99eb8;font-size:11px;line-height:1.9;margin-top:20px}
+@media(max-width:600px){main{margin-top:18px}.top h1{font-size:21px}.card{border-radius:14px}.agency-head{padding:14px}.agency-stats{padding:11px 14px}}
+</style>
+</head>
+<body>
+<header><div class="logo">غزالة<small>GHAZALA</small></div><a href="index.html">العودة للتطبيق ←</a></header>
+<main>
+<div class="top"><div><h1>لوحة مسؤول تطوير الأعمال BD</h1><div class="sub" id="period">متابعة الوكالات والمضيفين والتارجت الشهري</div></div><button class="button" id="refresh">تحديث البيانات</button></div>
+<div id="state" class="card state">جارٍ التحقق من صلاحية حساب BD...</div>
+<div id="dashboard" hidden>
+<div class="grid" id="summary"></div>
+<div class="toolbar"><input id="search" placeholder="ابحث بكود الوكالة أو اسمها أو ID أو اسم المضيف..."></div>
+<div id="agencies"></div>
+<p class="foot">تعرض هذه اللوحة الوكالات المسندة إلى حساب BD الحالي فقط. أيام التفعيل والساعات محسوبة من سجلات النشاط الموثقة في النظام للشهر الحالي، والتارجت من سجل التقدم الشهري. اللوحة للمتابعة فقط ولا تسمح بتعديل بيانات الوكالات أو المضيفين أو النسب.</p>
+</div>
+</main>
+<script type="module">
+import {supabase} from "./supabase.js";
+const $=id=>document.getElementById(id),fmt=n=>Number(n||0).toLocaleString("en-US"),esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let rows=[];
+function state(msg,error=false){$("state").hidden=false;$("state").className="card state"+(error?" error":"");$("state").textContent=msg;$("dashboard").hidden=true}
+function agencyCard(a){
+ const hosts=a.hosts||[];
+ const body=hosts.length?hosts.map(h=>{
+  const pct=Math.max(0,Math.min(100,Number(h.progress_percent||0)));
+  return '<tr><td><div class="host-name">'+esc(h.display_name||"مضيف")+'</div><div class="muted">'+esc(h.user_id)+'</div></td>'+
+   '<td>'+esc(h.joined_at?new Date(h.joined_at).toLocaleDateString("ar-EG"):"—")+'</td>'+
+   '<td>'+fmt(h.activation_days)+' يوم<div class="muted">'+fmt(h.qualified_activation_days)+' يوم مؤهل بالتارجت</div></td>'+
+   '<td>'+fmt(h.hours)+' ساعة<div class="muted">'+fmt(h.verified_minutes)+' دقيقة موثقة</div></td>'+
+   '<td>'+fmt(h.earned_coins)+' / '+fmt(h.target_coins)+' كوينز<div class="progress"><i style="width:'+pct+'%"></i></div><div class="muted">'+fmt(pct)+'%</div></td>'+
+   '<td class="'+(h.target_reached?"good":"bad")+'">'+(h.target_reached?"تحقق التارجت":"لم يتحقق")+'</td></tr>';
+ }).join(""):'<tr><td colspan="6" class="empty">لا يوجد مضيفون مسجلون في هذه الوكالة حتى الآن.</td></tr>';
+ return '<section class="card agency" data-search="'+esc([a.agency_name,a.agency_code,a.agency_id,...hosts.map(h=>h.display_name),...hosts.map(h=>h.user_id)].join(" ").toLowerCase())+'">'+
+ '<div class="agency-head"><div><div class="agency-title">'+esc(a.agency_name||"وكالة بدون اسم")+'</div><div class="meta">كود الوكالة: '+esc(a.agency_code||"غير مسجل")+' · ID: '+esc(a.agency_id)+'</div></div><span class="status">'+esc(a.agency_status||"—")+'</span></div>'+
+ '<div class="agency-stats"><div class="mini"><span>عدد المضيفين</span><b>'+fmt(a.host_count)+'</b></div><div class="mini"><span>عدد المضيفين المحققين للتارجت</span><b>'+fmt(hosts.filter(h=>h.target_reached).length)+'</b></div><div class="mini"><span>إجمالي ساعات التفعيل الموثقة</span><b>'+fmt(hosts.reduce((s,h)=>s+Number(h.hours||0),0))+'</b></div></div>'+
+ '<div class="tablewrap"><table><thead><tr><th>المضيف / ID</th><th>تاريخ الانضمام</th><th>أيام النشاط</th><th>الساعات الموثقة</th><th>التارجت الشهري</th><th>الحالة</th></tr></thead><tbody>'+body+'</tbody></table></div></section>';
+}
+function render(){
+ const q=$("search").value.trim().toLowerCase();
+ const filtered=rows.filter(a=>(a.agency_name+" "+a.agency_code+" "+a.agency_id+" "+(a.hosts||[]).map(h=>(h.display_name||"")+" "+h.user_id).join(" ")).toLowerCase().includes(q));
+ $("agencies").innerHTML=filtered.length?filtered.map(agencyCard).join(""):'<div class="card empty">لا توجد وكالات مطابقة للبحث.</div>';
+}
+async function load(){
+ $("refresh").disabled=true;state("جارٍ تحميل بيانات BD والوكالات...");
+ try{
+  const {data:{session},error:authError}=await supabase.auth.getSession();if(authError)throw authError;
+  if(!session){location.href="auth.html";return}
+  const {data,error}=await supabase.rpc("ghazala_bd_dashboard");if(error)throw error;
+  rows=data.agencies||[];
+  $("period").textContent="الفترة: "+new Date(data.month_start).toLocaleDateString("ar-EG",{month:"long",year:"numeric"})+" · بيانات الوكالات المسندة لحسابك فقط";
+  $("summary").innerHTML='<div class="card metric"><span>الوكالات التابعة لك</span><b>'+fmt(data.agency_count)+'</b></div><div class="card metric"><span>إجمالي المضيفين</span><b>'+fmt(data.host_count)+'</b></div><div class="card metric"><span>مضيفون حققوا التارجت</span><b>'+fmt(rows.reduce((s,a)=>s+(a.hosts||[]).filter(h=>h.target_reached).length,0))+'</b></div>';
+  $("state").hidden=true;$("dashboard").hidden=false;render();
+ }catch(e){state("تعذر فتح لوحة BD: "+(e.message||String(e)),true)}
+ finally{$("refresh").disabled=false}
+}
+$("refresh").addEventListener("click",load);$("search").addEventListener("input",render);load();
+</script>
+</body></html>
