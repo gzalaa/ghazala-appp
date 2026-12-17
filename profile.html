@@ -86,7 +86,7 @@ async function saveProfile(){
  currentProfile=data;renderProfile();closeEditor();
 }
 window.saveProfile=saveProfile;
-function renderProfile(){
+async function renderProfile(){
  setText("displayName",currentProfile.display_name||"مستخدم غزالة");
  setText("displayBio",currentProfile.bio||"لم يضف المستخدم نبذة شخصية بعد.");
  setText("userHandle","ID: "+(currentProfile.account_code||currentProfile.id.slice(0,8).toUpperCase())+(isOwner&&currentUser.email?"　•　"+currentUser.email:""));
