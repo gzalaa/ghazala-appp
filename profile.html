@@ -40,7 +40,7 @@ main{max-width:980px;margin:28px auto 70px;padding:0 16px}
 <div class="cover" id="cover"><span class="cover-label">GHAZALA • YOUR SPACE</span></div>
 <div class="identity"><div class="avatar-wrap"><div class="avatar" id="avatar">🦋</div><i class="online"></i></div>
 <div class="name-area"><div class="name-line"><h1 id="displayName">جارٍ تحميل الملف...</h1><span class="vip" id="vipBadge" hidden></span><span class="verified" id="verifiedBadge" hidden>✦</span></div><div class="handle" id="userHandle">معرّف الحساب</div></div>
-<button class="edit" id="followButton" hidden>متابعة</button><button class="edit" id="editButton" onclick="openEditor()">✎ تعديل الملف الشخصي</button></div>
+<button class="edit" id="followButton" hidden>متابعة</button><a class="edit" id="partnerDashboardLink" href="partner.html" hidden>لوحة الشريك</a><button class="edit" id="editButton" onclick="openEditor()">✎ تعديل الملف الشخصي</button></div>
 <div class="bio" id="displayBio">أهلاً بك في غزالة.</div>
 <div class="stats"><div class="stat"><b id="followersCount">—</b><span>متابعون</span></div><div class="stat"><b id="followingCount">—</b><span>أتابع</span></div><div class="stat"><b id="giftsCount">—</b><span>هدايا مستلمة</span></div><div class="stat"><b id="levelCount">—</b><span>المستوى</span></div></div>
 <div class="private" id="privateWallet"><div class="wallet"><span>رصيد الكوينز</span><b id="coinBalance">— 🪙</b></div><div class="wallet"><span>الأرباح بالجنيه</span><b id="earningsBalance">— ج.م</b></div></div>
@@ -86,7 +86,7 @@ function renderProfile(){
  $("vipBadge").hidden=!(currentProfile.vip_level>0);setText("vipBadge","VIP "+currentProfile.vip_level);
  $("verifiedBadge").hidden=!currentProfile.is_verified;
  setText("levelCount",fmt(currentProfile.level));
- setAvatar(currentProfile.avatar_url);
+ setAvatar(currentProfile.avatar_url);\n const partnerRoles=["host","agency_owner","agency_staff"];\n $("partnerDashboardLink").hidden=!isOwner||!partnerRoles.includes(currentProfile.role);
 }
 async function loadStats(){
  const {data,error}=await supabase.rpc("ghazala_public_profile_summary",{p_target_user_id:currentProfile.id});
