@@ -105,7 +105,8 @@ async function sendVideoGift(){
  const selected=giftCatalog.find(g=>g.id===gift);
  $("giftHint").textContent="تم إرسال "+(selected?.name_ar||"الهدية")+" بنجاح. تم تسجيلها للمستلم واحتساب دعم PK عند انطباق شروط الجولة.";
 }
-\nasync function loadVideoChatMute(){
+
+async function loadVideoChatMute(){
  if(!currentUser)return;
  const {data,error}=await supabase.from("room_chat_mutes").select("user_id").eq("room_id",roomId).eq("user_id",currentUser.id).maybeSingle();
  if(!error)chatMuted=!!data;
@@ -129,7 +130,8 @@ async function sendVideoChat(){
  if(error){$("chatHint").textContent=error.message==="room_chat_muted"?"تم منعك من الكتابة في هذه الغرفة.":"تعذر إرسال الرسالة: "+error.message;return}
  $("chatInput").value="";await loadVideoChat();
 }
-\nasync function toggleMic(){if(!liveRoom||!canPublish)return;mediaMic=!mediaMic;await liveRoom.localParticipant.setMicrophoneEnabled(mediaMic);$("micBtn").textContent=mediaMic?"كتم الميكروفون":"تشغيل الميكروفون"}
+
+async function toggleMic(){if(!liveRoom||!canPublish)return;mediaMic=!mediaMic;await liveRoom.localParticipant.setMicrophoneEnabled(mediaMic);$("micBtn").textContent=mediaMic?"كتم الميكروفون":"تشغيل الميكروفون"}
 async function toggleCamera(){if(!liveRoom||!canPublish)return;mediaCamera=!mediaCamera;await liveRoom.localParticipant.setCameraEnabled(mediaCamera);$("cameraBtn").textContent=mediaCamera?"إيقاف الكاميرا":"تشغيل الكاميرا"}
 async function leave(){if(liveRoom){await liveRoom.disconnect();liveRoom=null}audioEls.forEach(el=>el.remove());audioEls.clear();canPublish=false;$("videoGrid").innerHTML='<div class="tile"><div class="placeholder">غادرت البث</div></div>';$("micBtn").disabled=true;$("cameraBtn").disabled=true;$("leaveBtn").disabled=true;$("connectBtn").disabled=false;setStatus("غير متصل");renderParticipants()}
 $("connectBtn").addEventListener("click",connect);$("sendGiftBtn").addEventListener("click",sendVideoGift);$("sendChat").addEventListener("click",sendVideoChat);$("chatInput").addEventListener("keydown",e=>{if(e.key==="Enter")sendVideoChat()});$("micBtn").addEventListener("click",toggleMic);$("cameraBtn").addEventListener("click",toggleCamera);$("leaveBtn").addEventListener("click",leave);
