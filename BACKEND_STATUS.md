@@ -198,3 +198,12 @@ The Supabase critical-severity security check returned no findings after the mig
 - Found the notification UI's “تمت القراءة” action had an UPDATE policy but no UPDATE table/column grant. Granted authenticated users UPDATE on `notifications.read_at` only, preserving their inability to edit notification content or ownership.
 - Verification query confirmed: direct message INSERT = false; notification read_at UPDATE = true; notification title UPDATE = false; authenticated RPC execute = true; anon RPC execute = false.
 - No friend-request or hide-request behavior was changed. Hiding a request still only hides it in the current UI and does not reject/delete it. No live message, friendship, or notification data was created or altered for testing.
+
+
+## Public profile equipped-frame correction — 2026-12-18
+
+- Found that profile initialization called the current-user cosmetics RPC even when viewing another account. The profile renderer also suppressed frames for visitors, so other users' equipped frames were not shown.
+- Added `ghazala_get_public_equipped_frame(uuid)`, which returns only one currently equipped, unexpired frame for the requested profile. It requires authentication, rejects suspended/missing profiles and either-direction blocks, and does not expose the target user's inventory.
+- Granted EXECUTE to `authenticated` only; revoked PUBLIC and anon. Verification confirmed authenticated=true, anon=false, and both suspension/block checks are present.
+- Updated `profile.html` to load the requested profile owner's public frame and render it on visitor profiles as well as the owner's own profile. Existing owner-only bag/equip/unequip paths remain unchanged.
+- No inventory records or equipped items were modified.
