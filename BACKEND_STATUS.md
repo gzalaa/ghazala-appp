@@ -216,3 +216,12 @@ The Supabase critical-severity security check returned no findings after the mig
 - Re-verified authenticated EXECUTE = true, anon EXECUTE = false, sender/recipient active-account checks present, idempotency preserved, and wallet locking preserved.
 - Added original vector artwork at `assets/gifts/ghazala-premium.svg` and wired it into the room gift picker and premium gift event. The gift remains priced at 1,000,000 coins; no coin prices or payment settings were changed.
 - No live wallets, gift events, or user balances were changed during verification. Full end-to-end gifting with separate test accounts remains pending.
+
+
+## Inventory equip hardening — 2026-12-18
+
+- Hardened `ghazala_equip_inventory_item` to require the authenticated owner's profile to exist and not be suspended before equipping cosmetics.
+- Expired or invalid-duration inventory items are now marked expired and unequipped, and the function returns a structured `ok:false` result rather than raising after the update (which would roll back the expiry update).
+- Updated `profile.html` to handle that result and refresh the inventory instead of falsely treating an expired item as equipped.
+- Verified authenticated EXECUTE remains enabled and anon EXECUTE remains disabled; verified the active-account check and structured expired-item response are present.
+- The existing unequip handler was confirmed present and calls the owner-scoped `ghazala_unequip_cosmetic` RPC. No inventory rows or user cosmetics were changed during this check.
