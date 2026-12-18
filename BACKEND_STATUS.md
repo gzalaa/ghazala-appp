@@ -207,3 +207,12 @@ The Supabase critical-severity security check returned no findings after the mig
 - Granted EXECUTE to `authenticated` only; revoked PUBLIC and anon. Verification confirmed authenticated=true, anon=false, and both suspension/block checks are present.
 - Updated `profile.html` to load the requested profile owner's public frame and render it on visitor profiles as well as the owner's own profile. Existing owner-only bag/equip/unequip paths remain unchanged.
 - No inventory records or equipped items were modified.
+
+
+## Gift transaction safeguards and premium artwork — 2026-12-18
+
+- Hardened `ghazala_send_gift`: both sender and recipient must have an existing, non-suspended profile before any wallet debit or gift event is created.
+- Preserved the existing gift price lookup, quantity bounds, two-way block check, live-room recipient check, wallet row lock, balance check, idempotency key, gift event insert, and wallet ledger insert.
+- Re-verified authenticated EXECUTE = true, anon EXECUTE = false, sender/recipient active-account checks present, idempotency preserved, and wallet locking preserved.
+- Added original vector artwork at `assets/gifts/ghazala-premium.svg` and wired it into the room gift picker and premium gift event. The gift remains priced at 1,000,000 coins; no coin prices or payment settings were changed.
+- No live wallets, gift events, or user balances were changed during verification. Full end-to-end gifting with separate test accounts remains pending.
