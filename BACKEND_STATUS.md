@@ -165,3 +165,13 @@ The Supabase critical-severity security check returned no findings after the mig
 - The latest critical-severity Supabase security check returned no findings. Warning-level security findings remain, including SECURITY DEFINER RPC execution exposure and disabled leaked-password protection. These require function-by-function authorization review; no broad EXECUTE revocations were applied.
 - Payment processing and withdrawals remain disabled. Video rooms remain disabled. Do not treat the HTML web preview as a native Android/iOS release.
 - Remaining release validation: two-account voice/chat/friend tests, gift and PK accounting with funded test wallets, profile and inventory rendering, admin/CS/BD workflows, VIP catalog artwork, and device-specific mobile testing.
+
+## Gift revenue allocation correction — 2026-12-18
+
+- Found a backend accounting mismatch: the gift revenue trigger was allocating only 70% to the host and the remaining 30% to the platform, despite the approved split being host 70%, eligible agency 11.5%, assigned BD 1.5%, and platform net 17%.
+- Replaced `private.allocate_gift_revenue_shares()` in the live database. The trigger now reads the approved percentages and withdrawal conversion rate from `platform_financial_settings`, records all split fields in `gift_revenue_allocations`, and credits eligible agency-owner and assigned-BD earnings to their EGP wallet balances with separate idempotent commission ledger entries.
+- Agency/BD shares are only assigned when the creator belongs to an active, non-platform-owned agency with commissions enabled. If there is no eligible agency or no assigned BD, the unassigned share remains with platform net. Platform-owned agencies do not receive a private agency commission.
+- The creator's 70% remains unchanged. Gift sending, coin debit, PK support, EXP, and gift notifications continue through the existing gift-event trigger chain; the gift-revenue trigger is still attached.
+- Verification: the live function contains agency-credit, BD-credit, platform-net, and configured-rate logic; the gift trigger remains installed. A 1,000,000-coin accounting check yields 700,000 creator coins / EGP 3,500, 115,000 agency coins / EGP 575, 15,000 BD coins / EGP 75, and 170,000 platform-net coins / EGP 850, using the current EGP 5,000 per million withdrawal valuation.
+- The allocation table had zero existing rows when corrected, so no historical gift allocations or balances were rewritten. This was a database function update; no real-money payout or external payment processing was activated.
+- Still required: end-to-end test with separate funded sender, host, agency-owner, and BD test accounts before declaring the distribution flow fully runtime-tested.
