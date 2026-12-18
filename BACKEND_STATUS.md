@@ -268,3 +268,12 @@ The Supabase critical-severity security check returned no findings after the mig
 - Standardized its fixed search path to `pg_catalog, public, auth, pg_temp`. Verification confirmed authenticated EXECUTE=true, anon EXECUTE=false, owner-role and BD checks present, and row locking present.
 - No activation request was approved or rejected, and no agency, profile, or membership data was changed during verification.
 - Note for future review: `cs_search_users` currently clears expired temporary-suspension flags as part of its search RPC. This behavior is retained for now; confirm whether the expiration should instead be exclusively handled by the dedicated expiry routine before changing it.
+
+
+## PK finalization and agency transfer hardening — 2026-12-18
+
+- Hardened `ghazala_finalize_pk_battle` to require the caller's profile to exist and be active before allowing a participant or Super Admin to finalize. The battle row remains locked during finalization; only a live battle whose end time has passed can be finalized, and the frame/title reward remains one month. Verification confirmed authenticated EXECUTE=true, anon EXECUTE=false, active-caller guard and row lock present.
+- Hardened `super_admin_transfer_user_agency`: only active regular users, hosts, or agency staff can be transferred; agency owners and all privileged staff roles are rejected. The target profile and destination agency are locked, the source membership is checked for consistency, and role/member_type mismatches are rejected. Regular users become hosts when assigned to an agency; existing host and agency staff roles/member types are preserved.
+- Standardized `super_admin_reject_agency_activation` to the fixed search path `pg_catalog, public, auth, pg_temp`; it continues to lock the pending request and require an active Super Admin.
+- Verification confirmed all three functions retain authenticated EXECUTE, deny anon EXECUTE, and use the expected guards/row locks. No PK battle was finalized and no agency membership/profile was transferred or changed during verification.
+- PK rewards are still granted only when a participant or active Super Admin invokes the finalization RPC after the battle end time. No automatic scheduler/cron finalization is configured, and no multi-account end-to-end PK test has been run.
