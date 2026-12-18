@@ -234,3 +234,17 @@ The Supabase critical-severity security check returned no findings after the mig
 - Preserved public/private room checks, owner-only PK initiation, opponent seat requirement, block checks, 5-minute PK duration, active-PK prevention, and seat locking/occupancy behavior.
 - Verified authenticated EXECUTE remains enabled and anon EXECUTE disabled for both RPCs; verified the new active-profile checks are present.
 - No seats or PK battles were created or changed during verification.
+
+
+## Admin and agency RPC authorization review — 2026-12-18
+
+- Reviewed the live definitions, execution grants, and fixed search paths for `bootstrap_first_super_admin`, `agency_manage_host`, `cs_apply_action`, `ghazala_admin_dashboard_summary`, `ghazala_claim_room_seat`, and `ghazala_create_pk_battle`.
+- All six functions are SECURITY DEFINER with an explicit `search_path` (`pg_catalog, public, auth, pg_temp`); authenticated EXECUTE is enabled and anon EXECUTE is false.
+- `bootstrap_first_super_admin` remains a guarded one-time bootstrap: it requires an authenticated user, a confirmed exact allowlisted email, a transaction advisory lock, and no existing active Super Admin. No bootstrap was invoked and no roles were changed.
+- `ghazala_admin_dashboard_summary` checks the existing `audit.read` staff permission before returning aggregate counts only.
+- Rechecked the room-seat and PK functions: both require active profiles, and the PK function remains restricted to the live room owner, an unlocked opponent seat, no block, and exactly five minutes.
+- Found that `cs_apply_action` previously allowed a CS-authorized staff member to target privileged staff/agency roles. Updated it to lock the target profile row and reject moderation actions against `super_admin`, `admin`, `bd`, `vip_staff`, `cs`, `agency_owner`, `agency_staff`, and `moderator`. Ordinary user/host moderation actions and permanent-ban requests still follow the existing workflow; permanent bans remain pending Super Admin approval.
+- Updated `agency_manage_host` to lock the target profile row before checking agency membership and applying add/remove changes, serializing concurrent membership changes for the same account. The existing unique index `agency_members_one_agency_per_user_uidx` continues to enforce one agency membership per user.
+- Post-change verification confirmed both modified functions retain authenticated EXECUTE, deny anon EXECUTE, and use the fixed search path; row locking is present in both, and the CS protected-role guard is present.
+- No user accounts, agency memberships, balances, staff assignments, or moderation records were changed during verification. No end-to-end workflow was run with real staff/agency accounts.
+- The Supabase security advisor still reports warning-level SECURITY DEFINER exposure for 84 authenticated-callable functions, plus disabled leaked-password protection. These are not equivalent to anonymous access: each function needs an individual decision about whether authenticated invocation is intentional and whether its internal authorization is sufficient. No mass revocation was performed.
