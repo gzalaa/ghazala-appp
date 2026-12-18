@@ -225,3 +225,12 @@ The Supabase critical-severity security check returned no findings after the mig
 - Updated `profile.html` to handle that result and refresh the inventory instead of falsely treating an expired item as equipped.
 - Verified authenticated EXECUTE remains enabled and anon EXECUTE remains disabled; verified the active-account check and structured expired-item response are present.
 - The existing unequip handler was confirmed present and calls the owner-scoped `ghazala_unequip_cosmetic` RPC. No inventory rows or user cosmetics were changed during this check.
+
+
+## Room-seat and PK active-account checks — 2026-12-18
+
+- Hardened `ghazala_claim_room_seat` to require an existing, non-suspended profile; the prior check only rejected a profile explicitly marked suspended, which could let an authenticated account with no profile pass that one gate.
+- Hardened `ghazala_create_pk_battle` to require both hosts to have existing, non-suspended profiles before a PK can be started.
+- Preserved public/private room checks, owner-only PK initiation, opponent seat requirement, block checks, 5-minute PK duration, active-PK prevention, and seat locking/occupancy behavior.
+- Verified authenticated EXECUTE remains enabled and anon EXECUTE disabled for both RPCs; verified the new active-profile checks are present.
+- No seats or PK battles were created or changed during verification.
