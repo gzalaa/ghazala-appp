@@ -248,3 +248,13 @@ The Supabase critical-severity security check returned no findings after the mig
 - Post-change verification confirmed both modified functions retain authenticated EXECUTE, deny anon EXECUTE, and use the fixed search path; row locking is present in both, and the CS protected-role guard is present.
 - No user accounts, agency memberships, balances, staff assignments, or moderation records were changed during verification. No end-to-end workflow was run with real staff/agency accounts.
 - The Supabase security advisor still reports warning-level SECURITY DEFINER exposure for 84 authenticated-callable functions, plus disabled leaked-password protection. These are not equivalent to anonymous access: each function needs an individual decision about whether authenticated invocation is intentional and whether its internal authorization is sufficient. No mass revocation was performed.
+
+
+## Room gift artwork completion — 2026-12-18
+
+- Created ten original, matching SVG gift illustrations: rose, heart, crown, diamond, car, rocket, castle, lion, yacht, and galaxy under `assets/gifts/`.
+- Kept the existing premium `ghazala-premium.svg` artwork for the 1,000,000-coin Ghazala gift.
+- Updated `room.html` so both the gift picker and the animated gift-event overlay use the corresponding artwork for every active catalog gift. Emoji fallbacks remain only for unknown future gift codes.
+- Verified the live catalog still contains the same 11 active gift codes and the same coin prices (100 through 1,000,000); no catalog price, active state, or gift accounting rule was changed.
+- Verified the artwork files are present in the repository and the GitHub Pages deploy workflow for the integration commit completed successfully (run 50223725747).
+- Visual rendering and real-time multi-user gift delivery still require a signed-in, funded test session on devices; no end-to-end gift transfer was performed.
