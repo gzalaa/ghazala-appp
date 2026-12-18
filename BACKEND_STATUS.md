@@ -151,3 +151,17 @@ The Supabase critical-severity security check returned no findings after the mig
 - Reviewed room chat mute and moderator kick RPCs: only the room owner or a moderator with the corresponding permission can perform those actions; the owner cannot be muted/kicked through these functions.
 - Confirmed the password-aware seat-claim RPC exists separately from the ordinary seat-claim RPC. The room page uses the password-aware flow for joining; the create page uses the ordinary claim only to auto-claim the creator's own seat.
 - Remaining validation is runtime testing with real authenticated accounts. No live media, video feature activation, or payments are claimed as operational.
+
+
+## Follow-up audit — 2026-12-18
+
+- The deployed GitHub Pages workflow for the latest admin-screen change completed successfully (upload and deploy jobs both succeeded).
+- The user confirmed that the voice/audio feature works in their current test on the deployed app. This confirms a successful user-side test, but does not by itself certify multi-device concurrency, long-session stability, or all microphone permission combinations.
+- Supabase confirms `ghazala-media-token` is ACTIVE at version 7. The previous 503 log referenced version 5 and is not evidence of a current version-7 failure.
+- Added the missing Reports entry point to the Super Admin dashboard and added the missing Arabic label for the agency-control section.
+- Removed one verified duplicate partial unique index on `agencies.agency_code`; the remaining unique index preserves the same uniqueness rule.
+- Optimized 19 RLS policy expressions by wrapping direct `auth.uid()` calls in scalar SELECTs. Post-change Supabase performance checks no longer report Auth RLS Initialization Plan warnings.
+- The remaining performance warnings are two multiple-permissive-policy findings on `gift_events` and `withdrawal_requests`. They were left unchanged because they combine distinct access cases and need a careful policy consolidation with regression tests.
+- The latest critical-severity Supabase security check returned no findings. Warning-level security findings remain, including SECURITY DEFINER RPC execution exposure and disabled leaked-password protection. These require function-by-function authorization review; no broad EXECUTE revocations were applied.
+- Payment processing and withdrawals remain disabled. Video rooms remain disabled. Do not treat the HTML web preview as a native Android/iOS release.
+- Remaining release validation: two-account voice/chat/friend tests, gift and PK accounting with funded test wallets, profile and inventory rendering, admin/CS/BD workflows, VIP catalog artwork, and device-specific mobile testing.
