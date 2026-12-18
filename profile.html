@@ -76,7 +76,7 @@ const safeUrl=value=>{try{const u=new URL(value);return ["https:","http:"].inclu
 function setText(id,value){$(id).textContent=value}
 function fmt(value){return Number(value||0).toLocaleString("en-US")}
 function setAvatar(url){
- const safe=safeUrl(url),frame=isOwner?equippedCosmetics.find(x=>x.item_type==="frame"):null,isSuperAdmin=currentProfile?.role==="super_admin"||currentProfile?.account_code==="0000",frameUrl=safeUrl(frame?.asset_url||(isSuperAdmin?"./assets/frames/frame-superadmin-animated.svg":""));
+ const safe=safeUrl(url),frame=equippedCosmetics.find(x=>x.item_type==="frame"),isSuperAdmin=currentProfile?.role==="super_admin"||currentProfile?.account_code==="0000",frameUrl=safeUrl(frame?.asset_url||(isSuperAdmin?"./assets/frames/frame-superadmin-animated.svg":""));
  const el=$("avatar"),overlay=$("equippedFrameOverlay");
  el.style.backgroundImage="none";el.style.backgroundSize="";el.style.backgroundPosition="";el.style.backgroundRepeat="";
  el.style.border="0";
@@ -219,7 +219,7 @@ $("editor").addEventListener("click",e=>{if(e.target.id==="editor")closeEditor()
  setMode(targetId===currentUser.id?"owner":"visitor");
  const {data,error}=await supabase.from("profiles").select("id,account_code,display_name,avatar_url,bio,role,exp,level,vip_level,is_verified").eq("id",targetId).single();
  if(error||!data){$("displayName").textContent="تعذر تحميل الملف الشخصي";$("displayBio").textContent=error?.message||"لم يتم العثور على الملف.";return}
- currentProfile=data;const avatarWrap=$("avatar").parentElement;if(currentProfile.role==="super_admin"||currentProfile.account_code==="0000"){avatarWrap.classList.add("super-admin-frame");avatarWrap.dataset.job="SUPER ADMIN";}const {data:staffTitle}=await supabase.rpc("ghazala_public_staff_title",{p_user_id:targetId});if(staffTitle){avatarWrap.classList.add("staff-avatar");if(!avatarWrap.dataset.job)avatarWrap.dataset.job=staffTitle;const logo=document.createElement("span");logo.className="ghazala-staff-logo";logo.textContent="G";logo.title="GHAZALA Super Admin";$("displayName").after(logo);}const {data:cosmetics}=await supabase.rpc("ghazala_get_my_equipped_cosmetics");equippedCosmetics=cosmetics||[];renderProfile();await loadStats();await loadTab("gifts");
+ currentProfile=data;const avatarWrap=$("avatar").parentElement;if(currentProfile.role==="super_admin"||currentProfile.account_code==="0000"){avatarWrap.classList.add("super-admin-frame");avatarWrap.dataset.job="SUPER ADMIN";}const {data:staffTitle}=await supabase.rpc("ghazala_public_staff_title",{p_user_id:targetId});if(staffTitle){avatarWrap.classList.add("staff-avatar");if(!avatarWrap.dataset.job)avatarWrap.dataset.job=staffTitle;const logo=document.createElement("span");logo.className="ghazala-staff-logo";logo.textContent="G";logo.title="GHAZALA Super Admin";$("displayName").after(logo);}const {data:cosmetics,error:cosmeticsError}=await supabase.rpc("ghazala_get_public_equipped_frame",{p_target_user_id:targetId});equippedCosmetics=cosmeticsError?[]:(cosmetics||[]);renderProfile();await loadStats();await loadTab("gifts");
 })();
 </script>
 <nav class="ghz-bottom-nav" aria-label="التنقل الرئيسي"><a href="index.html"><span>⌂</span><b>الرئيسية</b></a><a href="messages.html"><span>✉</span><b>الرسائل</b></a><a href="wallet.html"><span>◉</span><b>المحفظة</b></a><a href="vip.html"><span>♛</span><b>VIP</b></a><a href="profile.html"><span>◎</span><b>حسابي</b></a></nav></body></html>
