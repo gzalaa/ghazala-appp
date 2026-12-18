@@ -287,3 +287,13 @@ The Supabase critical-severity security check returned no findings after the mig
 - Confirmed `video_rooms_enabled=false`; video remains disabled.
 - Reviewed first Super Admin bootstrap: Edge Function version 4 is ACTIVE with JWT verification; it requires a verified email matching the single configured bootstrap account. The database RPC uses an advisory transaction lock, rejects a second active Super Admin bootstrap, verifies the same email, and writes an audit event. No bootstrap was invoked.
 - No LiveKit secrets were read, printed, or changed. Runtime audio quality and multi-user behavior still need an authenticated multi-device test; deployment version alone does not prove that live audio is functioning end to end.
+
+
+## Withdrawal readiness audit — 2026-12-18
+
+- Reviewed `ghazala_request_withdrawal(text,text,text)`: authenticated-only, rejects anon, requires a tokenized destination reference and idempotency key, applies the 10-day activity gate, and creates a request record only; no payout provider execution occurs in this function.
+- Direct client INSERT/UPDATE/DELETE is not granted on `host_activity_sessions`, `withdrawal_requests`, `gift_revenue_allocations`, `wallets`, or `wallet_ledger`; RLS is enabled on all five tables.
+- Current active host targets are 250k, 500k, 1M, 1.5M, 2M, 2.5M, 3M, 4M, 5M, and 6M coins. Configured withdrawal conversion is 5,000 EGP per 1M coins.
+- At audit time, `host_activity_sessions`, `withdrawal_requests`, and `gift_revenue_allocations` each contained zero rows. No activity-ingestion Edge Function is currently deployed; therefore verified 10-day activation cannot yet be exercised end-to-end.
+- Two business-rule items remain unresolved before enabling withdrawals: the current request function calculates payout from the highest reached tier rather than clearly paying the full eligible balance, and `verified_minutes >= 120` does not itself prove two continuous hours unless the trusted ingestion pipeline guarantees that invariant. Do not change payout math or enable withdrawals until the owner confirms the deferred additional-target rule and trusted activity verification is implemented.
+- No wallet balances, payout requests, or financial settings were changed during this audit.
