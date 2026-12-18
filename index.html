@@ -5,8 +5,9 @@
 <meta name="theme-color" content="#100d20"><meta name="description" content="غزالة GHAZALA - غرف صوتية وLIVE مستقل">
 <title>غزالة | GHAZALA</title>
 <style>
+@import url("https://fonts.googleapis.com/css2?family=Noto+Sans+Arabic:wght@400;500;600;700;800;900&display=swap");
 :root{color-scheme:dark;--bg:#100d20;--panel:#1b1630;--panel2:#251d3d;--gold:#e9bd69;--pink:#e77cae;--muted:#b9afc9}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#49305c 0,transparent 55%),var(--bg);color:#fff;font-family:Tahoma,Arial,sans-serif;min-height:100vh}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#49305c 0,transparent 55%),var(--bg);color:#fff;font-family:"Noto Sans Arabic",Tahoma,Arial,sans-serif;min-height:100vh}
 header{height:72px;padding:0 5%;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #ffffff18;background:#100d20bb;position:sticky;top:0;backdrop-filter:blur(12px);z-index:5}
 .logo{font-size:25px;font-weight:900;letter-spacing:1px;color:var(--gold)}.logo small{display:block;font-size:10px;letter-spacing:4px;text-align:center;color:#fff}.brand{display:flex;align-items:center;gap:9px}.brand img{width:48px;height:48px;object-fit:contain}.brand .logo{line-height:1.15}
 nav{display:flex;gap:20px;color:var(--muted);font-size:14px}nav a{color:inherit;text-decoration:none}nav a:hover{color:var(--gold)}
@@ -24,10 +25,10 @@ nav{display:flex;gap:20px;color:var(--muted);font-size:14px}nav a{color:inherit;
 
 /* GHAZALA visual refresh — Xzina-inspired layout, original purple/gold identity */
 :root{--bg:#0b0815;--panel:#171126;--panel2:#211735;--gold:#eac36f;--pink:#d98bb8;--muted:#b9aecb}
-body{background:radial-gradient(ellipse at 50% -15%,#56336d 0,transparent 42%),linear-gradient(180deg,#100a1d 0%,#0b0815 62%);font-family:Tahoma,Arial,sans-serif}
+body{background:radial-gradient(ellipse at 50% -15%,#56336d 0,transparent 42%),linear-gradient(180deg,#100a1d 0%,#0b0815 62%);font-family:"Noto Sans Arabic",Tahoma,Arial,sans-serif}
 header{height:66px;padding:0 max(4%,calc((100% - 1180px)/2));background:#100a1de8;border-bottom:1px solid #eac36f26}
 .brand img{width:43px;height:43px}.logo{font-size:24px;text-shadow:0 2px 18px #eac36f35}
-nav{gap:22px;font-size:13px}nav a{transition:color .2s}
+nav{gap:22px;font-size:13px;align-items:center}nav a{transition:color .2s}nav a.auth-link{padding:9px 17px;border:1px solid #eac36f66;border-radius:999px;color:#f3d99f;background:#eac36f12}
 .wrap{max-width:1180px;padding:22px 18px 80px}
 .hero{position:relative;overflow:hidden;text-align:right;padding:34px clamp(22px,5vw,58px);margin:14px 0 22px;border:1px solid #eac36f38;border-radius:28px;background:linear-gradient(110deg,#281638ed 0%,#171025ed 54%,#332044d9 100%);box-shadow:0 20px 55px #0005;min-height:220px}
 .hero:after{content:"غزالة";position:absolute;left:5%;top:50%;transform:translateY(-50%);font-size:clamp(70px,13vw,150px);font-weight:900;color:#eac36f0d;pointer-events:none}
@@ -46,7 +47,7 @@ nav{gap:22px;font-size:13px}nav a{transition:color .2s}
 .room-content{padding:0 17px 17px}.room-top{padding-top:15px}.room-icon{border-radius:50%;width:44px;height:44px;background:linear-gradient(135deg,#eac36f2b,#a36ac52b);border:1px solid #eac36f35}
 .live{background:#e3487820;border:1px solid #e3487855;border-radius:999px;padding:5px 9px;color:#ff9fbe}
 .room h3{font-size:16px;margin:13px 0 7px}.room p{font-size:12px;min-height:20px}.room-foot{gap:8px;flex-wrap:wrap;color:#c9bdd8}.join{border-radius:999px;padding:8px 15px;border-color:#eac36f66;color:#f3d99f;background:#eac36f12}
-.room:hover{transform:translateY(-4px);border-color:#eac36f88;box-shadow:0 18px 38px #0005}
+.room:hover{transform:translateY(-4px);border-color:#eac36f88;box-shadow:0 18px 38px #0005}\n.app-shortcuts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:18px 0 28px}.app-shortcut{display:flex;align-items:center;gap:12px;min-width:0;padding:15px 16px;border:1px solid #eac36f30;border-radius:18px;background:linear-gradient(145deg,#241a35,#171126);color:#fff;text-decoration:none;transition:transform .2s,border-color .2s}.app-shortcut:hover{transform:translateY(-3px);border-color:#eac36f88}.app-shortcut-icon{width:42px;height:42px;flex:0 0 42px;display:grid;place-items:center;border-radius:14px;background:#eac36f18;font-size:20px}.app-shortcut b,.app-shortcut small{display:block}.app-shortcut b{font-size:13px}.app-shortcut small{margin-top:4px;color:#b9aecb;font-size:10px}.hero{box-shadow:0 22px 60px #0005}.hero:before{content:"";position:absolute;inset:auto auto -110px -70px;width:260px;height:260px;border-radius:50%;background:#eac36f14;filter:blur(28px);pointer-events:none}.section-head h2{letter-spacing:-.3px}.room{backdrop-filter:blur(8px)}
 .state{background:#171126;border-color:#eac36f44;border-radius:20px}
 .notice{padding:22px 10px;border-top:1px solid #ffffff12;margin-top:45px}
 .modal-box{background:#1b1429;border-color:#eac36f66}
@@ -59,7 +60,7 @@ nav{gap:22px;font-size:13px}nav a{transition:color .2s}
  .actions{justify-content:flex-start}.btn{padding:11px 18px;font-size:12px}
  .section-head{margin:23px 2px 12px}.section-head h2{font-size:18px}
  .promo-card{min-height:154px}.promo-card.real{min-height:165px}
- .grid{grid-template-columns:1fr;gap:13px}.room{min-height:unset}.room-cover{height:175px}
+ .grid{grid-template-columns:1fr;gap:13px}.room{min-height:unset}.room-cover{height:175px}.app-shortcuts{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.app-shortcut{padding:12px 10px;gap:9px}.app-shortcut-icon{width:36px;height:36px;flex-basis:36px}.app-shortcut b{font-size:12px}.app-shortcut small{font-size:9px}
 }
 
 </style>
@@ -67,7 +68,7 @@ nav{gap:22px;font-size:13px}nav a{transition:color .2s}
 <link rel="stylesheet" href="assets/ghazala-unified.css?v=5">
 </head>
 <body class="ghz-home">
-<header><div class="brand"><img src="assets/ghazala-logo.svg" alt="شعار غزالة"><div class="logo">غزالة<small>GHAZALA</small></div></div><nav><a href="live.html">LIVE</a><a href="#rooms">الغرف الصوتية</a></nav></header>
+<header><div class="brand"><img src="assets/ghazala-logo.svg" alt="شعار غزالة"><div class="logo">غزالة<small>GHAZALA</small></div></div><nav><a href="live.html">LIVE</a><a href="#rooms">الغرف الصوتية</a><a class="auth-link" id="authLink" href="auth.html">تسجيل الدخول</a></nav></header>
 <div class="fullscreen-ad" id="fullscreenAd" hidden><div class="fullscreen-ad-inner" id="fullscreenAdInner"></div></div><main class="wrap">
 <section class="hero"><div class="eyebrow">مجتمعك • صوتك • عالمك</div><h1>أهلاً بك في عالم غزالة</h1><p>غرف صوتية للمجتمعات والأصدقاء، وقسم LIVE مستقل للبث المباشر بتجربة منفصلة.</p><div class="actions"><a class="btn" href="room-create.html" style="text-decoration:none">＋ إنشاء غرفة</a><button class="btn secondary" onclick="document.getElementById('rooms').scrollIntoView({behavior:'smooth'})">اكتشف الغرف</button></div></section>
 <section class="app-shortcuts" aria-label="اختصارات غزالة">
