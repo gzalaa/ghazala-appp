@@ -176,5 +176,14 @@ The Supabase critical-severity security check returned no findings after the mig
 - The allocation table had zero existing rows when corrected, so no historical gift allocations or balances were rewritten. This was a database function update; no real-money payout or external payment processing was activated.
 - Still required: end-to-end test with separate funded sender, host, agency-owner, and BD test accounts before declaring the distribution flow fully runtime-tested.
 
-- Follow-up audit found no PK reward-award table or automatic reward trigger. `ghazala_finalize_pk_battle` records the winner only; the required one-month winner frame/title award is not yet automated. Do not invent reward item codes or mark PK rewards complete until the approved frame/title catalog is connected.
+- PK award gap is now addressed in the live database: `ghazala_finalize_pk_battle` grants the winner a dedicated frame and the `بطل PK` achievement, both expiring one month after the battle is finalized. Ties grant no winner reward. The award frame is excluded from store sales (`is_active=false`) and is added directly to the winner's inventory.
 - Currency note: the current wallet and gift-allocation schema stores creator/commission earnings in EGP. The separately confirmed USD exchange-rate setting (55 EGP/USD, changeable) is not yet represented as a historical rate snapshot in the allocation schema. Treat the EGP balances as the current implementation, not as a completed USD-ledger design; do not activate withdrawals until the currency ledger and rate-history design is reconciled.
+
+## PK winner rewards — 2026-12-18
+
+- Added original SVG frame asset `assets/frames/frame-pk-champion.svg` and confirmed it is readable from the GitHub repository.
+- Added the non-sale catalog record `pk_champion_monthly` (frame, inactive for purchase) and the active achievement `pk_champion_monthly` titled `بطل PK`.
+- Updated the live `public.ghazala_finalize_pk_battle(uuid)` function. After a valid battle ends, it records the winner and grants that winner the PK frame in `user_inventory` plus the PK title in `user_achievements`, each expiring one month after finalization. A tie grants no award. Existing participant/super-admin authorization and end-time checks remain in place.
+- The current profile UI already loads inventory and achievements, and the inventory RPC resolves the frame asset by item code. The new frame is not equipped automatically; the winner can equip it from the bag.
+- Verification: achievement and frame catalog records exist; the finalization function contains both awards; `authenticated` can execute it while `anon` cannot. GitHub Pages deployment for the new frame asset completed successfully (workflow run 50221738031).
+- No real PK battle was finalized as a test and no existing user received a reward during this change. End-to-end award behavior still needs a controlled test battle with test accounts.
