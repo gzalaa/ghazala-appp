@@ -277,3 +277,13 @@ The Supabase critical-severity security check returned no findings after the mig
 - Standardized `super_admin_reject_agency_activation` to the fixed search path `pg_catalog, public, auth, pg_temp`; it continues to lock the pending request and require an active Super Admin.
 - Verification confirmed all three functions retain authenticated EXECUTE, deny anon EXECUTE, and use the expected guards/row locks. No PK battle was finalized and no agency membership/profile was transferred or changed during verification.
 - PK rewards are still granted only when a participant or active Super Admin invokes the finalization RPC after the battle end time. No automatic scheduler/cron finalization is configured, and no multi-account end-to-end PK test has been run.
+
+
+## Audio version 7 and bootstrap review — 2026-12-18
+
+- Confirmed Supabase Edge Function `ghazala-media-token` is ACTIVE at deployed version 7 with JWT verification enabled. No redeploy or downgrade was performed.
+- Confirmed `room.html` invokes the token function with `mode: "audio"` and imports `livekit-client@2.15.6`; the room flow connects to LiveKit, subscribes to remote audio tracks, exposes microphone controls to publishers, and supports leaving/reconnecting.
+- Reviewed `ghazala_set_my_room_mic_state`: authenticated-only, requires the user's room seat (or live room ownership), locks the seat row, and prevents unmuting when moderation mute is active.
+- Confirmed `video_rooms_enabled=false`; video remains disabled.
+- Reviewed first Super Admin bootstrap: Edge Function version 4 is ACTIVE with JWT verification; it requires a verified email matching the single configured bootstrap account. The database RPC uses an advisory transaction lock, rejects a second active Super Admin bootstrap, verifies the same email, and writes an audit event. No bootstrap was invoked.
+- No LiveKit secrets were read, printed, or changed. Runtime audio quality and multi-user behavior still need an authenticated multi-device test; deployment version alone does not prove that live audio is functioning end to end.
