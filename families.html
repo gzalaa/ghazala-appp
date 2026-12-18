@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#100d20"><title>العائلات | غزالة</title>
+<link rel="stylesheet" href="assets/ghazala-unified.css?v=6">
+<style>
+body{margin:0;background:#100d20;color:#fff;font-family:"Noto Sans Arabic",Tahoma,Arial,sans-serif}
+.wrap{max-width:980px;margin:auto;padding:22px 16px 110px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:20px}
+.brand{color:#e9bd69;font-weight:900;font-size:22px}.back{color:#e9bd69;text-decoration:none}
+.hero,.panel,.family-card{background:linear-gradient(145deg,#261e39,#171326);border:1px solid #e9bd6933;border-radius:20px;padding:20px;margin-bottom:14px}
+.hero{background:radial-gradient(circle at 85% 10%,#74542d66,transparent 42%),linear-gradient(145deg,#30223f,#151222)}
+h1{font-size:25px;margin:4px 0 8px}h2{font-size:17px;color:#f0cf8c;margin:0 0 13px}
+.muted{color:#bcb2ca;font-size:13px;line-height:1.9}
+input,textarea{width:100%;box-sizing:border-box;background:#100d20;color:#fff;border:1px solid #ffffff2b;border-radius:11px;padding:12px;font:inherit;margin:6px 0}
+button{background:#e9bd69;color:#21172a;border:0;border-radius:11px;padding:12px 18px;font:inherit;font-weight:800;cursor:pointer}
+button:disabled{opacity:.5;cursor:wait}
+.status{color:#e9bd69;font-size:13px;min-height:25px;margin-top:9px}
+.list{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.family-card{margin:0;padding:16px}.family-card b{color:#f2d69c}
+.tag{display:inline-block;color:#e9bd69;border:1px solid #e9bd6955;border-radius:20px;padding:4px 9px;font-size:11px;margin-top:8px}
+.empty{padding:18px;text-align:center;color:#bcb2ca;border:1px dashed #ffffff2b;border-radius:14px}
+</style>
+</head>
+<body>
+<main class="wrap">
+<div class="top"><div class="brand">غزالة · GHAZALA</div><a class="back" href="index.html">العودة للرئيسية ←</a></div>
+<section class="hero"><div class="tag">مجتمع غزالة</div><h1>العائلات</h1><p class="muted">كوّن مجتمعك داخل غزالة. إنشاء العائلة يتم بطلب رسمي، وبعد موافقة الإدارة تظهر العائلة للأعضاء.</p></section>
+<section class="panel" id="requestPanel">
+<h2>طلب إنشاء عائلة</h2><p class="muted">اكتب اسمًا مميزًا ووصفًا مختصرًا لعائلتك. لن يتم إنشاء العائلة أو تفعيلها قبل موافقة الإدارة.</p>
+<input id="familyName" maxlength="40" placeholder="اسم العائلة (3 إلى 40 حرفًا)">
+<textarea id="familyDescription" maxlength="240" rows="3" placeholder="وصف العائلة (اختياري — حتى 240 حرفًا)"></textarea>
+<button id="sendRequest">إرسال طلب الإنشاء</button><div class="status" id="requestStatus"></div>
+</section>
+<section class="panel"><h2>حالة طلبك / عائلتك</h2><div id="myFamilyState" class="muted">جارٍ التحميل...</div></section>
+<section class="panel"><h2>العائلات النشطة</h2><div id="familyDirectory" class="list"><div class="empty">جارٍ تحميل العائلات...</div></div></section>
+</main>
+<script type="module">
+import {supabase} from "./supabase.js";
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let currentUser=null;
+async function load(){
+ const {data:{session},error}=await supabase.auth.getSession();
+ if(error)throw error;
+ if(!session){$("myFamilyState").textContent="سجّل الدخول أولًا لطلب إنشاء عائلة."; $("requestPanel").querySelector("button").disabled=true;return}
+ currentUser=session.user;
+ const [{data:members,error:memberError},{data:requests,error:requestError},{data:families,error:familyError}]=await Promise.all([
+  supabase.from("family_members").select("family_id,member_role,joined_at").eq("user_id",currentUser.id),
+  supabase.from("family_requests").select("id,name,status,created_at,admin_note").eq("requester_id",currentUser.id).order("created_at",{ascending:false}).limit(5),
+  supabase.from("families").select("id,name,description,created_at").eq("status","active").order("created_at",{ascending:false}).limit(60)
+ ]);
+ if(memberError)throw memberError;if(requestError)throw requestError;if(familyError)throw familyError;
+ const member=members?.[0];
+ if(member){
+  const family=families?.find(f=>f.id===member.family_id)|| (await supabase.from("families").select("id,name,description").eq("id",member.family_id).maybeSingle()).data;
+  $("myFamilyState").innerHTML=family?'<b>'+esc(family.name)+'</b><div class="muted">'+esc(family.description||"لا يوجد وصف")+'</div><span class="tag">'+(member.member_role==="founder"?"مؤسس العائلة":"عضو")+'</span>':'عضويتك مسجلة، لكن تعذر تحميل تفاصيل العائلة.';
+  $("requestPanel").classList.add("hidden");
+ }else if(requests?.length){
+  const latest=requests[0],status=latest.status==="pending"?"بانتظار موافقة الإدارة":latest.status==="approved"?"تمت الموافقة": "مرفوض";
+  $("myFamilyState").innerHTML='<b>'+esc(latest.name)+'</b><div class="tag">'+status+'</div><div class="muted">تاريخ الطلب: '+new Date(latest.created_at).toLocaleString("ar-EG")+'</div>'+(latest.admin_note?'<div class="muted">ملاحظة الإدارة: '+esc(latest.admin_note)+'</div>':'');
+ }else $("myFamilyState").textContent="لم ترسل طلب إنشاء عائلة بعد.";
+ $("familyDirectory").innerHTML=families?.length?families.map(f=>'<article class="family-card"><b>'+esc(f.name)+'</b><p class="muted">'+esc(f.description||"عائلة من مجتمع غزالة")+'</p><span class="tag">عائلة نشطة</span></article>').join(""):'<div class="empty">لا توجد عائلات نشطة حتى الآن.</div>';
+}
+$("sendRequest").addEventListener("click",async()=>{
+ const name=$("familyName").value.trim(),description=$("familyDescription").value.trim();
+ if(!currentUser){$("requestStatus").textContent="سجّل الدخول أولًا.";return}
+ if(name.length<3||name.length>40){$("requestStatus").textContent="اسم العائلة يجب أن يكون من 3 إلى 40 حرفًا.";return}
+ const button=$("sendRequest");button.disabled=true;$("requestStatus").textContent="جارٍ إرسال الطلب...";
+ const {data,error}=await supabase.rpc("ghazala_request_family",{p_name:name,p_description:description||null});
+ button.disabled=false;
+ if(error){$("requestStatus").textContent="تعذر إرسال الطلب: "+error.message;return}
+ $("requestStatus").textContent="تم إرسال طلبك للإدارة بنجاح.";
+ $("familyName").value="";$("familyDescription").value="";
+ await load();
+});
+try{await load()}catch(e){$("myFamilyState").textContent="تعذر تحميل بيانات العائلات: "+(e.message||String(e))}
+</script>
+</body></html>
