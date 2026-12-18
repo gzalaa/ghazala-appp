@@ -496,3 +496,113 @@ body.ghz-wallet .balance{background:radial-gradient(circle at 12% 30%,rgba(226,1
 body.ghz-live main.card{background:radial-gradient(circle at 50% 15%,rgba(226,185,95,.2),transparent 40%),linear-gradient(145deg,#302313,#100d08)!important}
 .ghz-bottom-nav{background:rgba(16,13,8,.97)!important;border-top-color:rgba(226,185,95,.3)!important}
 .ghz-bottom-nav a span{color:#e2b95f!important}
+
+
+/* GHAZALA ROYAL REFINEMENT — charcoal / champagne / ivory */
+:root{
+ --ghz-ink:#090a0c;--ghz-charcoal:#111316;--ghz-panel:#171a1e;
+ --ghz-panel-2:#202328;--ghz-ivory:#f5f0e6;--ghz-champagne:#e4c47d;
+ --ghz-gold-deep:#9b7538;--ghz-stroke:rgba(228,196,125,.24);
+ --ghz-glow:0 18px 54px rgba(0,0,0,.42);
+}
+html{background:var(--ghz-ink)}
+body{
+ color:var(--ghz-ivory)!important;
+ background:
+ radial-gradient(ellipse at 50% -18%,rgba(174,135,65,.16),transparent 44%),
+ radial-gradient(ellipse at 100% 45%,rgba(255,255,255,.025),transparent 35%),
+ linear-gradient(180deg,#101215 0%,#090a0c 70%,#0d0f11 100%)!important;
+}
+body:before{opacity:.075;background-image:radial-gradient(rgba(244,220,166,.5) .55px,transparent .55px);background-size:28px 28px}
+header,.head,.top,.side{
+ background:rgba(13,15,17,.94)!important;
+ border-color:var(--ghz-stroke)!important;
+ box-shadow:0 10px 34px rgba(0,0,0,.28)!important;
+}
+.logo,.brand .logo,.logo small{color:var(--ghz-champagne)!important}
+h1,h2,h3,.hero h1,.hub-title h1,.top h1,.head h1{color:#f2dfb5!important}
+p,.sub,.muted,.note,.hint,.small,.state,.empty{color:#c5c0b6!important}
+.card,.panel,.stat,.balance,.room,.person,.agency,.item,.preview,.dialog,.modal-box,.profile,.content,.section,.method,.tile,.message-hub{
+ background:linear-gradient(145deg,rgba(31,34,37,.97),rgba(16,18,20,.98))!important;
+ border:1px solid var(--ghz-stroke)!important;
+ box-shadow:var(--ghz-glow)!important;
+}
+button,.btn,.button,.submit,.join,.action,.room-edit-btn{
+ background:linear-gradient(135deg,#f0d99e 0%,#d4b16b 48%,#a9803e 100%)!important;
+ color:#19150e!important;border:1px solid rgba(255,239,198,.55)!important;
+ font-weight:800!important;box-shadow:0 7px 22px rgba(173,133,61,.14);
+}
+button.secondary,.btn.secondary,.button.secondary,.action.secondary,.danger,.stop,.tool:not(.primary){
+ background:linear-gradient(145deg,#282c30,#171a1d)!important;
+ color:#eee5d3!important;border:1px solid rgba(228,196,125,.25)!important;
+ box-shadow:none!important;
+}
+input,select,textarea{
+ background:#0d0f11!important;color:#f5f0e6!important;
+ border:1px solid rgba(228,196,125,.22)!important;
+}
+input:focus,select:focus,textarea:focus{border-color:var(--ghz-champagne)!important;box-shadow:0 0 0 3px rgba(228,196,125,.12)!important}
+.tab.active,.filter.active,.hub-shortcuts button.active,.side a.active,.side a:hover{
+ background:rgba(228,196,125,.13)!important;border-color:rgba(228,196,125,.5)!important;color:#f7e4b8!important;
+}
+.hero{
+ background:
+ radial-gradient(ellipse at 82% 24%,rgba(228,196,125,.19),transparent 28%),
+ linear-gradient(115deg,#28251e 0%,#17191b 54%,#101214 100%)!important;
+ border:1px solid rgba(228,196,125,.42)!important;
+ box-shadow:0 26px 70px rgba(0,0,0,.48),inset 0 1px rgba(255,255,255,.05)!important;
+}
+body.ghz-home .hero{min-height:300px}
+body.ghz-home .hero:after{
+ color:rgba(228,196,125,.075)!important;
+ text-shadow:0 0 70px rgba(228,196,125,.12);
+}
+body.ghz-home .app-shortcuts{gap:13px}
+body.ghz-home .app-shortcut{
+ background:linear-gradient(145deg,#222528,#131619)!important;
+ border:1px solid rgba(228,196,125,.25)!important;
+ box-shadow:0 12px 32px rgba(0,0,0,.28)!important;
+}
+.app-shortcut-icon,.room-action-icon{
+ background:linear-gradient(145deg,rgba(228,196,125,.2),rgba(228,196,125,.06))!important;
+ color:#f0d99e!important;border-color:rgba(228,196,125,.32)!important;
+}
+.promo-card,.promo-card:nth-child(2),.promo-card:nth-child(3){
+ background:linear-gradient(125deg,#393126 0%,#202326 54%,#121518 100%)!important;
+ border:1px solid rgba(228,196,125,.32)!important;
+ box-shadow:0 18px 38px rgba(0,0,0,.32)!important;
+}
+.promo-card h3,.promo-card .promo-cta{color:#f2d99e!important}
+body.ghz-home #rooms{
+ background:linear-gradient(145deg,rgba(27,30,33,.94),rgba(12,14,16,.96))!important;
+ border-color:rgba(228,196,125,.25)!important;
+ box-shadow:0 22px 60px rgba(0,0,0,.3);
+}
+.room{background:linear-gradient(155deg,#25282b,#141719)!important}
+.room-cover{filter:saturate(.72) contrast(1.04)}
+.room-icon{background:linear-gradient(145deg,rgba(228,196,125,.2),rgba(228,196,125,.05))!important;border:1px solid rgba(228,196,125,.28)!important}
+.live{background:rgba(177,54,65,.16)!important;border-color:rgba(220,92,99,.34)!important}
+body.ghz-room .stage{
+ background:
+ radial-gradient(ellipse at 50% 10%,rgba(228,196,125,.16),transparent 42%),
+ linear-gradient(145deg,#292722,#151719 65%,#0c0e10)!important;
+ border-color:rgba(228,196,125,.34)!important;
+ box-shadow:inset 0 0 90px rgba(228,196,125,.035),0 22px 60px rgba(0,0,0,.38)!important;
+}
+body.ghz-profile .cover{
+ background-image:radial-gradient(circle at 78% 20%,rgba(228,196,125,.34),transparent 24%),
+ radial-gradient(circle at 18% 76%,rgba(255,255,255,.08),transparent 30%),
+ linear-gradient(125deg,#17191b,#4a402c 52%,#17191b)!important;
+}
+.balance{background:radial-gradient(circle at 12% 30%,rgba(228,196,125,.2),transparent 32%),linear-gradient(120deg,#393126,#17191b 72%)!important}
+.ghz-bottom-nav{background:rgba(12,14,16,.98)!important;border-top:1px solid rgba(228,196,125,.3)!important}
+.ghz-bottom-nav a span{color:#e4c47d!important}
+@media(max-width:720px){
+ body{background-attachment:scroll!important}
+ body.ghz-home .hero{min-height:260px}
+ .card,.panel,.room,.profile,.message-hub{box-shadow:0 12px 30px rgba(0,0,0,.34)!important}
+}
+@media(prefers-reduced-motion:no-preference){
+ .app-shortcut,.room,.promo-card,.card{transition:transform .22s ease,border-color .22s ease,box-shadow .22s ease}
+ .app-shortcut:hover,.room:hover,.promo-card:hover{transform:translateY(-3px);border-color:rgba(228,196,125,.55)!important}
+}
