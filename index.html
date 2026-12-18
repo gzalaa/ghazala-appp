@@ -62,35 +62,6 @@ nav{gap:22px;font-size:13px}nav a{transition:color .2s}
  .grid{grid-template-columns:1fr;gap:13px}.room{min-height:unset}.room-cover{height:175px}
 }
 
-
-/* Demo experience: populated showcase, clearly marked as sample data */
-.demo-label{display:inline-flex;align-items:center;gap:7px;border:1px solid #edc87566;background:#edc87512;color:#f5d895;border-radius:30px;padding:7px 12px;font-size:11px}
-.demo-dot{width:7px;height:7px;border-radius:50%;background:#e9bd69;box-shadow:0 0 10px #e9bd69}
-.demo-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:22px 0}
-.demo-stat{padding:17px;border:1px solid #edc87530;border-radius:19px;background:linear-gradient(145deg,#2b2037,#15101d);box-shadow:0 12px 28px #0003}
-.demo-stat b{display:block;color:#f6d991;font-size:24px;margin-bottom:5px}.demo-stat span{font-size:11px;color:#c8bbcf}
-.demo-columns{display:grid;grid-template-columns:1.2fr .8fr;gap:15px;margin:18px 0 28px}
-.demo-panel{padding:18px;border:1px solid #edc87530;border-radius:22px;background:linear-gradient(150deg,#21192a,#120e19);box-shadow:0 14px 32px #0003;min-width:0}
-.demo-panel h3{margin:0 0 14px;color:#f4d58f;font-size:16px}
-.demo-activity{display:flex;align-items:center;gap:11px;padding:11px 0;border-bottom:1px solid #ffffff12}
-.demo-activity:last-child{border-bottom:0}.demo-avatar{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#70512b,#2b2037);border:1px solid #edc87555;flex:none}
-.demo-activity strong{display:block;font-size:12px}.demo-activity small{display:block;color:#bbaec6;font-size:10px;margin-top:4px}
-.demo-support{display:flex;align-items:center;gap:12px;padding:13px;border:1px solid #edc87555;border-radius:16px;background:#edc8750d}
-.demo-support .support-icon{font-size:27px}.demo-support p{font-size:11px;line-height:1.8;color:#cbbfd4;margin:5px 0 0}
-.demo-support button,.demo-room-action{border:1px solid #edc87566;background:#edc87514;color:#f6d991;border-radius:22px;padding:8px 13px;cursor:pointer;font-size:11px}
-.demo-rank{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid #ffffff12;font-size:12px}
-.demo-rank:last-child{border:0}.demo-rank b{color:#f4d58f}.demo-rank span{color:#c7b9d0}
-.demo-room-card{position:relative;overflow:hidden;border:1px solid #edc87544;border-radius:20px;background:linear-gradient(145deg,#30213a,#15101d);padding:15px;min-height:155px}
-.demo-room-card:after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 90% 0,#edc87520,transparent 48%);pointer-events:none}
-.demo-room-top{display:flex;justify-content:space-between;align-items:center;position:relative;z-index:1}
-.demo-room-card h4{margin:15px 0 6px;color:#f4d58f;font-size:15px;position:relative;z-index:1}
-.demo-room-card p{margin:0;color:#c4b7ce;font-size:11px;line-height:1.8;position:relative;z-index:1}
-.demo-room-bottom{display:flex;justify-content:space-between;align-items:center;margin-top:13px;position:relative;z-index:1;font-size:10px;color:#c7b9d0}
-.demo-live{color:#ffb3a1}.demo-seatfaces{display:flex;direction:ltr}.demo-seatfaces i{font-style:normal;width:23px;height:23px;margin-left:-5px;border:1px solid #edc87588;border-radius:50%;display:grid;place-items:center;background:#33243a;font-size:11px}
-.demo-room-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:12px 0 26px}
-.demo-modal-actions{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
-@media(max-width:760px){.demo-stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.demo-columns{grid-template-columns:1fr}.demo-room-grid{grid-template-columns:1fr}.demo-stat{padding:14px}.demo-stat b{font-size:21px}}
-
 </style>
 
 <link rel="stylesheet" href="assets/ghazala-unified.css?v=5">
@@ -106,42 +77,6 @@ nav{gap:22px;font-size:13px}nav a{transition:color .2s}
 <a class="app-shortcut" href="profile.html"><span class="app-shortcut-icon">✨</span><span><b>ملفي الشخصي</b><small>هويتك وإنجازاتك</small></span></a>
 </section>
 <section class="promo-wrap" id="promoBanners"><div class="section-head"><h2>عالم غزالة</h2><span id="promoStatus">عروض وفعاليات داخل التطبيق</span></div><div class="promo-track" id="promoTrack"><article class="promo-card"><div class="promo-content"><h3>غزالة تجمعنا</h3><p>ادخل غرفتك الصوتية، قابل أصحابك وابدأ لحظات جديدة.</p><span class="promo-cta">اكتشف الغرف</span></div></article><article class="promo-card"><div class="promo-content"><h3>تألق مع VIP</h3><p>إطارات ودخلات ومؤثرات مميزة لهويتك داخل غزالة.</p><span class="promo-cta">اكتشف المميزات</span></div></article><article class="promo-card"><div class="promo-content"><h3>تحديات وفعاليات</h3><p>تابع الفعاليات والمنافسات وشارك مجتمع غزالة.</p><span class="promo-cta">قريبًا</span></div></article></div></section>
-
-<section id="demoExperience" aria-label="معاينة تجربة غزالة">
-  <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:4px 0 10px">
-    <h2 style="font-size:20px;margin:0;color:#f4d58f">نبض مجتمع غزالة</h2>
-    <span class="demo-label"><i class="demo-dot"></i> وضع العرض التجريبي — بيانات وهمية</span>
-  </div>
-  <div class="demo-stats">
-    <div class="demo-stat"><b>1,248</b><span>عضو في المجتمع التجريبي</span></div>
-    <div class="demo-stat"><b>36</b><span>غرفة صوتية في المعاينة</span></div>
-    <div class="demo-stat"><b>184</b><span>مستخدم داخل الغرف التجريبية</span></div>
-    <div class="demo-stat"><b>12</b><span>فعالية ودعم ظاهر بالمعاينة</span></div>
-  </div>
-  <div class="section-head"><h2>غرف عليها تفاعل</h2><span>نماذج توضيحية</span></div>
-  <div class="demo-room-grid">
-    <article class="demo-room-card"><div class="demo-room-top"><span class="demo-label">● مباشر تجريبي</span><span>🎙️</span></div><h4>سهرات غزالة الذهبية</h4><p>تعرف على أعضاء جدد وشارك في السهرة.</p><div class="demo-room-bottom"><span>👥 28 / 30 • 10 مقاعد نشطة</span><span class="demo-seatfaces"><i>👩🏻</i><i>🧑🏻</i><i>👨🏽</i><i>👩🏽</i></span></div><button class="demo-room-action" data-demo-room="سهرات غزالة الذهبية">دخول المعاينة</button></article>
-    <article class="demo-room-card"><div class="demo-room-top"><span class="demo-label">● مباشر تجريبي</span><span>🎁</span></div><h4>ملتقى الأصدقاء</h4><p>دردشة صوتية وهدايا وتعارف بين الأصدقاء.</p><div class="demo-room-bottom"><span>👥 16 / 20 • 8 مقاعد نشطة</span><span>🎁 42 هدية</span></div><button class="demo-room-action" data-demo-room="ملتقى الأصدقاء">دخول المعاينة</button></article>
-    <article class="demo-room-card"><div class="demo-room-top"><span class="demo-label">● مباشر تجريبي</span><span>👑</span></div><h4>مجلس VIP</h4><p>جلسة خاصة بأجواء ملكية ومميزات VIP.</p><div class="demo-room-bottom"><span>👥 9 / 10 • 6 مقاعد نشطة</span><span>✨ VIP</span></div><button class="demo-room-action" data-demo-room="مجلس VIP">دخول المعاينة</button></article>
-  </div>
-  <div class="demo-columns">
-    <section class="demo-panel"><h3>آخر التفاعلات والهدايا</h3>
-      <div class="demo-activity"><span class="demo-avatar">👑</span><div><strong>ليلى أرسلت هدية «غزالة» إلى أحمد</strong><small>هدية تجريبية • منذ دقيقة</small></div></div>
-      <div class="demo-activity"><span class="demo-avatar">🎁</span><div><strong>عمر دعم غرفة سهرات غزالة</strong><small>مجموعة هدايا تجريبية • منذ 3 دقائق</small></div></div>
-      <div class="demo-activity"><span class="demo-avatar">🌟</span><div><strong>نور انضمت إلى ملتقى الأصدقاء</strong><small>انضمام تجريبي • منذ 5 دقائق</small></div></div>
-      <div class="demo-activity"><span class="demo-avatar">🏆</span><div><strong>بدأ تحدي الدعم الأسبوعي</strong><small>فعالية تجريبية • منذ 8 دقائق</small></div></div>
-    </section>
-    <section class="demo-panel"><h3>أكثر الأعضاء دعمًا</h3>
-      <div class="demo-rank"><b>🥇 1 — ليلى</b><span>125,000 كوينز تجريبي</span></div>
-      <div class="demo-rank"><b>🥈 2 — أحمد</b><span>98,500 كوينز تجريبي</span></div>
-      <div class="demo-rank"><b>🥉 3 — نور</b><span>76,000 كوينز تجريبي</span></div>
-      <div class="demo-rank"><b>4 — عمر</b><span>42,000 كوينز تجريبي</span></div>
-      <div class="demo-rank"><b>5 — سارة</b><span>31,500 كوينز تجريبي</span></div>
-    </section>
-  </div>
-  <section class="demo-panel" style="margin-bottom:26px"><div class="demo-support"><span class="support-icon">🛟</span><div style="flex:1"><strong style="color:#f4d58f">مركز دعم غزالة</strong><p>مساعدة الحسابات وVIP والشحن والغرف — نموذج تفاعلي للمعاينة فقط.</p></div><button id="demoSupportButton">فتح الدعم</button></div></section>
-</section>
-
 <section id="rooms"><div class="section-head"><h2>الغرف المباشرة</h2><span id="roomCount">جارٍ تحميل الغرف...</span></div>
 <div class="filters"><button class="filter active" data-filter="all">كل الغرف الصوتية</button><button class="filter" data-filter="voice">الغرف الصوتية</button></div>
 <div class="grid" id="roomGrid"><div class="state">جارٍ الاتصال بغزالة...</div></div></section>
@@ -169,7 +104,8 @@ function showInfo(title,text){document.getElementById("modalTitle").textContent=
 document.querySelectorAll(".filter").forEach(button=>button.addEventListener("click",()=>{document.querySelectorAll(".filter").forEach(b=>b.classList.remove("active"));button.classList.add("active");render();}));
 document.getElementById("modal").addEventListener("click",e=>{if(e.target.id==="modal")e.currentTarget.classList.remove("show");});
 const {data:{session}}=await supabase.auth.getSession();
-if(!session){grid.innerHTML='<div class="state">دي الغرف الفعلية بعد تسجيل الدخول. تقدر تتصفح معاينة غزالة التجريبية فوق وتشوف شكل الغرف والتفاعل.<br><a href="auth.html">تسجيل الدخول أو إنشاء حساب</a></div>';count.textContent="معاينة قبل تسجيل الدخول";}
+if(session?.user){document.getElementById("authLink").textContent="حسابي";document.getElementById("authLink").href="profile.html";}
+if(!session){grid.innerHTML='<div class="state">سجّل الدخول لعرض الغرف المباشرة.<br><a href="auth.html">تسجيل الدخول أو إنشاء حساب</a></div>';count.textContent="يتطلب تسجيل الدخول";}
 else{
  const {data,error}=await supabase.from("rooms").select("id,room_code,title,description,room_image_url,room_mode,max_seats,created_at").eq("status","live").eq("visibility","public").eq("room_mode","voice").order("created_at",{ascending:false}).limit(50);
  if(error){grid.innerHTML='<div class="state">تعذر تحميل الغرف الآن. حاول مرة أخرى بعد قليل.</div>';count.textContent="تعذر الاتصال";}
@@ -184,18 +120,4 @@ function openTarget(ad){if(ad.target_room_id){location.href="room.html?id="+enco
 try{const {data,error}=await supabase.from("ghazala_banners").select("id,title,media_type,media_url,target_url,target_room_id,sort_order").in("placement",["home","room","rooms"]).eq("is_active",true).order("sort_order",{ascending:true}).limit(12);if(error)throw error;if(data?.length){track.replaceChildren();for(const ad of data){const card=document.createElement("article");card.className="promo-card real";const media=ad.media_type==="video"?document.createElement("video"):document.createElement("img");media.className="promo-media";media.src=ad.media_url;if(media.tagName==="VIDEO"){media.autoplay=true;media.muted=true;media.loop=true;media.playsInline=true;media.controls=false}media.alt=ad.title||"غزالة";const content=document.createElement("div");content.className="promo-content";const title=document.createElement("h3");title.textContent=ad.title||"غزالة";content.append(title);card.append(media,content);card.tabIndex=0;card.setAttribute("role","link");card.addEventListener("click",()=>openTarget(ad));card.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();openTarget(ad)}});track.append(card)}status.textContent="بنرات غزالة النشطة";}}
 catch(e){status.textContent="عرض تجريبي — يمكن إدارة البنرات من قسم VIP";}
 </script>
-<nav class="ghz-bottom-nav" aria-label="التنقل الرئيسي"><a href="index.html"><span>⌂</span><b>الرئيسية</b></a><a href="messages.html"><span>✉</span><b>الرسائل</b></a><a href="wallet.html"><span>◉</span><b>المحفظة</b></a><a href="vip.html"><span>♛</span><b>VIP</b></a><a href="profile.html"><span>◎</span><b>حسابي</b></a></nav>
-<script>
-document.querySelectorAll("[data-demo-room]").forEach(btn=>btn.addEventListener("click",()=>{
- const name=btn.dataset.demoRoom;
- document.getElementById("modalTitle").textContent=name+" — معاينة تجريبية";
- document.getElementById("modalText").textContent="أنت الآن تشاهد نموذجًا توضيحيًا لغرفة غزالة. الأعضاء والهدايا والأعداد المعروضة بيانات تجريبية وليست مستخدمين أو عمليات حقيقية. سجّل الدخول لتجربة الغرف الفعلية.";
- document.getElementById("modal").classList.add("show");
-}));
-document.getElementById("demoSupportButton")?.addEventListener("click",()=>{
- document.getElementById("modalTitle").textContent="مركز دعم غزالة";
- document.getElementById("modalText").textContent="مرحبًا بك في دعم غزالة التجريبي. أقسام الدعم: الحسابات • VIP • الشحن والمحفظة • الغرف والصوت. نظام التذاكر والردود الفعلية سيتم ربطه بحسابات الدعم عند اكتمال التشغيل.";
- document.getElementById("modal").classList.add("show");
-});
-</script>
-</body></html>
+<nav class="ghz-bottom-nav" aria-label="التنقل الرئيسي"><a href="index.html"><span>⌂</span><b>الرئيسية</b></a><a href="messages.html"><span>✉</span><b>الرسائل</b></a><a href="wallet.html"><span>◉</span><b>المحفظة</b></a><a href="vip.html"><span>♛</span><b>VIP</b></a><a href="profile.html"><span>◎</span><b>حسابي</b></a></nav></body></html>
