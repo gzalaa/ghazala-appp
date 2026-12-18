@@ -189,3 +189,12 @@ The Supabase critical-severity security check returned no findings after the mig
 - No real PK battle was finalized as a test and no existing user received a reward during this change. End-to-end award behavior still needs a controlled test battle with test accounts.
 
 - Updated `profile.html` to display the latest active achievement title as a compact badge under the account name. It uses the existing `ghazala_public_profile_summary` response and therefore automatically displays the monthly `بطل PK` title while it is active. Commit `2ec7bc44323b4aae666f4708c57a733e0265d653`; GitHub Pages deploy run `50221903191` completed successfully.
+
+
+## Messaging and notification access review — 2026-12-18
+
+- Reviewed the live RLS policies for `friendships`, `conversations`, `conversation_members`, `messages`, `notifications`, and `user_blocks`. All six tables have RLS enabled; their current participant/owner predicates remain in place.
+- Found that authenticated clients had a direct `INSERT` grant on `messages`. Although the table policy checked membership and sender identity, direct inserts bypassed the `ghazala_send_message` RPC's message-length and block checks. Revoked direct INSERT from `authenticated`; message sending remains available through the authenticated-only SECURITY DEFINER RPC, which checks membership, blocks, non-empty body, and the 4,000-character limit.
+- Found the notification UI's “تمت القراءة” action had an UPDATE policy but no UPDATE table/column grant. Granted authenticated users UPDATE on `notifications.read_at` only, preserving their inability to edit notification content or ownership.
+- Verification query confirmed: direct message INSERT = false; notification read_at UPDATE = true; notification title UPDATE = false; authenticated RPC execute = true; anon RPC execute = false.
+- No friend-request or hide-request behavior was changed. Hiding a request still only hides it in the current UI and does not reject/delete it. No live message, friendship, or notification data was created or altered for testing.
