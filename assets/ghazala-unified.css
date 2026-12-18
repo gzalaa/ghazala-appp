@@ -429,3 +429,70 @@ body.ghz-video-room .room-chat,body.ghz-video-room .gift-panel{padding:18px!impo
  body.ghz-live main.card{min-height:420px}
  body.ghz-video-room .videos{min-height:230px}
 }
+
+
+/* GHAZALA GOLD SIGNATURE PALETTE — warm gold, charcoal and ivory */
+:root{
+ --ghz-ink:#100e0a;--ghz-card:#211b11;--ghz-card-hi:#302516;
+ --ghz-gold:#e2b95f;--ghz-lilac:#e2b95f;--ghz-pink:#f0d99f;
+ --ghz-stroke:rgba(226,185,95,.24);--ghz-glass:rgba(22,18,11,.88);
+ --bg:#100e0a;--panel:#211b11;--panel2:#302516;
+ --gold:#e2b95f;--gold2:#a77b32;--pink:#f0d99f;
+ --muted:#c8bea9;--line:rgba(226,185,95,.24);
+ --surface:rgba(33,27,17,.9);--surface-strong:rgba(48,37,22,.97);
+}
+html{background:#100e0a!important}
+body{
+ background:
+ radial-gradient(ellipse at 12% 0%,rgba(184,139,54,.16),transparent 38%),
+ radial-gradient(ellipse at 90% 18%,rgba(226,185,95,.10),transparent 32%),
+ linear-gradient(160deg,#100e0a 0%,#19140d 52%,#0d0b08 100%)!important;
+ color:#fff9eb!important;
+}
+body:before{background-image:radial-gradient(rgba(226,185,95,.26) .65px,transparent .65px)!important}
+header,.head,.top,.side{background:rgba(18,15,10,.93)!important;border-color:var(--ghz-stroke)!important}
+.logo,.brand .logo,header .logo{color:#f0d18a!important;text-shadow:0 0 24px rgba(226,185,95,.2)!important}
+a{color:#e9c879!important}
+a:hover{color:#fff0c6!important}
+.card,.panel,.section,.balance,.profile,.message-hub,.room,.agency,.preview,.modal-box,.tile,.room-chat,.gift-panel{
+ background:linear-gradient(145deg,rgba(48,38,23,.96),rgba(22,18,12,.98))!important;
+ border-color:rgba(226,185,95,.22)!important;
+}
+.hero,body.ghz-home .hero{
+ background:radial-gradient(circle at 15% 20%,rgba(226,185,95,.17),transparent 27%),
+ radial-gradient(circle at 80% 70%,rgba(226,185,95,.13),transparent 25%),
+ linear-gradient(120deg,#49371b 0%,#21190e 56%,#302313 100%)!important;
+ border-color:rgba(226,185,95,.32)!important;
+}
+h1,h2,h3,.hero h1,.hub-title h1,.top h1,.head h1{color:#f4d994!important}
+button,.btn,.button,.action,.submit,.join,.room-edit-btn{
+ background:linear-gradient(135deg,#f0d48e,#b98a3d)!important;
+ color:#21180b!important;border-color:rgba(255,231,176,.5)!important;
+}
+button.secondary,.btn.secondary,.action.secondary,.danger,.stop{
+ background:rgba(255,255,255,.055)!important;color:#f5e8c9!important;border-color:var(--ghz-stroke)!important;
+}
+input,select,textarea{border-color:rgba(226,185,95,.22)!important}
+input:focus,select:focus,textarea:focus{border-color:#e2b95f!important;box-shadow:0 0 0 3px rgba(226,185,95,.13)!important}
+.tab.active,.filter.active,.hub-shortcuts button.active,.side a.active,.side a:hover{
+ background:rgba(226,185,95,.15)!important;border-color:rgba(226,185,95,.48)!important;color:#ffe7ad!important;
+}
+.app-shortcut,.hub-shortcuts button,.room-action{
+ background:linear-gradient(145deg,rgba(55,43,25,.96),rgba(24,19,12,.98))!important;
+ border-color:rgba(226,185,95,.22)!important;
+}
+.app-shortcut-icon,.room-action-icon{background:rgba(226,185,95,.14)!important;color:#f1d18a!important;border-color:rgba(226,185,95,.3)!important}
+body.ghz-profile .cover{
+ background-image:radial-gradient(circle at 78% 20%,rgba(226,185,95,.35),transparent 22%),
+ radial-gradient(circle at 20% 70%,rgba(180,135,57,.24),transparent 28%),
+ linear-gradient(125deg,#21190e,#59421f 48%,#9a7537)!important;
+}
+body.ghz-room .stage{
+ background:radial-gradient(ellipse at 50% 0%,rgba(226,185,95,.14),transparent 48%),
+ linear-gradient(145deg,rgba(48,37,21,.97),rgba(15,12,8,.99))!important;
+ border-color:rgba(226,185,95,.24)!important;
+}
+body.ghz-wallet .balance{background:radial-gradient(circle at 12% 30%,rgba(226,185,95,.2),transparent 30%),linear-gradient(120deg,#5a421f,#21180e 70%)!important}
+body.ghz-live main.card{background:radial-gradient(circle at 50% 15%,rgba(226,185,95,.2),transparent 40%),linear-gradient(145deg,#302313,#100d08)!important}
+.ghz-bottom-nav{background:rgba(16,13,8,.97)!important;border-top-color:rgba(226,185,95,.3)!important}
+.ghz-bottom-nav a span{color:#e2b95f!important}
