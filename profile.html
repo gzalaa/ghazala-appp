@@ -39,6 +39,7 @@ main{max-width:980px;margin:28px auto 70px;padding:0 16px}
 .super-admin-frame{z-index:1;box-shadow:0 0 0 2px #fff0bd,0 0 0 6px #9b6de8,0 0 22px 9px #e9bd6980,0 0 42px #9b6de866}
 .super-admin-frame:before{content:"";position:absolute;inset:-11px;border-radius:50%;background:conic-gradient(#fff5c7,#d69b35,#8c5bd4,#fff0b0,#d69b35,#fff5c7);z-index:-1;animation:staffRing 4s linear infinite;box-shadow:0 0 18px #e9bd69aa}
 .super-admin-frame:after{content:"♛ SUPER ADMIN";position:absolute;z-index:4;bottom:-16px;left:50%;transform:translateX(-50%);white-space:nowrap;padding:4px 10px;border:1px solid #ffe7a3;border-radius:20px;background:linear-gradient(100deg,#4d2876,#d6a74e,#4d2876);color:#fff7dc;font-size:9px;font-weight:900;letter-spacing:.7px;box-shadow:0 0 15px #e9bd69aa}
+.profile-title-badge{display:inline-flex;align-items:center;gap:7px;margin-top:8px;padding:6px 11px;border:1px solid rgba(233,189,105,.55);border-radius:999px;background:linear-gradient(110deg,rgba(233,189,105,.16),rgba(104,65,142,.14));color:#f5d58d;font-size:12px;font-weight:800;letter-spacing:.2px;box-shadow:0 4px 18px rgba(0,0,0,.18)}
 </style>
 
 <link rel="stylesheet" href="assets/ghazala-unified.css?v=6">
@@ -50,7 +51,7 @@ main{max-width:980px;margin:28px auto 70px;padding:0 16px}
 <section class="profile">
 <div class="cover" id="cover"><span class="cover-label">GHAZALA • YOUR SPACE</span></div>
 <div class="identity"><div class="avatar-wrap"><div class="avatar" id="avatar">🦋</div><img id="equippedFrameOverlay" class="equipped-frame-overlay" alt="" aria-hidden="true" hidden><i class="online"></i></div>
-<div class="name-area"><div class="name-line"><h1 id="displayName">جارٍ تحميل الملف...</h1><span class="vip" id="vipBadge" hidden></span><span class="verified" id="verifiedBadge" hidden>✦</span></div><div class="handle" id="userHandle">معرّف الحساب</div></div>
+<div class="name-area"><div class="name-line"><h1 id="displayName">جارٍ تحميل الملف...</h1><span class="vip" id="vipBadge" hidden></span><span class="verified" id="verifiedBadge" hidden>✦</span></div><div class="handle" id="userHandle">معرّف الحساب</div><div class="profile-title-badge" id="profileTitleBadge" hidden></div></div>
 <button class="edit" id="followButton" hidden>متابعة</button><a class="edit" id="partnerDashboardLink" href="partner.html" hidden>لوحة الشريك</a><a class="edit" id="staffDashboardLink" href="admin.html" hidden>⚙ لوحة التحكم</a><button class="edit" id="editButton" onclick="openEditor()">✎ تعديل الملف الشخصي</button></div>
 <div class="bio" id="displayBio">أهلاً بك في غزالة.</div>
 <div class="stats"><div class="stat"><b id="followersCount">—</b><span>متابعون</span></div><div class="stat"><b id="followingCount">—</b><span>أتابع</span></div><div class="stat"><b id="giftsCount">—</b><span>هدايا مستلمة</span></div><div class="stat"><b id="levelCount">—</b><span>المستوى</span></div><div class="stat"><b id="expCount">—</b><span>نقاط EXP</span></div></div>
@@ -119,6 +120,9 @@ async function loadStats(){
  const {data,error}=await supabase.rpc("ghazala_public_profile_summary",{p_target_user_id:currentProfile.id});
  if(error){setText("followersCount","—");setText("followingCount","—");setText("giftsCount","—");return}
  profileSummary=data||{};
+ const latestTitle=(profileSummary.achievements||[]).find(x=>x.title_ar);
+ const titleBadge=$("profileTitleBadge");
+ if(titleBadge){titleBadge.hidden=!latestTitle;titleBadge.textContent=latestTitle?"🏆 "+latestTitle.title_ar:"";}
  setText("followersCount",fmt(profileSummary.followers_count));
  setText("followingCount",fmt(profileSummary.following_count));
  setText("giftsCount",fmt(profileSummary.gifts_received_count));
