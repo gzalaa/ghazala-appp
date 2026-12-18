@@ -169,7 +169,6 @@ function showInfo(title,text){document.getElementById("modalTitle").textContent=
 document.querySelectorAll(".filter").forEach(button=>button.addEventListener("click",()=>{document.querySelectorAll(".filter").forEach(b=>b.classList.remove("active"));button.classList.add("active");render();}));
 document.getElementById("modal").addEventListener("click",e=>{if(e.target.id==="modal")e.currentTarget.classList.remove("show");});
 const {data:{session}}=await supabase.auth.getSession();
-if(session?.user){document.getElementById("authLink").textContent="حسابي";document.getElementById("authLink").href="profile.html";}
 if(!session){grid.innerHTML='<div class="state">دي الغرف الفعلية بعد تسجيل الدخول. تقدر تتصفح معاينة غزالة التجريبية فوق وتشوف شكل الغرف والتفاعل.<br><a href="auth.html">تسجيل الدخول أو إنشاء حساب</a></div>';count.textContent="معاينة قبل تسجيل الدخول";}
 else{
  const {data,error}=await supabase.from("rooms").select("id,room_code,title,description,room_image_url,room_mode,max_seats,created_at").eq("status","live").eq("visibility","public").eq("room_mode","voice").order("created_at",{ascending:false}).limit(50);
