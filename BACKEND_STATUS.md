@@ -187,3 +187,5 @@ The Supabase critical-severity security check returned no findings after the mig
 - The current profile UI already loads inventory and achievements, and the inventory RPC resolves the frame asset by item code. The new frame is not equipped automatically; the winner can equip it from the bag.
 - Verification: achievement and frame catalog records exist; the finalization function contains both awards; `authenticated` can execute it while `anon` cannot. GitHub Pages deployment for the new frame asset completed successfully (workflow run 50221738031).
 - No real PK battle was finalized as a test and no existing user received a reward during this change. End-to-end award behavior still needs a controlled test battle with test accounts.
+
+- Updated `profile.html` to display the latest active achievement title as a compact badge under the account name. It uses the existing `ghazala_public_profile_summary` response and therefore automatically displays the monthly `بطل PK` title while it is active. Commit `2ec7bc44323b4aae666f4708c57a733e0265d653`; GitHub Pages deploy run `50221903191` completed successfully.
