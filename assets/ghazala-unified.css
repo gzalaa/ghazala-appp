@@ -1,7 +1,7 @@
 /* GHAZALA unified royal-room visual system */
 :root{
  --bg:#090613;--panel:#171126;--panel2:#211735;--gold:#edc875;--gold2:#b9853d;
- --pink:#d98bb8;--muted:#b9aecb;--line:rgba(237,200,117,.20);
+ --pink:#e2b95f;--muted:#b9aecb;--line:rgba(237,200,117,.20);
  --surface:rgba(28,19,44,.88);--surface-strong:rgba(35,24,54,.96);
  --shadow:0 18px 50px rgba(0,0,0,.34);
 }
@@ -9,7 +9,7 @@ html{color-scheme:dark;scroll-behavior:smooth}
 body{
  color:#fbf7ff!important;
  background:
- radial-gradient(ellipse at 12% 0%,rgba(112,57,155,.25),transparent 38%),
+ radial-gradient(ellipse at 12% 0%,rgba(143,105,45,.25),transparent 38%),
  radial-gradient(ellipse at 90% 18%,rgba(185,133,61,.12),transparent 32%),
  linear-gradient(160deg,#090613 0%,#100a1d 52%,#090613 100%)!important;
  background-attachment:fixed!important;
@@ -77,7 +77,7 @@ main{position:relative}
 .avatar,.hub-icon,.person .avatar{box-shadow:0 0 0 2px rgba(237,200,117,.25)}
 .stats .stat{box-shadow:none}
 .tabs,.hub-shortcuts{gap:10px}
-.tab.active,.hub-shortcuts button.active{background:linear-gradient(135deg,rgba(237,200,117,.22),rgba(217,139,184,.12))!important;border-color:rgba(237,200,117,.45)!important;color:#ffe6ad!important}
+.tab.active,.hub-shortcuts button.active{background:linear-gradient(135deg,rgba(237,200,117,.22),rgba(226,185,95,.12))!important;border-color:rgba(237,200,117,.45)!important;color:#ffe6ad!important}
 .chat,.chat-feed,.feed{border-color:var(--line)!important}
 .bubble.mine{background:linear-gradient(135deg,#74509b,#50336e)!important}
 .bubble:not(.mine){background:rgba(255,255,255,.07)!important}
@@ -137,7 +137,7 @@ header nav a:hover{background:rgba(237,200,117,.10);color:#ffe4a7!important}
 .app-shortcuts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px;margin:24px 0 30px}
 .app-shortcut{min-height:105px;padding:17px 14px;border:1px solid var(--ghz-line);border-radius:20px;background:linear-gradient(145deg,rgba(43,29,63,.92),rgba(17,11,29,.96));display:flex;align-items:center;gap:13px;box-shadow:0 14px 32px rgba(0,0,0,.2);transition:.2s}
 .app-shortcut:hover{transform:translateY(-3px);border-color:rgba(237,200,117,.55);background:linear-gradient(145deg,rgba(62,40,82,.95),rgba(22,14,35,.98))}
-.app-shortcut-icon{width:48px;height:48px;flex:none;border-radius:16px;display:grid;place-items:center;font-size:23px;color:#f5d895;background:linear-gradient(145deg,rgba(237,200,117,.2),rgba(217,139,184,.12));border:1px solid rgba(237,200,117,.25)}
+.app-shortcut-icon{width:48px;height:48px;flex:none;border-radius:16px;display:grid;place-items:center;font-size:23px;color:#f5d895;background:linear-gradient(145deg,rgba(237,200,117,.2),rgba(226,185,95,.12));border:1px solid rgba(237,200,117,.25)}
 .app-shortcut b{display:block;color:#f8e5b8;font-size:14px;margin-bottom:5px}
 .app-shortcut small{display:block;color:#bfb0d0;font-size:11px;line-height:1.5}
 .profile{border-radius:30px!important}
@@ -224,7 +224,7 @@ body.ghz-home #rooms .section-head{margin-bottom:20px!important}
 body.ghz-profile main{max-width:1040px;padding-bottom:110px}
 body.ghz-profile .mode{justify-content:flex-start;padding:0 4px}
 body.ghz-profile .profile{overflow:hidden;background:linear-gradient(160deg,rgba(36,24,55,.98),rgba(13,9,23,.98))!important}
-body.ghz-profile .cover{height:clamp(180px,28vw,280px)!important;background-image:radial-gradient(circle at 78% 20%,rgba(238,202,121,.42),transparent 22%),radial-gradient(circle at 20% 70%,rgba(181,126,218,.34),transparent 28%),linear-gradient(125deg,#1b102d,#503267 48%,#9a6a50)!important}
+body.ghz-profile .cover{height:clamp(180px,28vw,280px)!important;background-image:radial-gradient(circle at 78% 20%,rgba(238,202,121,.42),transparent 22%),radial-gradient(circle at 20% 70%,rgba(226,185,95,.34),transparent 28%),linear-gradient(125deg,#1b102d,#503267 48%,#9a6a50)!important}
 body.ghz-profile .stats{background:rgba(8,5,15,.22)}
 body.ghz-profile .content{background:rgba(12,8,20,.38)!important}
 body.ghz-messages main{max-width:1180px;margin:26px auto 110px;padding:0 16px}
@@ -283,12 +283,12 @@ body.ghz-admin .main{max-width:1500px}
 /* GHAZALA COMPLETE EXPERIENCE REDESIGN — December 2026 */
 :root{
  --ghz-ink:#0b0714;--ghz-card:#191128;--ghz-card-hi:#241737;
- --ghz-gold:#f0cf83;--ghz-lilac:#c9a6ed;--ghz-pink:#e6a1c9;
+ --ghz-gold:#f0cf83;--ghz-lilac:#e2b95f;--ghz-pink:#e6a1c9;
  --ghz-stroke:rgba(221,190,245,.15);--ghz-glass:rgba(17,11,29,.82);
 }
 html{background:var(--ghz-ink)!important}
 body{isolation:isolate;min-height:100vh;background:
- radial-gradient(ellipse at 12% 8%,rgba(117,66,155,.22),transparent 34%),
+ radial-gradient(ellipse at 12% 8%,rgba(143,105,45,.22),transparent 34%),
  radial-gradient(ellipse at 90% 32%,rgba(205,157,95,.10),transparent 28%),
  linear-gradient(155deg,#0b0714 0%,#130b20 48%,#0a0712 100%)!important}
 body:before{z-index:-1;opacity:.22;background-image:radial-gradient(rgba(232,204,255,.22) .7px,transparent .7px);background-size:27px 27px}
@@ -326,7 +326,7 @@ td,th{padding:13px!important;border-color:var(--ghz-stroke)!important}
 .state,.empty,.empty-note{border-radius:17px!important;background:rgba(255,255,255,.035)!important;padding:17px!important}
 .tabs,.filters{display:flex;gap:9px;flex-wrap:wrap}
 .tab,.filter{border-radius:30px!important;padding:10px 17px!important;background:rgba(255,255,255,.055)!important;border:1px solid var(--ghz-stroke)!important;color:#e7d9f2!important}
-.tab.active,.filter.active{background:linear-gradient(120deg,rgba(240,207,131,.22),rgba(201,166,237,.13))!important;color:#ffe6ad!important;border-color:rgba(240,207,131,.52)!important}
+.tab.active,.filter.active{background:linear-gradient(120deg,rgba(240,207,131,.22),rgba(226,185,95,.13))!important;color:#ffe6ad!important;border-color:rgba(240,207,131,.52)!important}
 .hidden,[hidden],.hide{display:none!important}
 
 /* Home: immersive landing and room discovery */
@@ -351,7 +351,7 @@ body.ghz-room .room-info-card{min-height:126px;padding:18px!important;grid-templ
 body.ghz-room .room-info-main{min-width:0}
 body.ghz-room .room-info-title{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 body.ghz-room .stage{border-radius:30px!important;background:
- radial-gradient(ellipse at 50% 0%,rgba(118,72,156,.22),transparent 48%),
+ radial-gradient(ellipse at 50% 0%,rgba(143,105,45,.22),transparent 48%),
  linear-gradient(145deg,rgba(34,22,51,.96),rgba(11,7,19,.98))!important;
  border:1px solid rgba(221,190,245,.18)!important;box-shadow:0 22px 60px rgba(0,0,0,.32)!important}
 body.ghz-room .room-action{min-height:76px!important;border-radius:20px!important;background:linear-gradient(145deg,rgba(54,37,74,.95),rgba(22,14,35,.98))!important;border:1px solid var(--ghz-stroke)!important;color:#f6e8ff!important}
