@@ -258,3 +258,13 @@ The Supabase critical-severity security check returned no findings after the mig
 - Verified the live catalog still contains the same 11 active gift codes and the same coin prices (100 through 1,000,000); no catalog price, active state, or gift accounting rule was changed.
 - Verified the artwork files are present in the repository and the GitHub Pages deploy workflow for the integration commit completed successfully (run 50223725747).
 - Visual rendering and real-time multi-user gift delivery still require a signed-in, funded test session on devices; no end-to-end gift transfer was performed.
+
+
+## Agency activation approval safeguards — 2026-12-18
+
+- Reviewed the CS report/search/ban-request RPCs and agency-scope permission helper. CS report listing, user search, and report status changes require `cs.moderate`; pending permanent-ban requests are visible only to an active Super Admin; permanent-ban review locks the request, prevents self-approval, and requires an active Super Admin.
+- Reviewed `has_agency_scope_permission`: it checks active account state, active agency state, the exact `agency.manage` permission, and the relevant Super Admin/admin-scope/BD-assignment/agency-owner/agency-staff relationship.
+- Hardened `super_admin_approve_agency_activation`: it now locks the applicant profile, allows only a regular `user` or `host` to become an agency owner, rejects any existing agency or agency-membership assignment, and verifies an optional assigned BD is an active account with the `bd` role.
+- Standardized its fixed search path to `pg_catalog, public, auth, pg_temp`. Verification confirmed authenticated EXECUTE=true, anon EXECUTE=false, owner-role and BD checks present, and row locking present.
+- No activation request was approved or rejected, and no agency, profile, or membership data was changed during verification.
+- Note for future review: `cs_search_users` currently clears expired temporary-suspension flags as part of its search RPC. This behavior is retained for now; confirm whether the expiration should instead be exclusively handled by the dedicated expiry routine before changing it.
