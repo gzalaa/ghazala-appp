@@ -198,8 +198,9 @@ async function loadTab(name){
   }));
   $("tabContent").querySelectorAll("button[data-equip]").forEach(b=>b.addEventListener("click",async()=>{
    b.disabled=true;b.textContent="جارٍ التفعيل...";
-   const {error:e}=await supabase.rpc("ghazala_equip_inventory_item",{p_inventory_id:b.dataset.equip});
+   const {data:result,error:e}=await supabase.rpc("ghazala_equip_inventory_item",{p_inventory_id:b.dataset.equip});
    if(e){alert("تعذر تفعيل العنصر: "+e.message);b.disabled=false;b.textContent="تفعيل";return}
+   if(result?.ok===false){alert("انتهت صلاحية هذا العنصر، وتم تحديث حالته.");await loadTab(name);return}
    const {data:cosmetics}=await supabase.rpc("ghazala_get_my_equipped_cosmetics");
    equippedCosmetics=cosmetics||[];renderProfile();await loadTab(name);
   }));
