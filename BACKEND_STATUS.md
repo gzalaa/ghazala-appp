@@ -455,6 +455,11 @@ The Supabase critical-severity security check returned no findings after the mig
 
 
 ## Modular architecture foundation — 2026-12-19
+- Extracted the sign-in screen into `features/auth/presentation/sign_in_screen.dart`; `main.dart` now imports it.
+- Extracted the existing wallet payload and wallet screen into `features/wallet/presentation/wallet_screen.dart` without changing its Supabase queries or wallet/VIP business rules.
+- Extracted the existing profile cosmetics payload and profile header widget into `features/profile/presentation/profile_header_card.dart`; the existing profile data-loading screen remains in `main.dart` for a later dedicated extraction.
+- Read-back verification confirms all three extracted declarations are absent from `main.dart`, their imports are present, and the new files exist. This is source-level verification only.
+
 - Extracted the existing dark brand theme into `mobile/lib/app/app_theme.dart` and switched `main.dart` to use `GhazalaAppTheme.dark`. This is a behavior-preserving first Flutter extraction; authentication and screens remain in place for subsequent feature-by-feature moves.
 - Verified through GitHub read-back that the new theme file exists, the import resolves textually, and the inline theme was removed from `main.dart`. This is source-level verification only, not a Flutter compile.
 
