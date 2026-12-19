@@ -40,7 +40,7 @@ let user=null,profileName="عضو",activeRoom=null,activeSession=null,isHost=fal
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function message(s,bad=false){$("createMessage").textContent=s;$("createMessage").classList.toggle("error",bad)}
 async function loadSessions(){
- const {data,error}=await supabase.from("ghazala_live_sessions").select("id,host_id,title,description,cover_url,status,viewer_count,created_at,profiles:host_id(display_name,avatar_url)").in("status",["live","scheduled"]).order("created_at",{ascending:false}).limit(40);
+ const {data,error}=await supabase.from("ghazala_live_sessions").select("id,host_id,title,description,cover_url,status,viewer_count,created_at,profiles:profiles!ghazala_live_sessions_host_id_fkey(display_name,avatar_url)").in("status",["live","scheduled"]).order("created_at",{ascending:false}).limit(40);
  if(error){$("liveList").innerHTML='<div class="empty error">تعذر تحميل قائمة LIVE.</div>';return}
  const rows=data||[];
  $("liveList").innerHTML=rows.length?rows.map(s=>{
