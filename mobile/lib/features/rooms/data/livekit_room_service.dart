@@ -11,14 +11,16 @@ class GhazalaLiveKitRoomService {
   final SupabaseClient _client;
   Room? _room;
   EventsListener<RoomEvent>? _listener;
-  bool _canPublish = false;
+  bool _canPublishMic = false;
+  bool _canPlayMusic = false;
   bool _microphoneEnabled = false;
   bool _connected = false;
   String? _activeRoomId;
   bool _hadPublishPermission = false;
 
   bool get isConnected => _connected;
-  bool get canPublish => _canPublish;
+  bool get canPublish => _canPublishMic;
+  bool get canPlayMusic => _canPlayMusic;
   bool get microphoneEnabled => _microphoneEnabled;
 
   Future<bool> connect({
@@ -26,7 +28,7 @@ class GhazalaLiveKitRoomService {
     void Function(String status)? onStatus,
     void Function()? onDisconnected,
   }) async {
-    if (_connected) return _canPublish;
+    if (_connected) return _canPublishMic;
     if (_room != null || _listener != null) await _disposeRoom();
     if (_client.auth.currentSession == null) {
       throw StateError('authentication_required');
@@ -52,8 +54,11 @@ class GhazalaLiveKitRoomService {
       throw StateError('livekit_token_response_incomplete');
     }
 
-    _canPublish = payload['canPublish'] == true;
-    _hadPublishPermission = _canPublish;
+    // Keep microphone and music grants separate: an owner/moderator may
+    // publish music without having a speaker seat for microphone access.
+    _canPublishMic = payload['canPublishMic'] == true;
+    _canPlayMusic = payload['canPlayMusic'] == true;
+    _hadPublishPermission = _canPublishMic || _canPlayMusic;
     _activeRoomId = roomId;
     final room = Room(
       roomOptions: const RoomOptions(adaptiveStream: true, dynacast: true),
@@ -64,7 +69,8 @@ class GhazalaLiveKitRoomService {
       ..on<RoomReconnectedEvent>((_) => onStatus?.call('connected'))
       ..on<RoomDisconnectedEvent>((_) {
         _connected = false;
-        _canPublish = false;
+        _canPublishMic = false;
+        _canPlayMusic = false;
         _microphoneEnabled = false;
         final disconnectedRoomId = _activeRoomId;
         if (_hadPublishPermission && disconnectedRoomId != null) {
@@ -79,7 +85,7 @@ class GhazalaLiveKitRoomService {
 
       // Join muted. Having publish permission (owner or seated speaker) does
       // not mean the user has explicitly chosen to open their microphone.
-      if (_canPublish) {
+      if (_canPublishMic) {
         await _client.rpc(
           'ghazala_set_my_room_mic_state',
           params: {'p_room_id': roomId, 'p_muted': true},
@@ -87,7 +93,7 @@ class GhazalaLiveKitRoomService {
       }
       _microphoneEnabled = false;
       onStatus?.call('connected');
-      return _canPublish;
+      return _canPublishMic;
     } catch (_) {
       await disconnect(roomId: roomId);
       rethrow;
@@ -102,7 +108,7 @@ class GhazalaLiveKitRoomService {
     if (!_connected || room == null) {
       throw StateError('audio_not_connected');
     }
-    if (!_canPublish) throw StateError('room_seat_required');
+    if (!_canPublishMic) throw StateError('room_seat_required');
 
     await _client.rpc(
       'ghazala_set_my_room_mic_state',
@@ -156,7 +162,8 @@ class GhazalaLiveKitRoomService {
     _room = null;
     _listener = null;
     _connected = false;
-    _canPublish = false;
+    _canPublishMic = false;
+    _canPlayMusic = false;
     _microphoneEnabled = false;
     _hadPublishPermission = false;
     _activeRoomId = null;
