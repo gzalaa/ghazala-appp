@@ -101,7 +101,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                     ],
                   )
                 : items.isEmpty
-                    ? const ListView(
+                    ? ListView(
                         children: [
                           SizedBox(height: 160),
                           Icon(Icons.notifications_none, size: 54, color: Colors.white54),
