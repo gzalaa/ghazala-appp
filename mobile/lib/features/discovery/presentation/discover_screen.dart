@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
-import '../rooms/presentation/room_screens.dart';
+import '../../rooms/presentation/room_screens.dart';
 
 class DiscoverScreen extends StatefulWidget {
   const DiscoverScreen({super.key});
