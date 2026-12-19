@@ -82,7 +82,7 @@ class ProfileHeaderCard extends StatelessWidget {
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
         gradient: const LinearGradient(
-          colors: [Color(0xFF49315F), Color(0xFF231D2D)],
+          colors: [Color(0xFF8A6847), Color(0xFF30251C)],
         ),
         borderRadius: BorderRadius.circular(22),
       ),
@@ -130,7 +130,7 @@ class ProfileHeaderCard extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.only(top: 5),
             child: Text(titleLabel!,
-              style: const TextStyle(color: Color(0xFFE4C7FF))),
+              style: const TextStyle(color: Color(0xFFE7C58C))),
           ),
         if (bio.isNotEmpty)
           Padding(
