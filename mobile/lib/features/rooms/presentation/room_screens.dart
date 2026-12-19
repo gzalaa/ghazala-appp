@@ -65,6 +65,8 @@ class RoomInfoScreen extends StatelessWidget {
           else
             const Text('معرّف الغرفة غير متاح لعرض المقاعد.'),
           if (roomId.isNotEmpty) ...[
+            const SizedBox(height: 18),
+            RoomGiftPanel(roomId: roomId),
             const SizedBox(height: 22),
             const Text(
               'دردشة الغرفة',
@@ -339,6 +341,180 @@ class _RoomSeatBoardState extends State<RoomSeatBoard> {
           },
         );
       },
+    );
+  }
+}
+
+
+class RoomGiftPanel extends StatefulWidget {
+  final String roomId;
+
+  const RoomGiftPanel({super.key, required this.roomId});
+
+  @override
+  State<RoomGiftPanel> createState() => _RoomGiftPanelState();
+}
+
+class _RoomGiftPanelState extends State<RoomGiftPanel> {
+  final RoomRepository _repository = RoomRepository();
+  late Future<List<Map<String, dynamic>>> _catalogFuture;
+
+  @override
+  void initState() {
+    super.initState();
+    _catalogFuture = _repository.fetchActiveGifts();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: const Color(0xFF211A2B),
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text(
+            'الهدايا',
+            style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+          ),
+          const SizedBox(height: 10),
+          FutureBuilder<List<Map<String, dynamic>>>(
+            future: _catalogFuture,
+            builder: (context, snapshot) {
+              if (snapshot.hasError) {
+                return const Text('تعذر تحميل قائمة الهدايا.');
+              }
+              if (!snapshot.hasData) {
+                return const Center(child: CircularProgressIndicator());
+              }
+              final gifts = snapshot.data!;
+              if (gifts.isEmpty) {
+                return const Text(
+                  'لا توجد هدايا متاحة حاليًا.',
+                  style: TextStyle(color: Colors.white60),
+                );
+              }
+              return Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: gifts.map((gift) {
+                  final name = gift['name_ar']?.toString().isNotEmpty == true
+                      ? gift['name_ar'].toString()
+                      : gift['name_en']?.toString() ?? 'هدية';
+                  final price = gift['coin_price'] as num? ?? 0;
+                  return Container(
+                    width: 112,
+                    padding: const EdgeInsets.all(10),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFF352A42),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Column(
+                      children: [
+                        const Icon(
+                          Icons.card_giftcard,
+                          color: Color(0xFFF9A8D4),
+                          size: 26,
+                        ),
+                        const SizedBox(height: 6),
+                        Text(
+                          name,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(fontWeight: FontWeight.w600),
+                        ),
+                        const SizedBox(height: 3),
+                        Text(
+                          '${price.toStringAsFixed(0)} كوينز',
+                          style: const TextStyle(
+                            color: Colors.amber,
+                            fontSize: 12,
+                          ),
+                        ),
+                      ],
+                    ),
+                  );
+                }).toList(),
+              );
+            },
+          ),
+          const SizedBox(height: 16),
+          const Text(
+            'آخر الهدايا في الغرفة',
+            style: TextStyle(fontWeight: FontWeight.bold),
+          ),
+          const SizedBox(height: 6),
+          StreamBuilder<List<Map<String, dynamic>>>(
+            stream: _repository.watchRoomGiftEvents(widget.roomId),
+            builder: (context, streamSnapshot) {
+              if (streamSnapshot.hasError) {
+                return const Text(
+                  'تعذر تحميل سجل الهدايا.',
+                  style: TextStyle(color: Colors.white60),
+                );
+              }
+              if (!streamSnapshot.hasData) {
+                return const Center(child: CircularProgressIndicator());
+              }
+              final events = streamSnapshot.data!;
+              if (events.isEmpty) {
+                return const Text(
+                  'لم يتم إرسال هدايا في هذه الغرفة بعد.',
+                  style: TextStyle(color: Colors.white60),
+                );
+              }
+              return FutureBuilder<List<Map<String, dynamic>>>(
+                future: _repository.fetchRoomGiftEventDetails(events),
+                builder: (context, detailsSnapshot) {
+                  if (detailsSnapshot.hasError) {
+                    return const Text('تعذر تحميل تفاصيل الهدايا.');
+                  }
+                  if (!detailsSnapshot.hasData) {
+                    return const LinearProgressIndicator();
+                  }
+                  return Column(
+                    children: detailsSnapshot.data!.map((event) {
+                      final sender =
+                          (event['sender'] as Map)['display_name']?.toString() ??
+                              'عضو';
+                      final recipient =
+                          (event['recipient'] as Map)['display_name']?.toString() ??
+                              'المضيف';
+                      final gift = event['gift'] as Map;
+                      final giftName =
+                          gift['name_ar']?.toString().isNotEmpty == true
+                              ? gift['name_ar'].toString()
+                              : gift['name_en']?.toString() ?? 'هدية';
+                      final quantity = (event['quantity'] as num?)?.toInt() ?? 1;
+                      final total = (event['total_coins'] as num?)?.toInt() ?? 0;
+                      return ListTile(
+                        dense: true,
+                        contentPadding: EdgeInsets.zero,
+                        leading: const CircleAvatar(
+                          radius: 17,
+                          child: Icon(Icons.card_giftcard, size: 17),
+                        ),
+                        title: Text(
+                          '$sender أرسل $giftName إلى $recipient',
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                        subtitle: Text(
+                          'العدد: $quantity • $total كوينز',
+                          style: const TextStyle(color: Colors.white60),
+                        ),
+                      );
+                    }).toList(),
+                  );
+                },
+              );
+            },
+          ),
+        ],
+      ),
     );
   }
 }
