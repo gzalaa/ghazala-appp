@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:livekit_client/livekit_client.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -175,7 +177,8 @@ class GhazalaLiveKitRoomService {
     }
     if (room != null) {
       try {
-        await room.localParticipant.setMicrophoneEnabled(false);
+        final participant = room.localParticipant;
+        if (participant != null) await participant.setMicrophoneEnabled(false);
       } catch (_) {}
       try {
         await room.disconnect();
