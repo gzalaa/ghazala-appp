@@ -352,7 +352,7 @@ class _RoomSeatBoardState extends State<RoomSeatBoard> {
                       child: Container(
                       padding: const EdgeInsets.all(7),
                       decoration: BoxDecoration(
-                        color: const Color(0xFF30251C),
+                        color: const Color(0x99271E15),
                         borderRadius: BorderRadius.circular(14),
                         border: Border.all(
                           color: occupied
@@ -561,7 +561,7 @@ class _RoomGiftPanelState extends State<RoomGiftPanel> {
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: const Color(0xFF30251C),
+        color: const Color(0x99271E15),
         borderRadius: BorderRadius.circular(16),
       ),
       child: Column(
@@ -603,7 +603,7 @@ class _RoomGiftPanelState extends State<RoomGiftPanel> {
                     width: 112,
                     padding: const EdgeInsets.all(10),
                     decoration: BoxDecoration(
-                      color: const Color(0xFF403124),
+                      color: const Color(0xAA3A2B1D),
                       borderRadius: BorderRadius.circular(12),
                     ),
                     child: Column(
@@ -832,7 +832,7 @@ class _RoomPkPanelState extends State<RoomPkPanel> {
                 builder: (context, candidates) {
                   final isOwner = management.data?['is_owner'] == true;
                   return Card(
-                    color: const Color(0xFF30251C),
+                    color: const Color(0x99271E15),
                     child: Padding(
                       padding: const EdgeInsets.all(14),
                       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -877,7 +877,7 @@ class _RoomPkPanelState extends State<RoomPkPanel> {
               final canFinalize = isLive && (uid == battle['host_a']?.toString() || uid == battle['host_b']?.toString());
               final remaining = _remaining(battle['ends_at']);
               return Card(
-                color: const Color(0xFF30251C),
+                color: const Color(0x99271E15),
                 child: Padding(
                   padding: const EdgeInsets.all(14),
                   child: Column(children: [
@@ -1012,7 +1012,7 @@ class _RoomChatPanelState extends State<RoomChatPanel> {
           constraints: const BoxConstraints(maxHeight: 300),
           padding: const EdgeInsets.all(10),
           decoration: BoxDecoration(
-            color: const Color(0xFF30251C),
+            color: const Color(0x99271E15),
             borderRadius: BorderRadius.circular(16),
           ),
           child: StreamBuilder<List<Map<String, dynamic>>>(
@@ -1092,7 +1092,7 @@ class _RoomChatPanelState extends State<RoomChatPanel> {
                                 decoration: BoxDecoration(
                                   color: mine
                                       ? const Color(0xFF705536)
-                                      : const Color(0xFF30251C),
+                                      : const Color(0x99271E15),
                                   borderRadius: BorderRadius.circular(12),
                                 ),
                                 child: Text(body),
@@ -1461,7 +1461,7 @@ class _RoomManagementPanelState extends State<RoomManagementPanel> {
         return Container(
           padding: const EdgeInsets.all(14),
           decoration: BoxDecoration(
-            color: const Color(0xFF30251C),
+            color: const Color(0x99271E15),
             borderRadius: BorderRadius.circular(16),
           ),
           child: Column(
@@ -1773,7 +1773,7 @@ class _RoomModeratorsPanelState extends State<RoomModeratorsPanel> {
         return Container(
           padding: const EdgeInsets.all(14),
           decoration: BoxDecoration(
-            color: const Color(0xFF30251C),
+            color: const Color(0x99271E15),
             borderRadius: BorderRadius.circular(16),
           ),
           child: FutureBuilder<List<Map<String, dynamic>>>(
@@ -1895,7 +1895,7 @@ class GiftBannerOverlay extends StatelessWidget {
       child: Row(children: [
         CircleAvatar(
           radius: 18,
-          backgroundColor: const Color(0xFF403124),
+          backgroundColor: const Color(0xAA3A2B1D),
           backgroundImage: avatarUrl.isEmpty ? null : NetworkImage(avatarUrl),
           child: avatarUrl.isEmpty ? const Icon(Icons.person, size: 18) : null,
         ),
@@ -1950,7 +1950,7 @@ class RoomToolsBottomSheet extends StatelessWidget {
           maxHeight: MediaQuery.of(context).size.height * 0.78,
         ),
         decoration: const BoxDecoration(
-          color: Color(0xFF30251C),
+          color: Color(0x99271E15),
           borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
         ),
         child: ListView(
@@ -2059,7 +2059,7 @@ class RoomMicControlBar extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 8),
       decoration: const BoxDecoration(
-        color: Color(0xFF403124),
+        color: Color(0xAA3A2B1D),
         borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
       ),
       child: Row(
