@@ -357,3 +357,15 @@ The Supabase critical-severity security check returned no findings after the mig
 - Updated `live.html` with realtime chat, host comment removal, Arabic report reasons, participant count, and host-end behavior on exit.
 - Verification: JavaScript module syntax parsed successfully; RLS is enabled on LIVE sessions/viewers/messages and reports; all seven LIVE RPCs grant EXECUTE to authenticated and deny anon; report linkage column exists. No live sessions or test reports/messages were inserted.
 - Remaining LIVE work: actual media connection still needs LiveKit secrets and a two-device host/viewer test. Gift sending is intentionally not wired to LIVE yet; it needs a dedicated wallet-safe transaction path rather than reusing room gifts with a fake room ID. Abrupt network disconnect cleanup and admin moderation dashboard integration remain to be tested/built.
+
+
+## LIVE follow-up — 2026-12-19
+
+- Corrected host chat participation after excluding the host from viewer presence/count: `ghazala_live_send_message` now allows the live session host to post without creating a viewer row; viewers still require a heartbeat within the last 3 minutes.
+- Applied and verified migration `20261219035533_ghazala_live_chat_allow_host_without_viewer_row`.
+- Verified function execution: authenticated=true, anon=false; host authorization condition is present.
+- Verified RLS is enabled on `ghazala_live_sessions`, `ghazala_live_viewers`, `ghazala_live_messages`, and `gift_events`. Session/message/gift tables are in `supabase_realtime`; viewer presence is maintained by the session/presence flow and the cleanup cron.
+- Verified live message reads allow the host or a session viewer; gift-event reads allow sender, recipient/host, or an active session viewer.
+- LIVE chat UI already joins the sender profile and displays `display_name` (fallback to a short member identifier).
+- No live session, message, or gift was created for testing. No coins were deducted. Full audio/video and two-account functional testing remains deferred until after domain deployment, as requested.
+- Latest GitHub Pages workflow for this follow-up is pending at time of this note; do not treat this specific repository deployment as complete until Actions reports success.
