@@ -486,3 +486,15 @@ The Supabase critical-severity security check returned no findings after the mig
 - Read-back verification confirmed the moved class declarations are absent from `main.dart`, present in their feature files, and the app root imports the discovery and inventory screens. The discovery-to-room relative import was corrected and verified.
 - Room tools and gift banner remain presentation components unless connected by a trusted controller to the approved Supabase RPCs and gift transaction path. No new room actions, audio transport, gift sending, PK, or music playback were enabled.
 - Flutter/Dart tooling is unavailable in this environment; no Flutter build, analyzer, or runtime test is claimed. Full live testing remains deferred until after domain deployment.
+
+
+## Flutter app shell extraction — 2026-12-19
+
+- Extracted the root `GhazalaApp` MaterialApp configuration to `mobile/lib/app/ghazala_app.dart`.
+- Extracted the authentication/session gate and setup notice to `mobile/lib/app/app_gate.dart`.
+- Extracted the authenticated tab shell and navigation to `mobile/lib/app/home_shell.dart`.
+- Reduced `mobile/lib/main.dart` to Flutter binding initialization, optional Supabase initialization from compile-time URL/anon-key defines, and `runApp(const GhazalaApp())`.
+- Preserved the existing Arabic locale, supported Arabic/English locales, localization delegates, theme, session stream, sign-in routing, home tabs, wallet navigation, and sign-out action.
+- Updated `mobile/lib/README.md` to reflect the actual extracted structure.
+- Read-back/source checks are required for import paths and class placement. No Supabase schema or auth policy was changed; no production deployment occurred.
+- Flutter/Dart tooling is unavailable in this environment; no build, analyzer, or runtime test is claimed. Full functional testing remains deferred until after domain deployment.
