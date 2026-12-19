@@ -6,7 +6,6 @@ import 'features/auth/presentation/sign_in_screen.dart';
 import 'features/wallet/presentation/wallet_screen.dart';
 import 'features/profile/presentation/profile_header_card.dart';
 import 'features/profile/presentation/account_screen.dart';
-import 'features/rooms/presentation/room_screens.dart';
 import 'features/discovery/presentation/discover_screen.dart';
 import 'features/inventory/presentation/bag_screen.dart';
 
