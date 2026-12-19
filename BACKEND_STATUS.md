@@ -316,3 +316,11 @@ The Supabase critical-severity security check returned no findings after the mig
 - Updated `messages.html` visitor shortcut to show the count and list recent visitors with avatar, display name, account code, and visit time. The list subscribes to Realtime inserts while open.
 - Schema and RLS policies were verified through catalog queries. Security advisor did not report the new table as missing RLS policies. End-to-end browser test with a second account remains outstanding.
 - The Events shortcut remains a placeholder; an events product workflow and its business rules have not yet been specified, so no event tables or assumptions were added.
+
+## Notifications and room UI audit — 2026-12-19
+
+- Updated `messages.html` to subscribe to the signed-in user's `notifications` rows through Supabase Realtime. New notifications and read-state changes now refresh the unread badge, and the open notification list refreshes while visible.
+- Verified that `notifications` is already in the `supabase_realtime` publication and has owner-scoped SELECT and UPDATE RLS policies. No database migration was needed.
+- Parsed the updated messages module script successfully. GitHub Pages deployment is running for commit `5507ec5dad5bfa0d80699747863776440c915aad`; do not treat the change as live until Actions succeeds.
+- Audited `room.html`: it already displays Cairo-local current date and a seconds-updating clock (not room creation time), tracks live room-page presence, receives room-status changes through Realtime, and renders seat numbers with translucent/glass styling. The existing background selector and banner readers are present.
+- The `ghazala_banners` table currently has no configured banner rows, so the room/full-screen banner UI has no content to display. No room redesign was made in this pass because the requested clock, seat glass, seat numbers, backgrounds, and banner rendering hooks are already present. A real multi-user browser check remains necessary to verify presence and live room behavior.
