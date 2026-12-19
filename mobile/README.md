@@ -26,7 +26,7 @@ Room audio uses the existing authenticated `ghazala-media-token` Edge Function a
 
 
 ## LiveKit audio integration
-- Pinned Flutter client dependency: `livekit_client: ^2.15.0`.
+- Flutter client dependency: `livekit_client: 2.15.0`.
 - `GhazalaLiveKitRoomService` obtains short-lived room tokens from the existing `ghazala-media-token` Edge Function using the signed-in Supabase session.
 - LiveKit API key/secret and the server URL remain server-side; no credentials are embedded in Flutter.
 - Public listeners connect with subscribe-only grants. The Edge Function grants publishing only to the room owner or an eligible, non-moderation-muted seated member.
