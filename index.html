@@ -114,8 +114,11 @@ document.getElementById("modal").addEventListener("click",e=>{if(e.target.id==="
 const {data:{session}}=await supabase.auth.getSession();
 if(!session){grid.innerHTML='<div class="state">سجّل الدخول لعرض الغرف المباشرة.<br><a href="auth.html">تسجيل الدخول أو إنشاء حساب</a></div>';count.textContent="يتطلب تسجيل الدخول";}
 else{
- const {data:ownedRoom}=await supabase.from("rooms").select("id").eq("owner_id",session.user.id).eq("status","live").limit(1).maybeSingle();
- if(ownedRoom){document.getElementById("createRoomAction")?.remove();document.getElementById("createRoomPromo")?.remove();}
+ const {data:ownedRooms,error:ownedRoomsError}=await supabase.from("rooms").select("id,title,room_code").eq("owner_id",session.user.id).eq("status","live");
+ const platformRoomTitles=["وكالة غزالة للموسيقى","وكالة غزالة للقرآن الكريم"];
+ const ownedRoom=(ownedRooms||[]).find(r=>!platformRoomTitles.includes(String(r.title||"").trim()));
+ document.documentElement.dataset.personalRoomState=ownedRoomsError?"unknown":ownedRoom?"owned":"none";
+ if(ownedRoom||ownedRoomsError){document.getElementById("createRoomAction")?.remove();document.getElementById("createRoomPromo")?.remove();}
  const {data,error}=await supabase.from("rooms").select("id,room_code,title,description,room_image_url,room_mode,max_seats,created_at").eq("status","live").eq("visibility","public").eq("room_mode","voice").order("created_at",{ascending:false}).limit(50);
  if(error){grid.innerHTML='<div class="state">تعذر تحميل الغرف الآن. حاول مرة أخرى بعد قليل.</div>';count.textContent="تعذر الاتصال";}
  else{rooms=data||[];render();}
@@ -140,7 +143,10 @@ function openTarget(ad){if(ad.target_room_id){location.href="room.html?id="+enco
 try{
  const {data,error}=await supabase.from("ghazala_banners").select("id,title,media_type,media_url,target_url,target_room_id,sort_order").in("placement",["home","room","rooms"]).eq("is_active",true).order("sort_order",{ascending:true}).limit(12);
  if(error)throw error;
- if(data?.length){track.replaceChildren();for(const ad of data){const card=document.createElement("article");card.className="promo-card real";const media=ad.media_type==="video"?document.createElement("video"):document.createElement("img");media.className="promo-media";media.src=ad.media_url;if(media.tagName==="VIDEO"){media.autoplay=true;media.muted=true;media.loop=true;media.playsInline=true;media.controls=false}else media.alt=ad.title||"غزالة";const content=document.createElement("div");content.className="promo-content";const title=document.createElement("h3");title.textContent=ad.title||"غزالة";content.append(title);card.append(media,content);card.addEventListener("click",()=>openTarget(ad));track.append(card)}status.textContent="بنرات غزالة النشطة";}
+ const roomState=document.documentElement.dataset.personalRoomState||"unknown";
+ const isCreateRoomBanner=ad=>/room-create\\.html/i.test(String(ad.target_url||""))||/(إنشاء\\s*غرفة|أنشئ\\s*غرفة|افتح\\s*غرفتك|create\\s*(a\\s*)?room)/i.test(String(ad.title||""));
+ const visibleAds=(data||[]).filter(ad=>!((roomState==="owned"||roomState==="unknown")&&isCreateRoomBanner(ad)));
+ if(visibleAds.length){track.replaceChildren();for(const ad of visibleAds){const card=document.createElement("article");card.className="promo-card real";const media=ad.media_type==="video"?document.createElement("video"):document.createElement("img");media.className="promo-media";media.src=ad.media_url;if(media.tagName==="VIDEO"){media.autoplay=true;media.muted=true;media.loop=true;media.playsInline=true;media.controls=false}else media.alt=ad.title||"غزالة";const content=document.createElement("div");content.className="promo-content";const title=document.createElement("h3");title.textContent=ad.title||"غزالة";content.append(title);card.append(media,content);card.addEventListener("click",()=>openTarget(ad));track.append(card)}status.textContent="بنرات غزالة النشطة";}
  setupRotation();
 }catch(e){status.textContent="بنرات غزالة التلقائية";setupRotation()}
 </script>
