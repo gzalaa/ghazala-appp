@@ -22,4 +22,15 @@ Never use a Supabase service-role or secret key in the mobile application.
 - Bag screen reads the signed-in user's inventory through `ghazala_get_my_inventory_v3`
 - Equip/unequip actions call the existing inventory RPC contracts
 
-Discovery/rooms, messaging, voice media, wallet operations, and payments are not enabled by this initial scaffold. Full functional testing remains deferred until the app is deployed to its domain, as requested.
+Room audio uses the existing authenticated `ghazala-media-token` Edge Function and LiveKit Cloud. The mobile client never receives LiveKit API credentials. The room seat RPC remains authoritative for microphone publishing. The Android/iOS platform runner folders are not yet present in this repository; generate them with `flutter create --platforms=android,ios .` from this folder before native builds, then add the LiveKit microphone permissions documented in the LiveKit section below. Full functional audio testing remains deferred until the app is deployed to its domain, as requested.
+
+
+## LiveKit audio integration
+- Pinned Flutter client dependency: `livekit_client: ^2.15.0`.
+- `GhazalaLiveKitRoomService` obtains short-lived room tokens from the existing `ghazala-media-token` Edge Function using the signed-in Supabase session.
+- LiveKit API key/secret and the server URL remain server-side; no credentials are embedded in Flutter.
+- Public listeners connect with subscribe-only grants. The Edge Function grants publishing only to the room owner or an eligible, non-moderation-muted seated member.
+- Before enabling the local microphone, Flutter calls `ghazala_set_my_room_mic_state`; mute/unmute and disconnect synchronize the existing room-seat mic state.
+- Remote audio is handled by the LiveKit Flutter SDK after connection/subscription.
+- Native platform folders are not yet generated. Before Android/iOS builds, run `flutter create --platforms=android,ios .` inside `mobile/`. Ensure AndroidManifest.xml declares RECORD_AUDIO, ACCESS_NETWORK_STATE, CHANGE_NETWORK_STATE, MODIFY_AUDIO_SETTINGS and BLUETOOTH_CONNECT (plus the legacy Bluetooth permissions with maxSdkVersion 30). Add NSMicrophoneUsageDescription to iOS Info.plist. Background audio mode is not enabled yet.
+- Do not run a practical multi-device audio test before domain deployment.
