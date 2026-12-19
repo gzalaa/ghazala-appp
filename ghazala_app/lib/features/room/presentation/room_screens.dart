@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import '../data/room_repository.dart';
 import 'room_audio_panel.dart';
 
@@ -80,8 +81,8 @@ class RoomInfoScreen extends StatelessWidget {
                         ),
                         child: Row(mainAxisSize: MainAxisSize.min, children: [
                           ClipOval(
-                            child: Image.asset(
-                              'assets/brand/ghazala-icon.png',
+                            child: SvgPicture.asset(
+                              'assets/brand/ghazala-icon.svg',
                               width: 27,
                               height: 27,
                               fit: BoxFit.cover,

@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
-import '../../rooms/data/room_repository.dart';
-import '../../rooms/presentation/room_screens.dart';
-import '../../rooms/presentation/room_create_screen.dart';
+import 'package:flutter_svg/flutter_svg.dart';
+import '../../room/data/room_repository.dart';
+import '../../room/presentation/room_screens.dart';
+import '../../room/presentation/room_create_screen.dart';
 
 class DiscoverScreen extends StatefulWidget {
   const DiscoverScreen({super.key});
@@ -59,7 +60,7 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
                 Row(children: [
                   Container(width: 54, height: 54, padding: const EdgeInsets.all(3),
                     decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: _gold, width: 1.5)),
-                    child: ClipOval(child: Image.asset('assets/brand/ghazala-icon.png', fit: BoxFit.cover))),
+                    child: ClipOval(child: SvgPicture.asset('assets/brand/ghazala-icon.svg', fit: BoxFit.cover))),
                   const SizedBox(width: 12),
                   const Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     Text('GHAZALA', style: TextStyle(color: _cream, fontSize: 18, letterSpacing: 2.5, fontWeight: FontWeight.w900)),
