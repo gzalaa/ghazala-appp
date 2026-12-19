@@ -189,6 +189,83 @@ class RoomRepository {
         .toList();
   }
 
+
+  Future<List<Map<String, dynamic>>> fetchActiveGifts() async {
+    final rows = await _client
+        .from('gifts')
+        .select('id,code,name_ar,name_en,coin_price,animation_key')
+        .eq('is_active', true)
+        .order('coin_price');
+    return (rows as List)
+        .map((row) => Map<String, dynamic>.from(row as Map))
+        .toList();
+  }
+
+  /// Realtime room gift events are read through the existing room-audience RLS.
+  Stream<List<Map<String, dynamic>>> watchRoomGiftEvents(String roomId) {
+    return _client
+        .from('gift_events')
+        .stream(primaryKey: const ['id'])
+        .eq('room_id', roomId);
+  }
+
+  Future<List<Map<String, dynamic>>> fetchRoomGiftEventDetails(
+    List<Map<String, dynamic>> events,
+  ) async {
+    if (events.isEmpty) return [];
+    final userIds = events
+        .expand((event) => [
+              event['sender_id']?.toString() ?? '',
+              event['recipient_id']?.toString() ?? '',
+            ])
+        .where((id) => id.isNotEmpty)
+        .toSet()
+        .toList();
+    final giftIds = events
+        .map((event) => event['gift_id']?.toString() ?? '')
+        .where((id) => id.isNotEmpty)
+        .toSet()
+        .toList();
+
+    final profileRows = userIds.isEmpty
+        ? <dynamic>[]
+        : await _client
+            .from('profiles')
+            .select('id,display_name,avatar_url')
+            .inFilter('id', userIds);
+    final giftRows = giftIds.isEmpty
+        ? <dynamic>[]
+        : await _client
+            .from('gifts')
+            .select('id,name_ar,name_en,animation_key')
+            .inFilter('id', giftIds);
+
+    final profiles = {
+      for (final row in profileRows)
+        row['id'].toString(): Map<String, dynamic>.from(row as Map),
+    };
+    final gifts = {
+      for (final row in giftRows)
+        row['id'].toString(): Map<String, dynamic>.from(row as Map),
+    };
+
+    final sorted = [...events]
+      ..sort((a, b) => DateTime.parse(
+            b['created_at'].toString(),
+          ).compareTo(DateTime.parse(a['created_at'].toString())));
+    return sorted.take(30).map((event) {
+      final senderId = event['sender_id'].toString();
+      final recipientId = event['recipient_id'].toString();
+      final giftId = event['gift_id'].toString();
+      return {
+        ...event,
+        'sender': profiles[senderId] ?? const {},
+        'recipient': profiles[recipientId] ?? const {},
+        'gift': gifts[giftId] ?? const {},
+      };
+    }).toList();
+  }
+
   Future<String> sendRoomMessage(String roomId, String body) async {
     final result = await _client.rpc(
       'ghazala_send_room_message',
