@@ -64,6 +64,15 @@ class RoomInfoScreen extends StatelessWidget {
             RoomSeatBoard(roomId: roomId, seatCapacity: maxSeats)
           else
             const Text('معرّف الغرفة غير متاح لعرض المقاعد.'),
+          if (roomId.isNotEmpty) ...[
+            const SizedBox(height: 22),
+            const Text(
+              'دردشة الغرفة',
+              style: TextStyle(fontSize: 19, fontWeight: FontWeight.bold),
+            ),
+            const SizedBox(height: 10),
+            RoomChatPanel(roomId: roomId),
+          ],
           const Padding(
             padding: EdgeInsets.only(top: 16),
             child: Text(
@@ -326,6 +335,236 @@ class _RoomSeatBoardState extends State<RoomSeatBoard> {
           },
         );
       },
+    );
+  }
+}
+
+
+class RoomChatPanel extends StatefulWidget {
+  final String roomId;
+
+  const RoomChatPanel({super.key, required this.roomId});
+
+  @override
+  State<RoomChatPanel> createState() => _RoomChatPanelState();
+}
+
+class _RoomChatPanelState extends State<RoomChatPanel> {
+  final RoomRepository _repository = RoomRepository();
+  final TextEditingController _messageController = TextEditingController();
+  late final Stream<List<Map<String, dynamic>>> _messageStream;
+  bool _sending = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _messageStream = _repository.watchRoomMessages(widget.roomId);
+  }
+
+  @override
+  void dispose() {
+    _messageController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _sendMessage() async {
+    final body = _messageController.text.trim();
+    if (body.isEmpty || _sending) return;
+    if (_repository.currentUserId == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('سجّل الدخول لإرسال رسالة.')),
+      );
+      return;
+    }
+
+    setState(() => _sending = true);
+    try {
+      await _repository.sendRoomMessage(widget.roomId, body);
+      _messageController.clear();
+    } catch (error) {
+      if (mounted) {
+        final detail = error.toString();
+        final message = detail.contains('room_chat_muted')
+            ? 'تم منعك من الكتابة في هذه الغرفة.'
+            : detail.contains('room_membership_required')
+                ? 'يجب أن تكون مشاركًا في الغرفة لإرسال رسالة.'
+                : 'تعذر إرسال الرسالة. ${detail.split('\\n').first}';
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(message)),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _sending = false);
+    }
+  }
+
+  String _timeLabel(dynamic value) {
+    final parsed = DateTime.tryParse(value?.toString() ?? '');
+    if (parsed == null) return '';
+    final local = parsed.toLocal();
+    final hour = local.hour.toString().padLeft(2, '0');
+    final minute = local.minute.toString().padLeft(2, '0');
+    return '$hour:$minute';
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Container(
+          constraints: const BoxConstraints(maxHeight: 300),
+          padding: const EdgeInsets.all(10),
+          decoration: BoxDecoration(
+            color: const Color(0xFF211A2B),
+            borderRadius: BorderRadius.circular(16),
+          ),
+          child: StreamBuilder<List<Map<String, dynamic>>>(
+            stream: _messageStream,
+            builder: (context, snapshot) {
+              if (snapshot.hasError) {
+                return const Text(
+                  'تعذر تحميل رسائل الغرفة.',
+                  style: TextStyle(color: Colors.white70),
+                );
+              }
+              if (!snapshot.hasData) {
+                return const Center(
+                  child: Padding(
+                    padding: EdgeInsets.all(14),
+                    child: CircularProgressIndicator(),
+                  ),
+                );
+              }
+              final messages = snapshot.data!
+                  .where((message) => message['deleted_at'] == null)
+                  .toList()
+                ..sort((a, b) => DateTime.tryParse(
+                      a['created_at']?.toString() ?? '',
+                    )?.compareTo(
+                      DateTime.tryParse(
+                            b['created_at']?.toString() ?? '',
+                          ) ??
+                          DateTime.fromMillisecondsSinceEpoch(0),
+                    ) ??
+                    0);
+              if (messages.isEmpty) {
+                return const Center(
+                  child: Text(
+                    'لا توجد رسائل بعد. ابدأ المحادثة.',
+                    style: TextStyle(color: Colors.white60),
+                  ),
+                );
+              }
+              final visible = messages.length > 40
+                  ? messages.sublist(messages.length - 40)
+                  : messages;
+              return ListView.builder(
+                shrinkWrap: true,
+                reverse: true,
+                itemCount: visible.length,
+                itemBuilder: (context, index) {
+                  final message = visible[visible.length - 1 - index];
+                  final senderId = message['sender_id']?.toString() ?? '';
+                  final mine = senderId.isNotEmpty &&
+                      senderId == _repository.currentUserId;
+                  final body = message['body']?.toString() ?? '';
+                  return Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 5),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: mine
+                                ? CrossAxisAlignment.end
+                                : CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                mine
+                                    ? 'أنت'
+                                    : senderId.isEmpty
+                                        ? 'عضو'
+                                        : 'عضو ${senderId.substring(0, senderId.length < 6 ? senderId.length : 6)}',
+                                style: const TextStyle(
+                                  color: Color(0xFFD7B8FF),
+                                  fontSize: 10,
+                                ),
+                              ),
+                              Container(
+                                margin: const EdgeInsets.only(top: 3),
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 11,
+                                  vertical: 8,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: mine
+                                      ? const Color(0xFF513477)
+                                      : const Color(0xFF352B40),
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
+                                child: Text(body),
+                              ),
+                              Text(
+                                _timeLabel(message['created_at']),
+                                style: const TextStyle(
+                                  color: Colors.white38,
+                                  fontSize: 9,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  );
+                },
+              );
+            },
+          ),
+        ),
+        const SizedBox(height: 9),
+        Row(
+          children: [
+            Expanded(
+              child: TextField(
+                controller: _messageController,
+                minLines: 1,
+                maxLines: 3,
+                maxLength: 1000,
+                textInputAction: TextInputAction.send,
+                onSubmitted: (_) => _sendMessage(),
+                decoration: InputDecoration(
+                  hintText: 'اكتب رسالة...',
+                  counterText: '',
+                  filled: true,
+                  fillColor: const Color(0xFF211A2B),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(14),
+                    borderSide: BorderSide.none,
+                  ),
+                  contentPadding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 12,
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(width: 8),
+            IconButton.filled(
+              onPressed: _sending ? null : _sendMessage,
+              icon: _sending
+                  ? const SizedBox(
+                      width: 18,
+                      height: 18,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
+                  : const Icon(Icons.send_rounded),
+              tooltip: 'إرسال',
+            ),
+          ],
+        ),
+      ],
     );
   }
 }
