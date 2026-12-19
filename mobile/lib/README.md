@@ -35,3 +35,9 @@ Rules:
 - Keep VIP and recharge UI/business logic deferred to the final phase.
 - Extract one coherent feature at a time and update imports in the same commit.
 - Flutter/Dart build verification must be reported only when a real toolchain is available.
+
+
+### Room chat data flow
+- `RoomRepository.watchRoomMessages(roomId)` streams `room_messages` by its `id` primary key and room ID; the existing RLS policy limits visible rows to eligible room-chat participants.
+- `RoomChatPanel` displays the stream and sends through `ghazala_send_room_message`; it does not write directly to the table.
+- Keep chat authorization, mute checks, and message validation in the database RPC/RLS. Do not bypass them with direct client inserts.
