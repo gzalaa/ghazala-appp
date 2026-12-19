@@ -306,3 +306,13 @@ The Supabase critical-severity security check returned no findings after the mig
 - Scheduled the private function through Supabase Cron every minute as the postgres job owner. Execution is revoked from PUBLIC, anon, authenticated, and service_role; only the database scheduler owner can invoke it.
 - Migration `20261219024616_ghazala_auto_finalize_pk_battles` applied successfully. A manual no-op invocation returned 0 because there were no expired live PK battles at test time; no user inventory, achievements, or PK rows were changed.
 - The cron job is active. Its first scheduled execution succeeded at `2026-12-19 02:47:00+00` and returned `1 row` (the scheduled SELECT completed). No expired PK battle existed to finalize at that time. A controlled end-to-end battle with two test hosts is still required.
+
+
+## Profile visitors — 2026-12-19
+
+- Added `public.profile_visits` with daily deduplication per visitor/profile pair, UTC visit-day key, and recent-visitor index.
+- Enabled RLS. Authenticated users can insert only visits where they are the visitor and cannot self-record; only the owner of a profile can read that profile's visitor rows. No public visitor data access was granted.
+- Updated `profile.html` to record a visit when a signed-in user opens another member's profile (at most once per UTC day).
+- Updated `messages.html` visitor shortcut to show the count and list recent visitors with avatar, display name, account code, and visit time. The list subscribes to Realtime inserts while open.
+- Schema and RLS policies were verified through catalog queries. Security advisor did not report the new table as missing RLS policies. End-to-end browser test with a second account remains outstanding.
+- The Events shortcut remains a placeholder; an events product workflow and its business rules have not yet been specified, so no event tables or assumptions were added.
