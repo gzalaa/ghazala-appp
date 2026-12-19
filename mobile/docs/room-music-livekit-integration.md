@@ -35,6 +35,21 @@ The native adapter must:
 
 The iOS counterpart needs a ReplayKit Broadcast Upload Extension that feeds the same conceptual audio-only native source. It is not implemented yet.
 
+
+## Follow-up source inspection — Flutter/WebRTC boundary
+
+The exact `livekit_client: 2.15.0` package metadata pins `flutter_webrtc: 1.7.0` and requires Dart `>=3.10.0` and Flutter `>=3.38.0`. The app's previous declared floor (`>=3.3.0`) was inconsistent with that dependency. `mobile/pubspec.yaml` now declares the actual minimum SDK versions.
+
+The LiveKit Flutter `LocalAudioTrack` constructor that wraps an existing `MediaStream` and `MediaStreamTrack` is marked `@internal`. Its public `create()` factory obtains audio using `getUserMedia`, i.e. the default input device. The publication API itself accepts a `LocalAudioTrack` and sends its `TrackSource` in the LiveKit add-track request; it does not provide a public PCM-fed constructor.
+
+The pinned `flutter_webrtc 1.7.0` Android plugin builds a shared `PeerConnectionFactory` with a `JavaAudioDeviceModule`. Its record-samples callback is an observer of microphone samples, not an injection API for a second independent track. Its `LocalAudioTrack` wrapper also wraps a WebRTC `AudioTrack` already created by that factory. Therefore, forwarding MediaProjection PCM to the existing samples callback would only observe or process the microphone capture path, not create a distinct outgoing publication.
+
+No source-level supported public path was found to inject arbitrary PCM as a second outgoing audio track into the existing LiveKit peer connection. A valid implementation must either:
+- add and maintain a small upstreamable extension to the pinned flutter_webrtc/LiveKit bridge that creates a WebRTC audio source from PCM within the same PeerConnectionFactory and returns a real MediaStreamTrack; or
+- use a LiveKit-supported external audio-source API if/when one is exposed by the exact pinned SDK.
+
+Do not call the `@internal` Dart constructor with a fake or null track, and do not create a second unrelated PeerConnectionFactory and pass its track into LiveKit's publisher. Neither path has been validated as safe or supported.
+
 ## Do not use these shortcuts
 
 - Do not call `setScreenShareEnabled` merely to gain a MediaProjection handle; it creates/publishes a screen-video track.
