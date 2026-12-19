@@ -33,10 +33,10 @@ class _SignInScreenState extends State<SignInScreen> {
       if (isSignUp) {
         final name = displayName.text.trim();
         if (name.isEmpty) {
-          throw const AuthException('اكتب الاسم الذي سيظهر للآخرين.');
+          throw StateError('اكتب الاسم الذي سيظهر للآخرين.');
         }
         if (passwordValue.length < 8) {
-          throw const AuthException('كلمة المرور يجب ألا تقل عن 8 أحرف.');
+          throw StateError('كلمة المرور يجب ألا تقل عن 8 أحرف.');
         }
 
         final response = await auth.signUp(
@@ -61,6 +61,8 @@ class _SignInScreenState extends State<SignInScreen> {
         );
       }
     } on AuthException catch (e) {
+      if (mounted) setState(() => error = e.message);
+    } on StateError catch (e) {
       if (mounted) setState(() => error = e.message);
     } catch (_) {
       if (mounted) {
