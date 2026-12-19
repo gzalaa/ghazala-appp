@@ -49,3 +49,9 @@ Rules:
 - Moderators see kick, password, and clear-chat actions only when their corresponding `can_kick_users`, `can_lock_room`, or `can_clear_chat` flag is enabled.
 - Every mutation calls its existing Supabase RPC; UI visibility is convenience only and server-side authorization remains authoritative.
 - Do not label the room seat mute flag as live microphone transport. Live audio publishing remains a separate integration.
+
+
+### Room moderator management
+- Owners can appoint, update, and remove up to 10 moderators from current room participants using the existing database RPCs.
+- The panel exposes only the supported permissions for kick, room password, and chat clearing. Do not expose mute-chat or background permissions until their corresponding user-facing actions are implemented and verified.
+- There is no room-specific kick audit log in the current schema/function behavior; do not present `admin_audit_events` as one.
