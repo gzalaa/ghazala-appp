@@ -125,13 +125,21 @@ $("messageInput").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey
  const {data:{session}}=await supabase.auth.getSession();
  if(!session){location.href="auth.html";return}
  user=session.user;
- await Promise.all([loadFriends(),loadConversations()]);
+ await Promise.all([loadFriends(),loadConversations(),loadHubCounts()]);
  const target=new URLSearchParams(location.search).get("conversation");
  if(target&&conversationRows.some(c=>c.id===target))await openConversation(target);
 })();
 window.addEventListener("beforeunload",()=>{if(channel)supabase.removeChannel(channel)});
 
 function hubEmpty(text){$("conversationList").innerHTML='<div class="hub-empty">'+text+'</div>'}
+async function loadHubCounts(){
+ const [{count:requests,error:re},{count:unread,error:ne}]=await Promise.all([
+  supabase.from("friendships").select("user_low",{count:"exact",head:true}).or("user_low.eq."+user.id+",user_high.eq."+user.id).is("accepted_at",null).neq("requested_by",user.id),
+  supabase.from("notifications").select("id",{count:"exact",head:true}).eq("user_id",user.id).is("read_at",null)
+ ]);
+ if(!re) $("requestCount").textContent=String(requests||0);
+ if(!ne) $("notificationCount").textContent=String(unread||0);
+}
 async function showFriendRequests(){
  const root=$("conversationList");root.innerHTML='<div class="hub-empty">جارٍ تحميل طلبات الصداقة...</div>';
  const {data,error}=await supabase.from("friendships").select("user_low,user_high,requested_by,created_at").or("user_low.eq."+user.id+",user_high.eq."+user.id).is("accepted_at",null).neq("requested_by",user.id).order("created_at",{ascending:false}).limit(100);
@@ -143,7 +151,7 @@ async function showFriendRequests(){
  const byId=Object.fromEntries((people||[]).map(x=>[x.id,x]));
  root.innerHTML=rows.map(x=>{const p=byId[x.requested_by]||{};return '<div class="hub-person"><div class="avatar">'+avatar(p.avatar_url,p.display_name)+'</div><div class="hub-person-info"><b>'+esc(p.display_name||"عضو غزالة")+'</b><small>طلب صداقة جديد · '+new Date(x.created_at).toLocaleDateString("ar-EG")+'</small></div><button data-accept="'+x.requested_by+'">قبول</button><button class="secondary" data-ignore="'+x.requested_by+'">إخفاء</button></div>'}).join("");
  root.querySelectorAll("[data-accept]").forEach(b=>b.addEventListener("click",async()=>{b.disabled=true;const {error}=await supabase.rpc("ghazala_accept_friend",{p_other:b.dataset.accept});if(error){b.disabled=false;setHint("تعذر قبول الطلب: "+error.message);return}await loadFriends();await loadConversations();showFriendRequests()}));
- root.querySelectorAll("[data-ignore]").forEach(b=>b.addEventListener("click",()=>b.closest(".hub-person").remove()));
+
 }
 async function showNotifications(){
  const root=$("conversationList");root.innerHTML='<div class="hub-empty">جارٍ تحميل الإشعارات...</div>';
