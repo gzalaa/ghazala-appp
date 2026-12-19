@@ -4,6 +4,7 @@ import '../features/wallet/presentation/wallet_screen.dart';
 import '../features/profile/presentation/account_screen.dart';
 import '../features/discovery/presentation/discover_screen.dart';
 import '../features/inventory/presentation/bag_screen.dart';
+import '../features/notifications/presentation/notifications_screen.dart';
 
 class HomeShell extends StatefulWidget {
   const HomeShell({super.key});
@@ -20,6 +21,13 @@ class _HomeShellState extends State<HomeShell> {
       appBar: AppBar(
         title: const Text('غزالة'),
         actions: [
+          IconButton(
+            tooltip: 'الإشعارات',
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute(builder: (_) => const NotificationsScreen()),
+            ),
+            icon: const Icon(Icons.notifications_none),
+          ),
           IconButton(
             tooltip: 'المحفظة والقائمة',
             onPressed: () async {
