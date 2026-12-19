@@ -104,7 +104,7 @@ async function joinPresence(id){
  if(viewerHeartbeat)clearInterval(viewerHeartbeat);
  viewerHeartbeat=setInterval(async()=>{if(activeSession===id){const {data:n}=await supabase.rpc("ghazala_live_join_viewer",{p_session_id:id});if(typeof n==="number")$("viewerCount").textContent="المتصلون: "+n}},45000);
  presenceChannel=supabase.channel("ghazala-live-presence-"+id,{config:{presence:{key:user.id}}});
- presenceChannel.on("presence",{event:"sync"},()=>{$("viewerCount").textContent="المتصلون: "+Object.keys(presenceChannel.presenceState()).length});
+ presenceChannel.on("presence",{event:"sync"},()=>{const states=presenceChannel.presenceState();const viewers=Object.values(states).reduce((n,metas)=>n+((metas||[]).some(meta=>!meta.host)?1:0),0);$("viewerCount").textContent="المشاهدون: "+viewers});
  await presenceChannel.subscribe(async status=>{if(status==="SUBSCRIBED"){await presenceChannel.track({user_id:user.id,name:profileName,host:isHost,joined_at:new Date().toISOString()})}});
 }
 async function disconnectLive(){
