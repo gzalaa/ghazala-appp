@@ -1889,7 +1889,7 @@ class RoomToolsBottomSheet extends StatelessWidget {
               decoration: BoxDecoration(color: Colors.white24, borderRadius: BorderRadius.circular(8)),
             )),
             _sectionTitle('الترفيهية'),
-            _grid([
+            _grid(context, [
               ('red_envelope', 'ظرف أحمر', Icons.card_giftcard, false),
               ('salute', 'تحية', Icons.celebration, false),
               ('pk', 'PK', Icons.sports_kabaddi, false),
@@ -1926,7 +1926,7 @@ class RoomToolsBottomSheet extends StatelessWidget {
     child: Text(text, style: const TextStyle(color: Colors.white70, fontWeight: FontWeight.bold)),
   );
 
-  Widget _grid(List<(String, String, IconData, bool)> items) => Wrap(
+  Widget _grid(BuildContext context, List<(String, String, IconData, bool)> items) => Wrap(
     spacing: 14,
     runSpacing: 14,
     children: items.map((item) {
