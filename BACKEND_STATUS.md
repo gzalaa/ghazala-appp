@@ -540,3 +540,14 @@ The Supabase critical-severity security check returned no findings after the mig
 - Verified the `room_messages` table is already in the `supabase_realtime` publication, has primary key `id`, and has a SELECT RLS policy requiring room-chat participation and a non-suspended profile. No database schema, RLS, publication, or RPC changes were made.
 - Source read-back checks passed for the stream, send RPC, mounted chat panel, deleted-message filtering, and in-flight send guard.
 - Flutter/Dart tooling is unavailable, so compilation and runtime behavior are not claimed. Account-pair and live realtime tests remain deferred until after domain deployment.
+
+
+## Room owner and moderator controls — 2026-12-19
+
+- Added caller-scoped management context lookup using the room owner ID and the caller's own `room_moderators` permission row. The existing RLS policies permit owners to inspect room moderators and moderators to inspect their own assignment.
+- Connected owner-only seat mute/lock controls and room capacity changes. The 30-seat option is shown only to a caller whose own profile role is `super_admin`; the database RPC independently enforces the same restriction.
+- Connected moderator permission-gated actions: kick members (`can_kick_users`), change room password (`can_lock_room`), and clear room chat (`can_clear_chat`). Owners retain these actions.
+- Kick selection excludes the current user; the server RPC also rejects invalid targets and protects the room owner.
+- All mutations use the existing SECURITY DEFINER RPCs. No direct client table updates, new RPCs, schema changes, RLS changes, or grants were made. Database authorization remains authoritative even if the UI is bypassed.
+- The mic-state RPC exists, but it only changes the room seat mute flag; it does not publish or control a real microphone stream. It was deliberately not presented as a working audio control while LiveKit room integration remains separate.
+- Source read-back checks passed for owner/moderator gating, RPC wrappers, seat-state reads, and the super-admin-only 30-seat option. Flutter/Dart compilation and runtime tests remain unavailable/deferred until after domain deployment.
