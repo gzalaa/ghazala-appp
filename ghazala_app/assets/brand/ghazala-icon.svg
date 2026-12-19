@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+<defs>
+ <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#6B4B2E"/><stop offset=".52" stop-color="#30251C"/><stop offset="1" stop-color="#17110C"/></linearGradient>
+ <linearGradient id="gold" x2="0" y2="1"><stop stop-color="#FFF7D6"/><stop offset=".28" stop-color="#F1D9A7"/><stop offset=".62" stop-color="#C18B3D"/><stop offset="1" stop-color="#FFE8A8"/></linearGradient>
+ <linearGradient id="fur" x2=".8" y2="1"><stop stop-color="#FFE7B8"/><stop offset=".45" stop-color="#C58B52"/><stop offset="1" stop-color="#80502E"/></linearGradient>
+ <filter id="shadow"><feGaussianBlur stdDeviation="15"/></filter>
+</defs>
+<rect width="1024" height="1024" rx="190" fill="url(#bg)"/>
+<rect x="24" y="24" width="976" height="976" rx="170" fill="none" stroke="url(#gold)" stroke-width="22"/>
+<circle cx="512" cy="440" r="350" fill="none" stroke="url(#gold)" stroke-width="15" opacity=".9"/>
+<g fill="none" stroke="#5a3822" stroke-width="45" stroke-linecap="round">
+ <path d="M420 270 C330 160 340 80 280 65 M420 270 C355 220 300 210 250 220 M420 270 C365 155 390 100 370 45"/>
+ <path d="M604 270 C694 160 684 80 744 65 M604 270 C669 220 724 210 774 220 M604 270 C659 155 634 100 654 45"/>
+</g>
+<g fill="none" stroke="url(#gold)" stroke-width="10" stroke-linecap="round">
+ <path d="M420 270 C330 160 340 80 280 65 M420 270 C355 220 300 210 250 220 M420 270 C365 155 390 100 370 45"/>
+ <path d="M604 270 C694 160 684 80 744 65 M604 270 C669 220 724 210 774 220 M604 270 C659 155 634 100 654 45"/>
+</g>
+<path d="M280 390 Q205 230 150 310 Q135 470 330 510Z" fill="url(#fur)" stroke="#f1d9a7" stroke-width="16"/>
+<path d="M744 390 Q819 230 874 310 Q889 470 694 510Z" fill="url(#fur)" stroke="#f1d9a7" stroke-width="16"/>
+<ellipse cx="512" cy="485" rx="245" ry="270" fill="url(#fur)" stroke="#f1d9a7" stroke-width="14"/>
+<path d="M365 420 Q420 365 465 430 M560 430 Q610 365 665 420" fill="none" stroke="#4a2b1c" stroke-width="26" stroke-linecap="round"/>
+<ellipse cx="415" cy="470" rx="34" ry="47" fill="#38251a"/><ellipse cx="609" cy="470" rx="34" ry="47" fill="#38251a"/>
+<circle cx="425" cy="455" r="10" fill="#fff"/><circle cx="619" cy="455" r="10" fill="#fff"/>
+<path d="M452 595 Q512 650 572 595 Q552 690 512 690 Q472 690 452 595" fill="#fff0d6"/>
+<ellipse cx="512" cy="590" rx="48" ry="31" fill="#55331f"/>
+<path d="M330 300 L694 300 L665 390 Q512 440 359 390Z" fill="url(#gold)" stroke="#fff0a0" stroke-width="12"/>
+<path d="M390 300 L420 230 L455 300 L512 205 L569 300 L604 230 L634 300" fill="url(#gold)" stroke="#fff0a0" stroke-width="14"/>
+<circle cx="512" cy="265" r="20" fill="#9b672f" stroke="#fff0a0" stroke-width="8"/>
+<path d="M305 760 Q512 700 719 760" fill="none" stroke="url(#gold)" stroke-width="26"/>
+<text x="512" y="865" text-anchor="middle" font-family="Georgia,serif" font-size="130" font-weight="bold" fill="url(#gold)" stroke="#512f18" stroke-width="7" paint-order="stroke">Ghazala</text>
+<path d="M230 900 Q512 950 794 900" fill="none" stroke="url(#gold)" stroke-width="18" stroke-linecap="round"/>
+</svg>
