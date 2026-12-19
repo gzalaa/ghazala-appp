@@ -1,6 +1,6 @@
 # GHAZALA live room music capture bridge
 
-Status: Android playback capture and PCM-to-Dart bridge are source-controlled on the development branch. LiveKit publishing and iOS capture are **not implemented**.
+Status: Android playback capture and PCM-to-Dart bridge are source-controlled on the development branch. Android foreground-service declarations were aligned with the current Android/LiveKit capture requirements. LiveKit publishing and iOS capture are **not implemented**.
 
 ## Product contract
 
@@ -20,12 +20,19 @@ Consequently, sending captured PCM through a Dart `MethodChannel` alone is insuf
 
 1. Show capture only after the server-issued `canPlayMusic` grant is true and the owner/moderator explicitly taps Start.
 2. Request the system MediaProjection consent flow; do not reuse or persist a projection grant.
-3. Start a foreground service declared with `foregroundServiceType="mediaProjection"` and the corresponding foreground-service permissions for supported Android versions.
+3. Start a foreground service declared with `foregroundServiceType="mediaProjection|microphone"` and both corresponding foreground-service permissions. The Android service source now declares and requests these types because audio recording in the background requires the microphone FGS type on supported Android versions.
 4. The Android source now requests `RECORD_AUDIO` and MediaProjection consent, starts a foreground service, builds `AudioPlaybackCaptureConfiguration` for `USAGE_MEDIA`/`USAGE_GAME`, and reads 48 kHz mono PCM16 from `AudioRecord`.
 5. Stop and release `AudioRecord`, `MediaProjection`, and the foreground service on Stop, room disconnect, permission revocation, or loss of authorization.
 6. The current Android service forwards PCM chunks over an EventChannel to Dart. This is a capture bridge only. The next step is to feed PCM into a native custom WebRTC audio source and publish only the audio track with the music/screen-share-audio source classification accepted by the server token grant.
 
 Playback capture is limited by the source app's usage, capture policy, manifest opt-in/target SDK, and user profile. Protected or non-capturable streams must fail gracefully; never promise universal app-audio capture.
+
+
+## LiveKit native publishing decision
+
+The Android LiveKit SDK's documented `ScreenAudioCapturer` attaches captured playback audio to a microphone publication obtained after starting screen sharing. That documented route depends on a screen-share video track and therefore violates GHAZALA's audio-only requirement. Do not use it as the implementation.
+
+The required route remains a dedicated native WebRTC audio source and local audio track published with the `SCREEN_SHARE_AUDIO` source classification (matching the server token grant), without creating or publishing a screen-video track. The existing Flutter wrapper does not expose a documented custom-PCM audio-source constructor. The next implementation must therefore use a supported native LiveKit Android API exposed through a controlled platform/plugin bridge or a maintained Flutter SDK extension. Do not send PCM chunks through Dart and claim that they are a LiveKit track.
 
 ## iOS capture pipeline
 
@@ -49,7 +56,8 @@ The current repository does not yet contain a complete Xcode project, so the ext
 ## Build and verification gates
 
 - The current mobile Android/iOS directories are partial scaffolds; Gradle wrapper/build files and the Xcode project are missing.
-- Android source files now exist for the MediaProjection service, permission/consent flow, EventChannel PCM bridge, and Dart wrapper. They have not been compiled or device-tested.
+- Android source files now exist for the MediaProjection service, permission/consent flow, EventChannel PCM bridge, and Dart wrapper. The foreground service now declares both mediaProjection and microphone types. They have not been compiled or device-tested.
+- LiveKit's Android ScreenAudioCapturer shortcut is intentionally not used because its documented setup creates a screen-share video publication; GHAZALA requires music audio only.
 - Flutter/Dart toolchains are not available in the current execution environment, so no `pub get`, analyzer, Android build, or iOS build can be claimed.
 - No device capture test is performed during this development phase. As requested, full practical audio tests remain deferred until after domain deployment.
 - Before claiming completion: generate runners with the approved Flutter stable toolchain; implement and compile the native capture modules; prove music is published as audio-only under the correct LiveKit source; verify owner/moderator-only authorization; then run the final practical room tests after domain deployment.
