@@ -530,3 +530,13 @@ The Supabase critical-severity security check returned no findings after the mig
 - The server remains authoritative for seat availability, room membership, account status, blocks, and password verification.
 - This wires seat occupancy only; it does not activate audio transport, microphone publishing, invitation, or moderation controls.
 - Read-back source checks passed. No Flutter/Dart compiler or runtime test was available; do not treat this as a completed live test.
+
+
+## Room chat realtime integration — 2026-12-19
+
+- Added `RoomRepository.watchRoomMessages(roomId)` using the verified `room_messages.id` primary key and a room-scoped Realtime stream.
+- Connected a chat panel to `RoomInfoScreen`: it renders recent non-deleted messages, distinguishes the signed-in sender, and provides an Arabic message composer with a 1,000-character client limit.
+- Sending uses the existing `ghazala_send_room_message` RPC; the database remains responsible for authentication, active-account, room-membership, chat-mute, and message-length validation. The UI does not insert messages directly or optimistically fabricate a sent message.
+- Verified the `room_messages` table is already in the `supabase_realtime` publication, has primary key `id`, and has a SELECT RLS policy requiring room-chat participation and a non-suspended profile. No database schema, RLS, publication, or RPC changes were made.
+- Source read-back checks passed for the stream, send RPC, mounted chat panel, deleted-message filtering, and in-flight send guard.
+- Flutter/Dart tooling is unavailable, so compilation and runtime behavior are not claimed. Account-pair and live realtime tests remain deferred until after domain deployment.
