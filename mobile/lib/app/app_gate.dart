@@ -3,6 +3,9 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../features/auth/presentation/sign_in_screen.dart';
 import 'home_shell.dart';
 
+const supabaseUrl = String.fromEnvironment('SUPABASE_URL');
+const supabaseAnonKey = String.fromEnvironment('SUPABASE_ANON_KEY');
+
 class AppGate extends StatelessWidget {
   const AppGate({super.key});
 
