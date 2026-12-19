@@ -346,3 +346,14 @@ The Supabase critical-severity security check returned no findings after the mig
 - Rebuilt `live.html` with an independent LIVE list, session creation, host start/end controls, viewer join, LiveKit audio/video playback, microphone/camera controls, and Realtime session updates.
 - Database checks confirmed RLS is enabled and RPC EXECUTE is granted to authenticated only (anon denied). No session rows were created during implementation.
 - Operational limitation: LiveKit server secrets have not been verified as configured. The UI and token endpoint are deployed, but actual broadcasting remains unverified until `LIVEKIT_URL`, `LIVEKIT_API_KEY`, and `LIVEKIT_API_SECRET` are configured and a host/viewer two-device test succeeds. No payments or gift flows were connected to LIVE in this stage.
+
+
+## LIVE interaction and safety — 2026-12-19
+
+- Added persistent LIVE participant presence in `ghazala_live_viewers`. Authenticated RPCs join/leave a session, refresh presence every 45 seconds in the page, and update the session participant count. Ending a broadcast clears its viewer rows and resets the count.
+- Added `ghazala_live_messages` with participant-only SELECT through RLS, realtime publication, authenticated send RPC, 500-character limit, and a 2-second per-sender throttle.
+- Added host-only soft-delete moderation for LIVE chat messages. Clients cannot directly insert/update/delete chat rows.
+- Added LIVE reporting through the existing `reports` workflow using a new nullable `live_session_id` reference. The report RPC validates category, prevents self-reporting, and rate-limits repeat reports for the same session.
+- Updated `live.html` with realtime chat, host comment removal, Arabic report reasons, participant count, and host-end behavior on exit.
+- Verification: JavaScript module syntax parsed successfully; RLS is enabled on LIVE sessions/viewers/messages and reports; all seven LIVE RPCs grant EXECUTE to authenticated and deny anon; report linkage column exists. No live sessions or test reports/messages were inserted.
+- Remaining LIVE work: actual media connection still needs LiveKit secrets and a two-device host/viewer test. Gift sending is intentionally not wired to LIVE yet; it needs a dedicated wallet-safe transaction path rather than reusing room gifts with a fake room ID. Abrupt network disconnect cleanup and admin moderation dashboard integration remain to be tested/built.
