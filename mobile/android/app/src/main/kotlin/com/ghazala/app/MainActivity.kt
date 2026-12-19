@@ -1,10 +1,13 @@
 package com.ghazala.app
 
+import android.Manifest
 import android.app.Activity
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.media.projection.MediaProjectionManager
 import android.os.Build
+import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
@@ -15,6 +18,7 @@ class MainActivity : FlutterActivity() {
     private val methodChannelName = "com.ghazala.app/room_music_capture"
     private val eventChannelName = "com.ghazala.app/room_music_capture_events"
     private val projectionRequestCode = 7302
+    private val audioPermissionRequestCode = 7303
     private var pendingStart: MethodChannel.Result? = null
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
@@ -30,8 +34,7 @@ class MainActivity : FlutterActivity() {
                             return@setMethodCallHandler
                         }
                         pendingStart = result
-                        val manager = getSystemService(Context.MEDIA_PROJECTION_SERVICE) as MediaProjectionManager
-                        startActivityForResult(manager.createScreenCaptureIntent(), projectionRequestCode)
+                        requestCapturePermissions()
                     }
                     "stop" -> {
                         val stop = Intent(this, RoomMusicCaptureService::class.java)
@@ -42,6 +45,40 @@ class MainActivity : FlutterActivity() {
                     else -> result.notImplemented()
                 }
             }
+    }
+
+    private fun requestCapturePermissions() {
+        if (ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO) !=
+            PackageManager.PERMISSION_GRANTED
+        ) {
+            ActivityCompat.requestPermissions(
+                this,
+                arrayOf(Manifest.permission.RECORD_AUDIO),
+                audioPermissionRequestCode
+            )
+            return
+        }
+        requestProjectionConsent()
+    }
+
+    private fun requestProjectionConsent() {
+        val manager = getSystemService(Context.MEDIA_PROJECTION_SERVICE) as MediaProjectionManager
+        startActivityForResult(manager.createScreenCaptureIntent(), projectionRequestCode)
+    }
+
+    override fun onRequestPermissionsResult(
+        requestCode: Int,
+        permissions: Array<out String>,
+        grantResults: IntArray
+    ) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode != audioPermissionRequestCode) return
+        if (grantResults.isNotEmpty() && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
+            requestProjectionConsent()
+        } else {
+            pendingStart?.error("RECORD_AUDIO_DENIED", "يلزم السماح بإذن الصوت لالتقاط صوت التطبيقات", null)
+            pendingStart = null
+        }
     }
 
     @Deprecated("Deprecated in Android API; retained for FlutterActivity compatibility")
