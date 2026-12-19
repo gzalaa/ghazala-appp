@@ -85,7 +85,7 @@ jobs:
 
       - name: Generate missing Android and iOS project scaffolds
         working-directory: mobile
-        run: flutter create --platforms=android,ios --org com.ghazala --project-name app .
+        run: bash tool/bootstrap_platforms.sh
 
       - name: Resolve Flutter packages
         working-directory: mobile
