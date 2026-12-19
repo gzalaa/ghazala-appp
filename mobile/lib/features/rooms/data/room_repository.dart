@@ -155,6 +155,19 @@ class RoomRepository {
     };
   }
 
+  Future<List<Map<String, dynamic>>> fetchRoomSeatStates(
+    String roomId,
+  ) async {
+    final rows = await _client
+        .from('room_seats')
+        .select('seat_no,user_id,is_muted,is_locked')
+        .eq('room_id', roomId)
+        .order('seat_no');
+    return (rows as List)
+        .map((row) => Map<String, dynamic>.from(row as Map))
+        .toList();
+  }
+
   Future<List<Map<String, dynamic>>> fetchOccupiedRoomSeats(
     String roomId,
   ) async {
