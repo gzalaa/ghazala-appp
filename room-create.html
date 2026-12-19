@@ -9,7 +9,7 @@
 .logo{text-align:center;color:#e9bd69;font-size:27px;font-weight:bold}.logo small{display:block;color:#fff;font-size:10px;letter-spacing:4px}
 .muted{color:#b9afc9;font-size:12px;line-height:1.8;text-align:center;margin:14px 0 22px}
 label{display:block;color:#c9bfd6;font-size:12px;margin:16px 0}
-input,textarea{display:block;width:100%;margin-top:8px;padding:12px;border:1px solid #ffffff25;border-radius:11px;background:#120e20;color:#fff;font:inherit}
+input,textarea,select{display:block;width:100%;margin-top:8px;padding:12px;border:1px solid #ffffff25;border-radius:11px;background:#120e20;color:#fff;font:inherit}
 textarea{min-height:90px;resize:vertical}.btn{width:100%;padding:13px;border:0;border-radius:12px;background:linear-gradient(120deg,#f5d99b,#e9bd69);color:#24172d;font-weight:bold;cursor:pointer;margin-top:10px}.btn:disabled{opacity:.55}
 .back{display:block;text-align:center;color:#e9bd69;text-decoration:none;font-size:12px;margin-top:18px}
 .msg{display:none;padding:12px;border-radius:10px;background:#ffffff10;color:#f5d99b;font-size:12px;line-height:1.8;margin-top:14px}.msg.show{display:block}.msg.error{color:#ffb0bf;background:#ff6b8314}
@@ -24,6 +24,7 @@ textarea{min-height:90px;resize:vertical}.btn{width:100%;padding:13px;border:0;b
 <label>اسم الغرفة<input id="title" maxlength="80" required placeholder="اكتب اسم الغرفة"></label>
 <label>صورة الغرفة<input id="roomImage" type="file" accept="image/jpeg,image/png,image/webp" required><img id="imagePreview" class="preview" alt="معاينة صورة الغرفة"><div class="hint">صورة JPG أو PNG أو WEBP، بحد أقصى 5 ميجابايت.</div></label>
 <label>وصف الغرفة<textarea id="description" maxlength="300" required placeholder="اكتب وصفًا مختصرًا للغرفة"></textarea></label>
+<label>عدد المقاعد<select id="maxSeats" required><option value="2">مقعدان</option><option value="4">4 مقاعد</option><option value="6">6 مقاعد</option><option value="10" selected>10 مقاعد</option><option value="20">20 مقعدًا</option></select><div class="hint">الغرفة العادية متاحة بسعة 2 أو 4 أو 6 أو 10 أو 20 مقعدًا.</div></label>
 <button class="btn" id="submit">إنشاء الغرفة</button>
 </form><div class="msg" id="message" role="status"></div><a class="back" href="index.html">العودة إلى الغرف</a>
 </main>
@@ -31,7 +32,9 @@ textarea{min-height:90px;resize:vertical}.btn{width:100%;padding:13px;border:0;b
 import {supabase} from "./supabase.js";
 const $=id=>document.getElementById(id);
 const {data:{session}}=await supabase.auth.getSession();
-if(!session){location.href="auth.html"}
+if(!session){location.href="auth.html";throw new Error("Authentication required")}
+const {data:myProfile}=await supabase.from("profiles").select("role").eq("id",session.user.id).maybeSingle();
+if(myProfile?.role==="super_admin"){$("maxSeats").add(new Option("30 مقعدًا — غرفة خاصة بإدارة غزالة","30"));$("maxSeats").parentElement.querySelector(".hint").textContent="اختر 2 أو 4 أو 6 أو 10 أو 20 مقعدًا. سعة 30 مقعدًا متاحة للمسؤول الأعلى فقط."}
 $("roomImage").addEventListener("change",()=>{
  const file=$("roomImage").files?.[0];const preview=$("imagePreview");
  if(!file){preview.removeAttribute("src");preview.classList.remove("show");return}
@@ -55,7 +58,7 @@ $("createForm").addEventListener("submit",async e=>{
   if(uploadError)throw uploadError;
   const {data:created,error}=await supabase.rpc("ghazala_create_room_with_mode",{
    p_title:$("title").value.trim(),p_description:$("description").value.trim(),
-   p_visibility:"public",p_max_seats:10,p_language:"ar",p_room_mode:"voice"
+   p_visibility:"public",p_max_seats:Number($("maxSeats").value),p_language:"ar",p_room_mode:"voice"
   });
   if(error)throw error;
   const id=typeof created==="string"?created:created?.id;
