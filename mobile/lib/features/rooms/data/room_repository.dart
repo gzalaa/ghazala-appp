@@ -474,4 +474,51 @@ class RoomRepository {
     return result == true;
   }
 
+
+  /// Creates a voice room through the existing server-side room contract.
+  /// The server remains responsible for room limits and authorization.
+  Future<Map<String, dynamic>> createVoiceRoom({
+    required String title,
+    required String description,
+    required int maxSeats,
+  }) async {
+    final userId = currentUserId;
+    if (userId == null) throw StateError('authentication_required');
+    const platformRoomTitles = ['وكالة غزالة للموسيقى', 'وكالة غزالة للقرآن الكريم'];
+    final existing = await _client
+        .from('rooms')
+        .select('id,title,room_code')
+        .eq('owner_id', userId)
+        .eq('status', 'live');
+    final hasActiveRoom = (existing as List).any((row) =>
+        !platformRoomTitles.contains((row['title'] ?? '').toString().trim()));
+    if (hasActiveRoom) throw StateError('owner_already_has_live_room');
+
+    final created = await _client.rpc('ghazala_create_room_with_mode', params: {
+      'p_title': title.trim(),
+      'p_description': description.trim(),
+      'p_visibility': 'public',
+      'p_max_seats': maxSeats,
+      'p_language': 'ar',
+      'p_room_mode': 'voice',
+    });
+    final roomId = created is String
+        ? created
+        : created is Map
+            ? created['id']?.toString()
+            : null;
+    if (roomId == null || roomId.isEmpty) {
+      throw StateError('room_creation_missing_id');
+    }
+
+    // The owner starts in seat one, matching the existing web room flow.
+    await claimRoomSeat(roomId, 1);
+    final row = await _client
+        .from('rooms')
+        .select('id,room_code,title,description,room_image_url,room_mode,max_seats')
+        .eq('id', roomId)
+        .single();
+    return Map<String, dynamic>.from(row as Map);
+  }
+
 }
