@@ -201,6 +201,54 @@ class RoomRepository {
         .toList();
   }
 
+
+  Future<List<Map<String, dynamic>>> fetchRoomGiftRecipients(
+    String roomId,
+  ) async {
+    final room = await _client
+        .from('rooms')
+        .select('owner_id')
+        .eq('id', roomId)
+        .maybeSingle();
+    if (room == null) throw StateError('room_not_found');
+    final seats = await fetchOccupiedRoomSeats(roomId);
+    final ids = <String>{
+      if (room['owner_id'] != null) room['owner_id'].toString(),
+      ...seats
+          .map((seat) => seat['user_id']?.toString() ?? '')
+          .where((id) => id.isNotEmpty),
+    };
+    ids.remove(currentUserId);
+    if (ids.isEmpty) return [];
+    final rows = await _client
+        .from('profiles')
+        .select('id,display_name,avatar_url')
+        .inFilter('id', ids.toList());
+    return (rows as List)
+        .map((row) => Map<String, dynamic>.from(row as Map))
+        .toList();
+  }
+
+  Future<String> sendRoomGift({
+    required String roomId,
+    required String recipientId,
+    required String giftId,
+    required int quantity,
+    required String idempotencyKey,
+  }) async {
+    final result = await _client.rpc(
+      'ghazala_send_gift',
+      params: {
+        'p_room_id': roomId,
+        'p_recipient_id': recipientId,
+        'p_gift_id': giftId,
+        'p_quantity': quantity,
+        'p_idempotency_key': idempotencyKey,
+      },
+    );
+    return result.toString();
+  }
+
   /// Realtime room gift events are read through the existing room-audience RLS.
   Stream<List<Map<String, dynamic>>> watchRoomGiftEvents(String roomId) {
     return _client
