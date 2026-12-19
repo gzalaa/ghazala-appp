@@ -481,11 +481,7 @@ class _RoomChatPanelState extends State<RoomChatPanel> {
                                 : CrossAxisAlignment.start,
                             children: [
                               Text(
-                                mine
-                                    ? 'أنت'
-                                    : senderId.isEmpty
-                                        ? 'عضو'
-                                        : 'عضو ${senderId.substring(0, senderId.length < 6 ? senderId.length : 6)}',
+                                mine ? 'أنت' : 'عضو',
                                 style: const TextStyle(
                                   color: Color(0xFFD7B8FF),
                                   fontSize: 10,
