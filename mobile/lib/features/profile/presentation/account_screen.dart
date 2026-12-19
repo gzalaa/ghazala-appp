@@ -82,7 +82,9 @@ class _AccountScreenState extends State<AccountScreen> {
         isHost: summary['is_host'] == true,
         frameUrl: frame?['asset_url']?.toString(),
         profileBgUrl: null,
-        activeTitleLabel: pkAchievement?['title_ar']?.toString() ?? (titleCode == null ? achievement?['title_ar']?.toString() : 'لقب VIP ${level.toInt()}'),
+        activeTitleLabel: pkAchievement == null
+            ? (achievement == null ? (titleCode == null ? null : 'لقب VIP ${level.toInt()}') : achievement['title_ar']?.toString())
+            : pkAchievement['title_ar']?.toString(),
         badgesShowcase: badges,
         giftWall: gifts,
         relationship: null,
