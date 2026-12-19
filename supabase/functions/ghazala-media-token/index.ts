@@ -106,7 +106,7 @@ Deno.serve(async (req: Request) => {
     identity,
     mode,
     canPublish,
-    canPlayMusic,
+    canPlayMusic: mode === "audio" && canPlayMusic,
     canPublishSources,
     expiresIn: 7200,
   });
