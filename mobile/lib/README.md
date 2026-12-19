@@ -20,7 +20,7 @@ lib/
     profile/presentation/profile_header_card.dart
     inventory/presentation/bag_screen.dart
     wallet/presentation/wallet_screen.dart
-    rooms/data/room_repository.dart
+    rooms/data/room_repository.dart  # read queries, realtime streams, audited RPC wrappers
     rooms/presentation/room_screens.dart
     live/
     notifications/
