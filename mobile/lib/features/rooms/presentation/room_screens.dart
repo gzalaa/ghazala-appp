@@ -11,93 +11,153 @@ class RoomInfoScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final url = room['room_image_url']?.toString() ?? '';
     final roomId = room['id']?.toString() ?? '';
-    final maxSeats = (room['max_seats'] as num?)?.toInt() ?? 0;
+    final title = room['title']?.toString() ?? 'غرفة غزالة';
+    final image = room['room_image_url']?.toString() ?? '';
+    final seats = (room['max_seats'] as num?)?.toInt() ?? 10;
     return Scaffold(
-      appBar: AppBar(title: const Text('الغرفة الصوتية')),
-      body: ListView(
-        padding: const EdgeInsets.all(18),
+      backgroundColor: const Color(0xFF1D1711),
+      body: Stack(
         children: [
-          ClipRRect(
-            borderRadius: BorderRadius.circular(20),
-            child: SizedBox(
-              height: 210,
-              child: url.isEmpty
-                  ? const ColoredBox(
-                      color: Color(0xFF403124),
-                      child: Icon(Icons.graphic_eq, size: 70),
-                    )
-                  : Image.network(
-                      url,
-                      fit: BoxFit.cover,
-                      errorBuilder: (_, __, ___) => const ColoredBox(
-                        color: Color(0xFF403124),
-                        child: Icon(Icons.graphic_eq, size: 70),
+          Positioned.fill(
+            child: image.isEmpty
+                ? const DecoratedBox(
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        colors: [Color(0xFF59442D), Color(0xFF1D1711), Color(0xFF120F0B)],
                       ),
                     ),
+                  )
+                : Image.network(image, fit: BoxFit.cover,
+                    errorBuilder: (_, __, ___) => const ColoredBox(color: Color(0xFF211A14))),
+          ),
+          Positioned.fill(
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [
+                    const Color(0xCC17110B),
+                    const Color(0x88302418),
+                    const Color(0xF21D1711),
+                  ],
+                  stops: const [0, .38, 1],
+                ),
+              ),
             ),
           ),
-          const SizedBox(height: 18),
-          Text(
-            (room['title'] ?? 'غرفة صوتية').toString(),
-            style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
-          ),
-          const SizedBox(height: 8),
-          Text(
-            (room['description'] ?? 'لا يوجد وصف للغرفة.').toString(),
-            style: const TextStyle(color: Colors.white70, height: 1.6),
-          ),
-          ListTile(
-            leading: const Icon(Icons.confirmation_number_outlined),
-            title: const Text('رقم الغرفة'),
-            subtitle: Text((room['room_code'] ?? '—').toString()),
-          ),
-          ListTile(
-            leading: const Icon(Icons.event_seat_outlined),
-            title: const Text('سعة المقاعد'),
-            subtitle: Text('$maxSeats مقعد'),
-          ),
-          const SizedBox(height: 8),
-          const Text(
-            'المقاعد والحضور',
-            style: TextStyle(fontSize: 19, fontWeight: FontWeight.bold),
-          ),
-          const SizedBox(height: 10),
-          if (roomId.isNotEmpty)
-            RoomSeatBoard(roomId: roomId, seatCapacity: maxSeats)
-          else
-            const Text('معرّف الغرفة غير متاح لعرض المقاعد.'),
-          if (roomId.isNotEmpty) ...[
-            const SizedBox(height: 18),
-            RoomAudioPanel(roomId: roomId),
-            const SizedBox(height: 18),
-            RoomGiftPanel(roomId: roomId),
-            const SizedBox(height: 18),
-            RoomPkPanel(roomId: roomId),
-            const SizedBox(height: 22),
-            const Text(
-              'دردشة الغرفة',
-              style: TextStyle(fontSize: 19, fontWeight: FontWeight.bold),
-            ),
-            const SizedBox(height: 10),
-            RoomChatPanel(roomId: roomId),
-            const SizedBox(height: 20),
-            RoomManagementPanel(roomId: roomId),
-            const SizedBox(height: 12),
-            RoomModeratorsPanel(roomId: roomId),
-          ],
-          const Padding(
-            padding: EdgeInsets.only(top: 16),
-            child: Text(
-              'الاتصال الصوتي يعمل عبر LiveKit، وصلاحية التحدث تُراجع من الخادم قبل نشر الميكروفون.',
-              style: TextStyle(color: Colors.white60, height: 1.6),
+          SafeArea(
+            child: Column(
+              children: [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(14, 8, 14, 12),
+                  child: Row(
+                    children: [
+                      IconButton(
+                        onPressed: () => Navigator.maybePop(context),
+                        icon: const Icon(Icons.arrow_back_ios_new_rounded, color: Color(0xFFFFF5E7)),
+                      ),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(title, maxLines: 1, overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: Color(0xFFFFF5E7))),
+                            Text('غرفة صوتية • ${room['room_code'] ?? 'GHAZALA'}',
+                              style: const TextStyle(fontSize: 11, color: Color(0xFFE7C58C))),
+                          ],
+                        ),
+                      ),
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 7),
+                        decoration: BoxDecoration(
+                          color: const Color(0xAA241B12),
+                          borderRadius: BorderRadius.circular(22),
+                          border: Border.all(color: const Color(0x88D6AD62)),
+                        ),
+                        child: const Row(children: [
+                          Icon(Icons.workspace_premium_rounded, color: Color(0xFFE7C58C), size: 19),
+                          SizedBox(width: 5),
+                          Text('GHAZALA', style: TextStyle(letterSpacing: 1.1, fontWeight: FontWeight.w900, color: Color(0xFFFFE6B4), fontSize: 11)),
+                        ]),
+                      ),
+                    ],
+                  ),
+                ),
+                Container(
+                  margin: const EdgeInsets.symmetric(horizontal: 14),
+                  padding: const EdgeInsets.all(13),
+                  decoration: BoxDecoration(
+                    color: const Color(0xAA251B11),
+                    borderRadius: BorderRadius.circular(18),
+                    border: Border.all(color: const Color(0x99D6AD62)),
+                    boxShadow: const [BoxShadow(color: Color(0x55000000), blurRadius: 18, offset: Offset(0, 8))],
+                  ),
+                  child: Row(children: [
+                    const Icon(Icons.campaign_rounded, color: Color(0xFFE7C58C), size: 23),
+                    const SizedBox(width: 9),
+                    Expanded(child: Text(
+                      room['announcement']?.toString().isNotEmpty == true
+                          ? room['announcement'].toString()
+                          : (room['description']?.toString() ?? 'أهلاً بيكم في غرفة غزالة • شاركوا أجمل اللحظات'),
+                      maxLines: 2, overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(color: Color(0xFFFFF5E7), height: 1.35, fontSize: 12),
+                    )),
+                  ]),
+                ),
+                const SizedBox(height: 12),
+                Expanded(
+                  child: roomId.isEmpty
+                      ? const Center(child: Text('معرّف الغرفة غير متاح.', style: TextStyle(color: Colors.white)))
+                      : ListView(
+                          padding: const EdgeInsets.fromLTRB(14, 0, 14, 18),
+                          children: [
+                            Row(
+                              children: [
+                                const Icon(Icons.mic_rounded, color: Color(0xFFE7C58C), size: 18),
+                                const SizedBox(width: 7),
+                                const Text('المتحدثون والمقاعد', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Color(0xFFFFF5E7))),
+                                const Spacer(),
+                                Text('$seats مقعد', style: const TextStyle(color: Color(0xFFE7C58C), fontSize: 12)),
+                              ],
+                            ),
+                            const SizedBox(height: 8),
+                            RoomSeatBoard(roomId: roomId, seatCapacity: seats),
+                            const SizedBox(height: 12),
+                            _glassPanel(child: RoomAudioPanel(roomId: roomId)),
+                            const SizedBox(height: 12),
+                            _glassPanel(child: RoomChatPanel(roomId: roomId)),
+                            const SizedBox(height: 12),
+                            _glassPanel(child: RoomGiftPanel(roomId: roomId)),
+                            const SizedBox(height: 12),
+                            _glassPanel(child: RoomPkPanel(roomId: roomId)),
+                            const SizedBox(height: 12),
+                            _glassPanel(child: RoomManagementPanel(roomId: roomId)),
+                            const SizedBox(height: 12),
+                            _glassPanel(child: RoomModeratorsPanel(roomId: roomId)),
+                          ],
+                        ),
+                ),
+              ],
             ),
           ),
         ],
       ),
     );
   }
+
+  Widget _glassPanel({required Widget child}) => Container(
+    padding: const EdgeInsets.all(12),
+    decoration: BoxDecoration(
+      color: const Color(0x99271E15),
+      borderRadius: BorderRadius.circular(18),
+      border: Border.all(color: const Color(0x44E7C58C)),
+    ),
+    child: child,
+  );
 }
 
 class RoomSeatBoard extends StatefulWidget {
@@ -548,11 +608,24 @@ class _RoomGiftPanelState extends State<RoomGiftPanel> {
                     ),
                     child: Column(
                       children: [
-                        const Icon(
-                          Icons.card_giftcard,
-                          color: Color(0xFFF1D9A7),
-                          size: 26,
-                        ),
+                        (gift['image_url']?.toString().isNotEmpty == true ||
+                                gift['icon_url']?.toString().isNotEmpty == true)
+                            ? Image.network(
+                                (gift['image_url'] ?? gift['icon_url']).toString(),
+                                width: 42,
+                                height: 42,
+                                fit: BoxFit.contain,
+                                errorBuilder: (_, __, ___) => const Icon(
+                                  Icons.card_giftcard,
+                                  color: Color(0xFFF1D9A7),
+                                  size: 30,
+                                ),
+                              )
+                            : const Icon(
+                                Icons.card_giftcard,
+                                color: Color(0xFFF1D9A7),
+                                size: 30,
+                              ),
                         const SizedBox(height: 6),
                         Text(
                           name,
@@ -1057,7 +1130,7 @@ class _RoomChatPanelState extends State<RoomChatPanel> {
                   hintText: 'اكتب رسالة...',
                   counterText: '',
                   filled: true,
-                  fillColor: const Color(0xFF30251C),
+                  fillColor: const Color(0x88271E15),
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(14),
                     borderSide: BorderSide.none,
