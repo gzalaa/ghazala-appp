@@ -60,3 +60,10 @@ Rules:
 ### Live audio boundary
 - The Flutter mobile client currently has no LiveKit dependency, token acquisition flow, or audio publishing/subscription implementation. Room seats and their mute flags are room-state data only; they do not provide live audio.
 - Do not add a paid media provider or server credentials without explicit provider/setup approval. Keep the final multi-device audio test for after domain deployment.
+
+
+### Room gift flow
+- Gift cards load active catalog entries and their coin prices. Tap a gift to choose a recipient (room owner or seated member) and quantity, then submit through `ghazala_send_gift` with an idempotency key.
+- Wallet deductions, gift event insertion, recipient notifications, revenue allocation, sender EXP, and PK support are handled by existing database functions/triggers. The client does not directly mutate wallet or gift-event tables.
+- The realtime room history is read through existing `gift_events` RLS and publication. It is limited to the latest 30 entries in the UI.
+- Animation playback is not wired; only the catalog name and price are shown until a supported asset source is confirmed.
