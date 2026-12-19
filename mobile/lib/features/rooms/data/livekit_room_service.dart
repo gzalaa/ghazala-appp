@@ -79,11 +79,7 @@ class GhazalaLiveKitRoomService {
           params: {'p_room_id': roomId, 'p_muted': false},
         );
         try {
-          final localParticipant = room.localParticipant;
-          if (localParticipant == null) {
-            throw StateError('local_participant_unavailable');
-          }
-          await localParticipant.setMicrophoneEnabled(true);
+          await room.localParticipant.setMicrophoneEnabled(true);
           _microphoneEnabled = true;
         } catch (_) {
           await _client.rpc(
@@ -118,11 +114,7 @@ class GhazalaLiveKitRoomService {
       params: {'p_room_id': roomId, 'p_muted': !enabled},
     );
     try {
-      final localParticipant = room.localParticipant;
-      if (localParticipant == null) {
-        throw StateError('local_participant_unavailable');
-      }
-      await localParticipant.setMicrophoneEnabled(enabled);
+      await room.localParticipant.setMicrophoneEnabled(enabled);
       _microphoneEnabled = enabled;
     } catch (_) {
       if (enabled) {
@@ -163,16 +155,13 @@ class GhazalaLiveKitRoomService {
 
     if (listener != null) {
       try {
-        await listener.dispose();
+        listener.dispose();
       } catch (_) {}
     }
     if (room != null) {
-      final localParticipant = room.localParticipant;
-      if (localParticipant != null) {
-        try {
-          await localParticipant.setMicrophoneEnabled(false);
-        } catch (_) {}
-      }
+      try {
+        await room.localParticipant.setMicrophoneEnabled(false);
+      } catch (_) {}
       try {
         await room.disconnect();
       } catch (_) {}
