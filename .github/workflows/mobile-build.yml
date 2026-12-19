@@ -1,0 +1,110 @@
+name: GHAZALA mobile builds
+
+on:
+  push:
+    branches:
+      - architecture/modular-foundation
+    paths:
+      - "mobile/**"
+      - ".github/workflows/mobile-build.yml"
+  pull_request:
+    branches:
+      - architecture/modular-foundation
+    paths:
+      - "mobile/**"
+      - ".github/workflows/mobile-build.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  android:
+    name: Android debug APK
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: "3.38.5"
+          channel: stable
+          cache: true
+
+      - name: Generate missing Android and iOS project scaffolds
+        working-directory: mobile
+        run: flutter create --platforms=android,ios --org com.ghazala --project-name app .
+
+      - name: Resolve Flutter packages
+        working-directory: mobile
+        run: flutter pub get
+
+      - name: Analyze Dart sources
+        working-directory: mobile
+        run: flutter analyze --no-pub
+
+      - name: Build Android debug APK
+        working-directory: mobile
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+        run: |
+          flutter build apk --debug \
+            --dart-define=SUPABASE_URL="$SUPABASE_URL" \
+            --dart-define=SUPABASE_ANON_KEY="$SUPABASE_ANON_KEY"
+
+      - name: Upload Android APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: ghazala-android-debug-apk
+          path: mobile/build/app/outputs/flutter-apk/app-debug.apk
+          if-no-files-found: error
+          retention-days: 14
+
+  ios:
+    name: iOS Simulator app
+    runs-on: macos-15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: "3.38.5"
+          channel: stable
+          cache: true
+
+      - name: Generate missing Android and iOS project scaffolds
+        working-directory: mobile
+        run: flutter create --platforms=android,ios --org com.ghazala --project-name app .
+
+      - name: Resolve Flutter packages
+        working-directory: mobile
+        run: flutter pub get
+
+      - name: Build iOS Simulator app
+        working-directory: mobile
+        run: flutter build ios --simulator --no-codesign
+
+      - name: Package iOS Simulator app
+        working-directory: mobile
+        run: |
+          cd build/ios/iphonesimulator
+          /usr/bin/zip -r "$GITHUB_WORKSPACE/Ghazala-iOS-Simulator.zip" Runner.app
+
+      - name: Upload iOS Simulator app
+        uses: actions/upload-artifact@v4
+        with:
+          name: ghazala-ios-simulator-app
+          path: Ghazala-iOS-Simulator.zip
+          if-no-files-found: error
+          retention-days: 14
