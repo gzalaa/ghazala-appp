@@ -1,7 +1,7 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-/// Read-only data access for public voice-room discovery and room occupancy.
-/// Authorization remains enforced by the signed-in Supabase client and RLS.
+/// Data access and RPC wrappers for discovery, occupancy, chat, and room tools.
+/// Mutations use server RPCs; authorization remains enforced by Supabase.
 class RoomRepository {
   final SupabaseClient _client;
 
