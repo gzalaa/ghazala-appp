@@ -495,25 +495,246 @@ class _RoomCard extends StatelessWidget {
 class RoomInfoScreen extends StatelessWidget {
   final Map<String, dynamic> room;
   const RoomInfoScreen({super.key, required this.room});
+
   @override
   Widget build(BuildContext context) {
     final url = room['room_image_url']?.toString() ?? '';
-    return Scaffold(appBar: AppBar(title: const Text('تفاصيل الغرفة')),
-      body: ListView(padding: const EdgeInsets.all(18), children: [
-        ClipRRect(borderRadius: BorderRadius.circular(20), child: SizedBox(height: 210,
-          child: url.isEmpty ? const ColoredBox(color: Color(0xFF352A42), child: Icon(Icons.graphic_eq, size: 70))
-            : Image.network(url, fit: BoxFit.cover, errorBuilder: (_, __, ___) =>
-                const ColoredBox(color: Color(0xFF352A42), child: Icon(Icons.graphic_eq, size: 70))))),
-        const SizedBox(height: 18),
-        Text((room['title'] ?? 'غرفة صوتية').toString(), style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold)),
-        const SizedBox(height: 8),
-        Text((room['description'] ?? 'لا يوجد وصف للغرفة.').toString(), style: const TextStyle(color: Colors.white70, height: 1.6)),
-        ListTile(leading: const Icon(Icons.confirmation_number_outlined), title: const Text('رقم الغرفة'), subtitle: Text((room['room_code'] ?? '—').toString())),
-        ListTile(leading: const Icon(Icons.event_seat_outlined), title: const Text('سعة المقاعد'), subtitle: Text('${room['max_seats'] ?? 0} مقعد')),
-        const Padding(padding: EdgeInsets.all(12), child: Text(
-          'صفحة تفاصيل الغرفة جاهزة. ربط الانضمام الصوتي المباشر سيأتي بعد استكمال مسار الدخول والصلاحيات.',
-          style: TextStyle(color: Colors.white60, height: 1.6))),
-      ]));
+    final roomId = room['id']?.toString() ?? '';
+    final maxSeats = (room['max_seats'] as num?)?.toInt() ?? 0;
+    return Scaffold(
+      appBar: AppBar(title: const Text('الغرفة الصوتية')),
+      body: ListView(
+        padding: const EdgeInsets.all(18),
+        children: [
+          ClipRRect(
+            borderRadius: BorderRadius.circular(20),
+            child: SizedBox(
+              height: 210,
+              child: url.isEmpty
+                  ? const ColoredBox(
+                      color: Color(0xFF352A42),
+                      child: Icon(Icons.graphic_eq, size: 70),
+                    )
+                  : Image.network(
+                      url,
+                      fit: BoxFit.cover,
+                      errorBuilder: (_, __, ___) => const ColoredBox(
+                        color: Color(0xFF352A42),
+                        child: Icon(Icons.graphic_eq, size: 70),
+                      ),
+                    ),
+            ),
+          ),
+          const SizedBox(height: 18),
+          Text(
+            (room['title'] ?? 'غرفة صوتية').toString(),
+            style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            (room['description'] ?? 'لا يوجد وصف للغرفة.').toString(),
+            style: const TextStyle(color: Colors.white70, height: 1.6),
+          ),
+          ListTile(
+            leading: const Icon(Icons.confirmation_number_outlined),
+            title: const Text('رقم الغرفة'),
+            subtitle: Text((room['room_code'] ?? '—').toString()),
+          ),
+          ListTile(
+            leading: const Icon(Icons.event_seat_outlined),
+            title: const Text('سعة المقاعد'),
+            subtitle: Text('$maxSeats مقعد'),
+          ),
+          const SizedBox(height: 8),
+          const Text(
+            'المقاعد والحضور',
+            style: TextStyle(fontSize: 19, fontWeight: FontWeight.bold),
+          ),
+          const SizedBox(height: 10),
+          if (roomId.isNotEmpty)
+            RoomSeatBoard(roomId: roomId, seatCapacity: maxSeats)
+          else
+            const Text('معرّف الغرفة غير متاح لعرض المقاعد.'),
+          const Padding(
+            padding: EdgeInsets.only(top: 16),
+            child: Text(
+              'تحديث المقاعد مباشر من قاعدة البيانات. الانضمام الصوتي وأدوات الغرفة ستُربط بمسارات الصلاحيات المعتمدة قبل تفعيلها.',
+              style: TextStyle(color: Colors.white60, height: 1.6),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class RoomSeatBoard extends StatefulWidget {
+  final String roomId;
+  final int seatCapacity;
+
+  const RoomSeatBoard({
+    super.key,
+    required this.roomId,
+    required this.seatCapacity,
+  });
+
+  @override
+  State<RoomSeatBoard> createState() => _RoomSeatBoardState();
+}
+
+class _RoomSeatBoardState extends State<RoomSeatBoard> {
+  late final Stream<List<Map<String, dynamic>>> _seatStream;
+
+  @override
+  void initState() {
+    super.initState();
+    _seatStream = Supabase.instance.client
+        .from('room_seats')
+        .stream(primaryKey: ['room_id', 'seat_no'])
+        .eq('room_id', widget.roomId);
+  }
+
+  Future<Map<String, Map<String, dynamic>>> _loadSeatProfiles(
+    List<Map<String, dynamic>> seats,
+  ) async {
+    final ids = seats
+        .map((seat) => seat['user_id']?.toString() ?? '')
+        .where((id) => id.isNotEmpty)
+        .toSet()
+        .toList();
+    if (ids.isEmpty) return {};
+    final rows = await Supabase.instance.client
+        .from('profiles')
+        .select('id,display_name,avatar_url,vip_level')
+        .inFilter('id', ids);
+    return {
+      for (final row in rows)
+        (row['id'] ?? '').toString(): Map<String, dynamic>.from(row as Map),
+    };
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return StreamBuilder<List<Map<String, dynamic>>>(
+      stream: _seatStream,
+      builder: (context, snapshot) {
+        if (snapshot.hasError) {
+          return const Text(
+            'تعذر تحميل المقاعد حاليًا.',
+            style: TextStyle(color: Colors.white70),
+          );
+        }
+        if (!snapshot.hasData) {
+          return const Center(
+            child: Padding(
+              padding: EdgeInsets.all(18),
+              child: CircularProgressIndicator(),
+            ),
+          );
+        }
+        final seats = snapshot.data!;
+        final profilesFuture = _loadSeatProfiles(seats);
+        return FutureBuilder<Map<String, Map<String, dynamic>>>(
+          future: profilesFuture,
+          builder: (context, profilesSnapshot) {
+            if (profilesSnapshot.hasError) {
+              return const Text(
+                'تعذر تحميل بيانات أصحاب المقاعد.',
+                style: TextStyle(color: Colors.white70),
+              );
+            }
+            if (!profilesSnapshot.hasData) {
+              return const Center(child: CircularProgressIndicator());
+            }
+            final profiles = profilesSnapshot.data!;
+            final byNumber = <int, Map<String, dynamic>>{
+              for (final seat in seats)
+                (seat['seat_no'] as num).toInt(): seat,
+            };
+            final count = widget.seatCapacity.clamp(0, 30);
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  '${seats.where((seat) => seat['user_id'] != null).length} / $count مشغول',
+                  style: const TextStyle(color: Colors.white70),
+                ),
+                const SizedBox(height: 10),
+                GridView.builder(
+                  shrinkWrap: true,
+                  physics: const NeverScrollableScrollPhysics(),
+                  itemCount: count,
+                  gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                    crossAxisCount: 4,
+                    mainAxisSpacing: 9,
+                    crossAxisSpacing: 9,
+                    childAspectRatio: 0.92,
+                  ),
+                  itemBuilder: (context, index) {
+                    final seat = byNumber[index + 1];
+                    final userId = seat?['user_id']?.toString();
+                    final profile = userId == null ? null : profiles[userId];
+                    final name = profile?['display_name']?.toString() ?? 'مقعد فارغ';
+                    final avatar = profile?['avatar_url']?.toString() ?? '';
+                    final vip = (profile?['vip_level'] as num?)?.toInt() ?? 0;
+                    final occupied = userId != null;
+                    final muted = seat?['is_muted'] == true;
+                    final locked = seat?['is_locked'] == true;
+                    return Container(
+                      padding: const EdgeInsets.all(7),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFF231D2D),
+                        borderRadius: BorderRadius.circular(14),
+                        border: Border.all(
+                          color: occupied
+                              ? const Color(0xFFB78BFF)
+                              : Colors.white12,
+                        ),
+                      ),
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          CircleAvatar(
+                            radius: 22,
+                            backgroundImage: avatar.isEmpty
+                                ? null
+                                : NetworkImage(avatar),
+                            child: avatar.isEmpty
+                                ? Icon(
+                                    locked
+                                        ? Icons.lock_outline
+                                        : Icons.person_outline,
+                                  )
+                                : null,
+                          ),
+                          const SizedBox(height: 5),
+                          Text(
+                            name,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(fontSize: 10),
+                          ),
+                          if (vip > 0)
+                            Text(
+                              'VIP $vip',
+                              style: const TextStyle(
+                                fontSize: 9,
+                                color: Color(0xFFE4C7FF),
+                              ),
+                            ),
+                          if (occupied && muted)
+                            const Icon(Icons.mic_off, size: 13),
+                        ],
+                      ),
+                    );
+                  },
+                ),
+              ],
+            );
+          },
+        );
+      },
+    );
   }
 }
 
