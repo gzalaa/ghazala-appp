@@ -74,7 +74,7 @@ async function load(){
   supabase.from("family_members").select("family_id,member_role,joined_at").eq("user_id",currentUser.id),
   supabase.from("family_requests").select("id,name,status,created_at,admin_note").eq("requester_id",currentUser.id).order("created_at",{ascending:false}).limit(5),
   supabase.from("families").select("id,name,description,owner_id,created_at").eq("status","active").order("created_at",{ascending:false}).limit(60),
-  supabase.from("family_join_requests").select("id,family_id,requester_id,status,created_at").order("created_at",{ascending:false}).limit(100)
+  supabase.from("family_join_requests").select("id,family_id,requester_id,status,created_at").eq("status","pending").order("created_at",{ascending:false}).limit(100)
  ]);
  if(memberError)throw memberError;if(requestError)throw requestError;if(familyError)throw familyError;if(joinError)throw joinError;
  const member=members?.[0];currentMembership=member||null;activeFamilies=families||[];ownJoinRequests=(joinRequests||[]).filter(r=>r.requester_id===currentUser.id);
@@ -100,7 +100,7 @@ $("sendRequest").addEventListener("click",async()=>{
  $("familyName").value="";$("familyDescription").value="";
  await load();
 });
-$("familyDirectory").addEventListener("click",async e=>{
+document.addEventListener("click",async e=>{
  const join=e.target.closest("[data-join-family]");
  const review=e.target.closest("[data-review-join]");
  if(join){
