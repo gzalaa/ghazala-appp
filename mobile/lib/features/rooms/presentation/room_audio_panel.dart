@@ -90,7 +90,7 @@ class _RoomAudioPanelState extends State<RoomAudioPanel> {
         _canPublish = canPublish;
         _microphoneEnabled = _audio.microphoneEnabled;
         _status = canPublish
-            ? 'متصل — الميكروفون يعمل'
+            ? 'متصل — الميكروفون مكتوم حتى تختار تشغيله'
             : 'متصل للاستماع — احجز مقعدًا للتحدث';
       });
     } catch (error) {
