@@ -325,14 +325,234 @@ class RoomInfoScreen extends StatelessWidget {
   }
 }
 
-class AccountScreen extends StatelessWidget {
+class ProfileCosmeticsPayload {
+  final String userId;
+  final String displayName;
+  final String userCodeId;
+  final String? country;
+  final int followersCount;
+  final String bio;
+  final String? gender;
+  final int? age;
+  final int vipLevel;
+  final int? nobleLevel;
+  final bool isHost;
+  final String? frameUrl;
+  final String? profileBgUrl;
+  final String? activeTitleLabel;
+  final List<String> badgesShowcase;
+  final List<Map<String, dynamic>> giftWall;
+  final String? relationship;
+  final String? avatarUrl;
+  final int coinBalance;
+  final num hostEarningsEgp;
+  final int vipXp;
+  final DateTime? vipExpiresAt;
+
+  const ProfileCosmeticsPayload({
+    required this.userId,
+    required this.displayName,
+    required this.userCodeId,
+    required this.country,
+    required this.followersCount,
+    required this.bio,
+    required this.gender,
+    required this.age,
+    required this.vipLevel,
+    required this.nobleLevel,
+    required this.isHost,
+    required this.frameUrl,
+    required this.profileBgUrl,
+    required this.activeTitleLabel,
+    required this.badgesShowcase,
+    required this.giftWall,
+    required this.relationship,
+    required this.avatarUrl,
+    required this.coinBalance,
+    required this.hostEarningsEgp,
+    required this.vipXp,
+    required this.vipExpiresAt,
+  });
+}
+
+class AccountScreen extends StatefulWidget {
   const AccountScreen({super.key});
   @override
-  Widget build(BuildContext context) {
-    final user = Supabase.instance.client.auth.currentUser;
-    return Center(child: Text('حساب غزالة\n${user?.email ?? ''}',
-      textAlign: TextAlign.center, style: const TextStyle(fontSize: 18, height: 1.8)));
+  State<AccountScreen> createState() => _AccountScreenState();
+}
+
+class _AccountScreenState extends State<AccountScreen> {
+  ProfileCosmeticsPayload? payload;
+  bool loading = true;
+  String? error;
+
+  @override
+  void initState() {
+    super.initState();
+    loadProfile();
   }
+
+  Future<void> loadProfile() async {
+    setState(() { loading = true; error = null; });
+    try {
+      final client = Supabase.instance.client;
+      final user = client.auth.currentUser;
+      if (user == null) throw Exception('سجّل الدخول لعرض حسابك.');
+      final profileRaw = await client.from('profiles')
+        .select('id,display_name,account_code,country_code,bio,avatar_url,role,exp,level,is_verified')
+        .eq('id', user.id).single();
+      final profile = Map<String, dynamic>.from(profileRaw as Map);
+      final summaryRaw = await client.rpc('ghazala_public_profile_summary',
+        params: {'p_target_user_id': user.id});
+      final summary = Map<String, dynamic>.from(summaryRaw as Map);
+      final vipRaw = await client.from('user_vip_state')
+        .select('current_level,vip_xp,cycle_expires_at')
+        .eq('user_id', user.id).maybeSingle();
+      final vip = vipRaw == null ? <String, dynamic>{} : Map<String, dynamic>.from(vipRaw as Map);
+      final walletRaw = await client.from('wallets')
+        .select('coin_balance,earnings_balance_egp')
+        .eq('user_id', user.id).maybeSingle();
+      final wallet = walletRaw == null ? <String, dynamic>{} : Map<String, dynamic>.from(walletRaw as Map);
+      final equippedRaw = await client.rpc('ghazala_get_my_equipped_cosmetics');
+      final equipped = (equippedRaw as List)
+        .map((e) => Map<String, dynamic>.from(e as Map)).toList();
+      final frame = equipped.where((e) => e['item_type'] == 'frame').firstOrNull;
+      final giftsRaw = await client.from('gift_events')
+        .select('gift_id,quantity,total_coins,created_at')
+        .eq('recipient_id', user.id)
+        .order('created_at', ascending: false).limit(6);
+      final gifts = (giftsRaw as List)
+        .map((e) => Map<String, dynamic>.from(e as Map)).toList();
+      final level = (summary['vip_level'] ?? vip['current_level'] ?? 0) as num;
+      final badges = <String>[
+        if (level > 0) 'VIP ${level.toInt()}',
+        if (profile['is_verified'] == true) 'موثّق',
+        if (summary['is_host'] == true) 'HOST',
+      ];
+      final titleCode = summary['vip_title_code']?.toString();
+      final achievement = (summary['achievements'] as List?)?.cast<Map>()
+        .where((e) => e['title_ar'] != null).firstOrNull;
+      payload = ProfileCosmeticsPayload(
+        userId: user.id,
+        displayName: (profile['display_name'] ?? 'عضو غزالة').toString(),
+        userCodeId: (profile['account_code'] ?? user.id.substring(0, 8)).toString(),
+        country: profile['country_code']?.toString(),
+        followersCount: (summary['followers_count'] as num?)?.toInt() ?? 0,
+        bio: (profile['bio'] ?? '').toString(),
+        gender: null,
+        age: null,
+        vipLevel: level.toInt(),
+        nobleLevel: null,
+        isHost: summary['is_host'] == true,
+        frameUrl: frame?['asset_url']?.toString(),
+        profileBgUrl: null,
+        activeTitleLabel: titleCode == null ? achievement?['title_ar']?.toString() : 'لقب VIP ${level.toInt()}',
+        badgesShowcase: badges,
+        giftWall: gifts,
+        relationship: null,
+        avatarUrl: profile['avatar_url']?.toString(),
+        coinBalance: (wallet['coin_balance'] as num?)?.toInt() ?? 0,
+        hostEarningsEgp: (wallet['earnings_balance_egp'] as num?) ?? 0,
+        vipXp: (vip['vip_xp'] as num?)?.toInt() ?? 0,
+        vipExpiresAt: DateTime.tryParse(vip['cycle_expires_at']?.toString() ?? ''),
+      );
+    } catch (e) {
+      error = e.toString().replaceFirst('Exception: ', '');
+    } finally {
+      if (mounted) setState(() => loading = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final p = payload;
+    return RefreshIndicator(
+      onRefresh: loadProfile,
+      child: ListView(
+        padding: const EdgeInsets.all(16),
+        children: [
+          if (loading) const Padding(
+            padding: EdgeInsets.all(30), child: Center(child: CircularProgressIndicator())),
+          if (!loading && error != null) Center(child: Column(children: [
+            Text(error!, textAlign: TextAlign.center),
+            TextButton(onPressed: loadProfile, child: const Text('إعادة المحاولة')),
+          ])),
+          if (!loading && p != null) ...[
+            Container(
+              padding: const EdgeInsets.all(20),
+              decoration: BoxDecoration(
+                gradient: const LinearGradient(colors: [Color(0xFF49315F), Color(0xFF231D2D)]),
+                borderRadius: BorderRadius.circular(22),
+              ),
+              child: Column(children: [
+                CircleAvatar(
+                  radius: 42,
+                  backgroundImage: p.avatarUrl == null ? null : NetworkImage(p.avatarUrl!),
+                  child: p.avatarUrl == null ? const Icon(Icons.person, size: 42) : null,
+                ),
+                if (p.frameUrl != null && p.frameUrl!.isNotEmpty) ...[
+                  const SizedBox(height: 6),
+                  Text('إطار مفعّل', style: TextStyle(color: Theme.of(context).colorScheme.secondary)),
+                ],
+                const SizedBox(height: 12),
+                Text(p.displayName, style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold)),
+                Text('ID: ${p.userCodeId}', style: const TextStyle(color: Colors.white70)),
+                if (p.badgesShowcase.isNotEmpty) ...[
+                  const SizedBox(height: 10),
+                  Wrap(spacing: 7, runSpacing: 7, alignment: WrapAlignment.center,
+                    children: p.badgesShowcase.map((b) => Chip(label: Text(b))).toList()),
+                ],
+                if ((p.activeTitleLabel ?? '').isNotEmpty)
+                  Padding(padding: const EdgeInsets.only(top: 5),
+                    child: Text(p.activeTitleLabel!, style: const TextStyle(color: Color(0xFFE4C7FF)))),
+                if (p.bio.isNotEmpty) Padding(
+                  padding: const EdgeInsets.only(top: 10),
+                  child: Text(p.bio, textAlign: TextAlign.center,
+                    style: const TextStyle(color: Colors.white70, height: 1.6))),
+              ]),
+            ),
+            const SizedBox(height: 12),
+            _AccountInfoCard(title: 'إحصائيات الحساب', rows: [
+              'المتابعون: ${p.followersCount}',
+              'الدولة: ${p.country ?? 'غير محددة'}',
+              'مستوى VIP: ${p.vipLevel}',
+              'رصيد VIP XP: ${p.vipXp}',
+              'موعد انتهاء VIP: ${p.vipExpiresAt?.toLocal().toString().split('.').first ?? 'غير مفعّل'}',
+            ]),
+            _AccountInfoCard(title: 'المحفظة', rows: [
+              'الكوينز: ${p.coinBalance}',
+              'أرباح المضيف: ${p.hostEarningsEgp.toString()} ج.م',
+            ]),
+            _AccountInfoCard(title: 'حائط الهدايا', rows: p.giftWall.isEmpty
+              ? ['لا توجد هدايا مستلمة بعد.']
+              : p.giftWall.map((g) => 'هدية × ${g['quantity']} · ${g['total_coins']} كوينز').toList()),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _AccountInfoCard extends StatelessWidget {
+  final String title;
+  final List<String> rows;
+  const _AccountInfoCard({required this.title, required this.rows});
+  @override
+  Widget build(BuildContext context) => Card(
+    color: const Color(0xFF231D2D),
+    margin: const EdgeInsets.only(top: 12),
+    child: Padding(
+      padding: const EdgeInsets.all(16),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Text(title, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.bold)),
+        const SizedBox(height: 8),
+        ...rows.map((row) => Padding(
+          padding: const EdgeInsets.symmetric(vertical: 5),
+          child: Text(row, style: const TextStyle(color: Colors.white70)),
+        )),
+      ]),
+    ),
+  );
 }
 
 class BagScreen extends StatefulWidget {
