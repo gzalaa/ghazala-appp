@@ -46,7 +46,7 @@ async function loadSessions(){
  const rows=data||[];
  $("liveList").innerHTML=rows.length?rows.map(s=>{
   const own=s.host_id===user?.id,live=s.status==="live";
-  return '<article class="session"><div class="session-art">'+(s.cover_url?'<img src="'+esc(s.cover_url)+'" alt="">':'📡')+'</div><div class="session-info"><b>'+esc(s.title)+'</b><small>'+esc(s.profiles?.display_name||"مضيف غزالة")+' • '+(live?'مباشر الآن':'جلسة جاهزة')+'</small></div><div class="session-actions">'+(live?'<button class="btn primary" data-watch="'+s.id+'">مشاهدة LIVE</button>':own?'<button class="btn primary" data-start="'+s.id+'">ابدأ البث</button>':'')+(own&&live?'<button class="btn danger" data-end="'+s.id+'">إنهاء</button>':'')+'</div></article>';
+  return '<article class="session"><div class="session-art">'+(s.cover_url?'<img src="'+esc(s.cover_url)+'" alt="">':'📡')+'</div><div class="session-info"><b>'+esc(s.title)+'</b><small>'+esc(s.profiles?.display_name||"مضيف غزالة")+' • '+(live?'مباشر الآن':'جلسة جاهزة')+' • متصلون: '+Number(s.viewer_count||0)+'</small></div><div class="session-actions">'+(live?'<button class="btn primary" data-watch="'+s.id+'">مشاهدة LIVE</button>':own?'<button class="btn primary" data-start="'+s.id+'">ابدأ البث</button>':'')+(own&&live?'<button class="btn danger" data-end="'+s.id+'">إنهاء</button>':'')+'</div></article>';
  }).join(""):'<div class="empty">لا يوجد بث مباشر حاليًا. أنشئ أول جلسة LIVE.</div>';
  $("liveList").querySelectorAll("[data-watch]").forEach(b=>b.onclick=()=>connectLive(b.dataset.watch,false));
  $("liveList").querySelectorAll("[data-start]").forEach(b=>b.onclick=()=>connectLive(b.dataset.start,true));
