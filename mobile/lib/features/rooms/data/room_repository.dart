@@ -51,4 +51,111 @@ class RoomRepository {
         (row['id'] ?? '').toString(): Map<String, dynamic>.from(row as Map),
     };
   }
+
+  /// Claims an available public room seat. The database enforces account,
+  /// room visibility, block, occupancy, and lock checks.
+  Future<int> claimRoomSeat(String roomId, int seatNo) async {
+    final result = await _client.rpc(
+      'ghazala_claim_room_seat',
+      params: {'p_room_id': roomId, 'p_seat_no': seatNo},
+    );
+    return (result as num).toInt();
+  }
+
+  /// Claims a seat in a password-protected room; password validation stays
+  /// inside the SECURITY DEFINER database function.
+  Future<int> claimRoomSeatWithPassword(
+    String roomId,
+    int seatNo,
+    String? password,
+  ) async {
+    final result = await _client.rpc(
+      'ghazala_claim_room_seat_with_password',
+      params: {
+        'p_room_id': roomId,
+        'p_seat_no': seatNo,
+        'p_password': password,
+      },
+    );
+    return (result as num).toInt();
+  }
+
+  Future<bool> leaveRoomSeat(String roomId) async {
+    final result = await _client.rpc(
+      'ghazala_leave_room_seat',
+      params: {'p_room_id': roomId},
+    );
+    return result == true;
+  }
+
+  Future<bool> setMyRoomMicState(String roomId, {required bool muted}) async {
+    final result = await _client.rpc(
+      'ghazala_set_my_room_mic_state',
+      params: {'p_room_id': roomId, 'p_muted': muted},
+    );
+    return result == true;
+  }
+
+  /// This RPC is owner-only. Moderators cannot use it to lock another seat.
+  Future<bool> setRoomSeatControls(
+    String roomId,
+    int seatNo, {
+    required bool muted,
+    required bool locked,
+  }) async {
+    final result = await _client.rpc(
+      'ghazala_set_room_seat_controls',
+      params: {
+        'p_room_id': roomId,
+        'p_seat_no': seatNo,
+        'p_is_muted': muted,
+        'p_is_locked': locked,
+      },
+    );
+    return result == true;
+  }
+
+  Future<String> sendRoomMessage(String roomId, String body) async {
+    final result = await _client.rpc(
+      'ghazala_send_room_message',
+      params: {'p_room_id': roomId, 'p_body': body},
+    );
+    return result.toString();
+  }
+
+  Future<int> clearRoomChat(String roomId) async {
+    final result = await _client.rpc(
+      'ghazala_clear_room_chat',
+      params: {'p_room_id': roomId},
+    );
+    return (result as num).toInt();
+  }
+
+  Future<bool> kickRoomMember(String roomId, String targetUserId) async {
+    final result = await _client.rpc(
+      'ghazala_room_moderator_kick',
+      params: {
+        'p_room_id': roomId,
+        'p_target_user_id': targetUserId,
+      },
+    );
+    return result == true;
+  }
+
+  Future<bool> setRoomPassword(String roomId, String? password) async {
+    final result = await _client.rpc(
+      'ghazala_set_room_password',
+      params: {'p_room_id': roomId, 'p_password': password},
+    );
+    return result == true;
+  }
+
+  Future<int> setRoomSeatCapacity(String roomId, int maxSeats) async {
+    final result = await _client.rpc(
+      'ghazala_set_room_seat_capacity',
+      params: {'p_room_id': roomId, 'p_max_seats': maxSeats},
+    );
+    return (result as num).toInt();
+  }
+
 }
