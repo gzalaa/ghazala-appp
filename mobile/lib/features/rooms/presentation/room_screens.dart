@@ -3,6 +3,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import '../data/room_repository.dart';
+import 'room_audio_panel.dart';
 
 class RoomInfoScreen extends StatelessWidget {
   final Map<String, dynamic> room;
@@ -69,6 +70,8 @@ class RoomInfoScreen extends StatelessWidget {
             const Text('معرّف الغرفة غير متاح لعرض المقاعد.'),
           if (roomId.isNotEmpty) ...[
             const SizedBox(height: 18),
+            RoomAudioPanel(roomId: roomId),
+            const SizedBox(height: 18),
             RoomGiftPanel(roomId: roomId),
             const SizedBox(height: 18),
             RoomPkPanel(roomId: roomId),
@@ -87,7 +90,7 @@ class RoomInfoScreen extends StatelessWidget {
           const Padding(
             padding: EdgeInsets.only(top: 16),
             child: Text(
-              'تحديث المقاعد مباشر من قاعدة البيانات. الانضمام الصوتي وأدوات الغرفة ستُربط بمسارات الصلاحيات المعتمدة قبل تفعيلها.',
+              'الاتصال الصوتي يعمل عبر LiveKit، وصلاحية التحدث تُراجع من الخادم قبل نشر الميكروفون.',
               style: TextStyle(color: Colors.white60, height: 1.6),
             ),
           ),
