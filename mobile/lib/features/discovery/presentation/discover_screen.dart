@@ -41,10 +41,10 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
         Container(
           padding: const EdgeInsets.all(18),
           decoration: BoxDecoration(
-            gradient: const LinearGradient(colors: [Color(0xFF49315F), Color(0xFF231D2D)]),
+            gradient: const LinearGradient(colors: [Color(0xFF8A6847), Color(0xFF30251C)]),
             borderRadius: BorderRadius.circular(22)),
           child: const Row(children: [
-            Icon(Icons.graphic_eq_rounded, size: 38, color: Color(0xFFE4C7FF)),
+            Icon(Icons.graphic_eq_rounded, size: 38, color: Color(0xFFE7C58C)),
             SizedBox(width: 14),
             Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text('الغرف الصوتية', style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold)),
@@ -59,7 +59,7 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
             prefixIcon: const Icon(Icons.search),
             suffixIcon: search.text.isEmpty ? null : IconButton(
               onPressed: () { search.clear(); setState(() {}); }, icon: const Icon(Icons.close)),
-            filled: true, fillColor: const Color(0xFF231D2D),
+            filled: true, fillColor: const Color(0xFF30251C),
             border: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: BorderSide.none))),
         const SizedBox(height: 14),
         SizedBox(
@@ -101,12 +101,12 @@ class _RoomCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final url = room['room_image_url']?.toString() ?? '';
     return Card(
-      color: const Color(0xFF231D2D), margin: const EdgeInsets.only(bottom: 12), clipBehavior: Clip.antiAlias,
+      color: const Color(0xFF30251C), margin: const EdgeInsets.only(bottom: 12), clipBehavior: Clip.antiAlias,
       child: InkWell(onTap: onTap, child: Row(children: [
         SizedBox(width: 104, height: 112, child: url.isEmpty
-          ? const ColoredBox(color: Color(0xFF352A42), child: Icon(Icons.graphic_eq, size: 38, color: Color(0xFFE4C7FF)))
+          ? const ColoredBox(color: Color(0xFF403124), child: Icon(Icons.graphic_eq, size: 38, color: Color(0xFFE7C58C)))
           : Image.network(url, fit: BoxFit.cover, errorBuilder: (_, __, ___) =>
-              const ColoredBox(color: Color(0xFF352A42), child: Icon(Icons.graphic_eq, size: 38, color: Color(0xFFE4C7FF))))),
+              const ColoredBox(color: Color(0xFF403124), child: Icon(Icons.graphic_eq, size: 38, color: Color(0xFFE7C58C))))),
         Expanded(child: Padding(padding: const EdgeInsets.all(12), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text((room['title'] ?? 'غرفة صوتية').toString(), maxLines: 1, overflow: TextOverflow.ellipsis,
             style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
@@ -114,7 +114,7 @@ class _RoomCard extends StatelessWidget {
           Text((room['description'] ?? 'غرفة صوتية مباشرة').toString(), maxLines: 2, overflow: TextOverflow.ellipsis,
             style: const TextStyle(color: Colors.white70, fontSize: 12)),
           const SizedBox(height: 8),
-          Text('● مباشر • ${room['max_seats'] ?? 0} مقعد', style: const TextStyle(color: Color(0xFFD7B5FF), fontSize: 11)),
+          Text('● مباشر • ${room['max_seats'] ?? 0} مقعد', style: const TextStyle(color: Color(0xFFD6AD62), fontSize: 11)),
         ]))),
         const Padding(padding: EdgeInsets.all(12), child: Icon(Icons.arrow_forward_ios, size: 13, color: Colors.white60)),
       ])),
