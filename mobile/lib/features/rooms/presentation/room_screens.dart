@@ -614,23 +614,8 @@ class _RoomManagementPanelState extends State<RoomManagementPanel> {
     }
   }
 
-  Future<void> _toggleMyMic() async {
-    final userId = _repository.currentUserId;
-    if (userId == null) {
-      _notice('سجّل الدخول أولًا.');
-      return;
-    }
-    await _run(() async {
-      final seats = await _repository.fetchOccupiedRoomSeats(widget.roomId);
-      final own = seats.where((seat) => seat['user_id']?.toString() == userId);
-      if (own.isEmpty) throw StateError('room_seat_required');
-      final muted = own.first['is_muted'] == true;
-      await _repository.setMyRoomMicState(widget.roomId, muted: !muted);
-      _notice(muted ? 'تم إلغاء كتم حالة المايك.' : 'تم كتم حالة المايك.');
-    });
-  }
 
-  Future<void> _changeCapacity(int current) async {
+  Future<void> _changeCapacity(int current, {required bool allowThirty}) async {
     var selected = current;
     final result = await showDialog<int>(
       context: context,
@@ -639,7 +624,7 @@ class _RoomManagementPanelState extends State<RoomManagementPanel> {
         content: StatefulBuilder(
           builder: (context, setDialogState) => DropdownButtonFormField<int>(
             value: selected,
-            items: [2, 4, 6, 10, 20, 30]
+            items: [2, 4, 6, 10, 20, if (allowThirty) 30]
                 .map((value) => DropdownMenuItem(
                       value: value,
                       child: Text('$value مقعد'),
@@ -903,7 +888,10 @@ class _RoomManagementPanelState extends State<RoomManagementPanel> {
                     _actionButton(
                       'سعة الغرفة',
                       Icons.grid_view,
-                      () => _changeCapacity(data['max_seats'] as int),
+                      () => _changeCapacity(
+                        data['max_seats'] as int,
+                        allowThirty: data['is_super_admin'] == true,
+                      ),
                     ),
                   if (canLock)
                     _actionButton('كلمة المرور', Icons.lock, _changePassword),
