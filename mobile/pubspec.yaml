@@ -3,7 +3,9 @@ description: GHAZALA social voice app mobile client
 publish_to: "none"
 version: 1.0.0+1
 environment:
-  sdk: ">=3.3.0 <4.0.0"
+  # livekit_client 2.15.0 requires Dart 3.10+ and Flutter 3.38+.
+  sdk: ">=3.10.0 <4.0.0"
+  flutter: ">=3.38.0"
 dependencies:
   flutter:
     sdk: flutter
