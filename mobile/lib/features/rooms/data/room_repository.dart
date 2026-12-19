@@ -238,9 +238,20 @@ class RoomRepository {
         .select('user_id,can_mute_chat,can_kick_users,can_lock_room,can_change_background,can_clear_chat,appointed_at')
         .eq('room_id', roomId)
         .order('appointed_at');
-    return (rows as List)
+    final moderators = (rows as List)
         .map((row) => Map<String, dynamic>.from(row as Map))
         .toList();
+    final profiles = await fetchSeatProfiles(
+      moderators.map((row) => {'user_id': row['user_id']}).toList(),
+    );
+    return moderators.map((row) {
+      final profile = profiles[row['user_id'].toString()] ?? {};
+      return {
+        ...row,
+        'display_name': profile['display_name'] ?? 'عضو',
+        'avatar_url': profile['avatar_url'],
+      };
+    }).toList();
   }
 
   Future<List<Map<String, dynamic>>> fetchRoomModeratorCandidates(
