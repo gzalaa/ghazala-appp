@@ -86,3 +86,22 @@ Reference implementation entry points:
 - `api/media_stream_interface.h`: `AudioSourceInterface` and `AudioTrackSinkInterface::OnData`.
 
 The source patch itself is still not committed. This repository does not contain the upstream WebRTC checkout or a native Android build environment; generating a speculative C++ implementation without compiling it against the pinned revision would risk breaking the room audio stack.
+
+## Flutter WebRTC plugin integration point (v1.7.0)
+
+Inspection of the pinned `flutter_webrtc` v1.7.0 Android source confirms the Java-side integration boundary:
+
+- `FlutterWebRTCPlugin.sharedSingleton` exposes `getPeerConnectionFactory()` and `getLocalTrack(trackId)`.
+- `MethodCallHandlerImpl` owns the same `mFactory` used for PeerConnections and the synchronized `localTracks` registry.
+- `putLocalTrack(trackId, LocalTrack)` registers a track so Flutter's `getLocalTrack` lookup can resolve it.
+- The stock `audio/LocalAudioTrack` wrapper is specifically wired as a `JavaAudioDeviceModule.SamplesReadyCallback`; it mirrors microphone capture samples and must not be reused for the music source.
+
+Therefore the plugin fork must add a dedicated music-track wrapper/registration method, not route playback PCM through `JavaAudioDeviceModule` sample callbacks. The new wrapper must hold the native `org.webrtc.AudioTrack` created by the custom native source and be registered with `putLocalTrack`; LiveKit then resolves it through the existing Flutter WebRTC track lookup.
+
+The exact plugin files to patch in the fork are:
+- `FlutterWebRTCPlugin.java`: expose a narrow public method to create/register/dispose the dedicated music track.
+- `MethodCallHandlerImpl.java`: create the source/track using its existing `mFactory`; register and remove the wrapper under the existing `localTracks` lock.
+- A dedicated `audio/RoomMusicLocalTrack.java`: wrap the native track without implementing microphone sample callbacks.
+- Native JNI/C++ implementation in the rebuilt WebRTC Android artifact: accept 48 kHz mono PCM16 frames and feed the custom source.
+
+Do not modify the existing microphone `LocalAudioTrack`, its ADM callback, or LiveKit's microphone track. The room music track is independent and is only published after the server token grants `screenShareAudio`.
