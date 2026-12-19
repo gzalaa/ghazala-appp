@@ -22,6 +22,13 @@ Migration: `ghazala_video_rooms_and_fixed_pk_duration`
 
 The migration was applied and verified through database inspection. The feature flag remains disabled until explicit Super Admin activation.
 
+
+## Room moderator management
+- Flutter room UI now lets the room owner appoint up to 10 moderators from members currently seated in the room, edit the supported permissions (kick, room password, clear chat), and remove moderators.
+- Client mutations call the existing `ghazala_assign_room_moderator` overload with the explicit `can_clear_chat` argument and `ghazala_remove_room_moderator`; the database remains authoritative for owner-only access, active-member eligibility, and the 10-moderator limit.
+- `admin_audit_events` is a general staff audit table, not a room-kick history. The current `ghazala_room_moderator_kick` function does not write a room-specific audit event, so the app does not display a fabricated kick log. No new audit table or database function was added.
+- Moderator management and room actions have not been runtime-tested with multiple accounts. Defer practical tests until the domain deployment stage.
+
 ## Security notes
 - RLS is enabled on the public tables inspected.
 - The critical-severity Supabase security issue check returned no findings at the last check.
