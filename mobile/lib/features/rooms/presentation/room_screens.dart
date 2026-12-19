@@ -78,10 +78,22 @@ class RoomInfoScreen extends StatelessWidget {
                           borderRadius: BorderRadius.circular(22),
                           border: Border.all(color: const Color(0x88D6AD62)),
                         ),
-                        child: const Row(children: [
-                          Icon(Icons.workspace_premium_rounded, color: Color(0xFFE7C58C), size: 19),
-                          SizedBox(width: 5),
-                          Text('GHAZALA', style: TextStyle(letterSpacing: 1.1, fontWeight: FontWeight.w900, color: Color(0xFFFFE6B4), fontSize: 11)),
+                        child: Row(mainAxisSize: MainAxisSize.min, children: [
+                          ClipOval(
+                            child: Image.asset(
+                              'assets/brand/ghazala-icon.png',
+                              width: 27,
+                              height: 27,
+                              fit: BoxFit.cover,
+                              errorBuilder: (_, __, ___) => const Icon(
+                                Icons.workspace_premium_rounded,
+                                color: Color(0xFFE7C58C),
+                                size: 22,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 6),
+                          const Text('GHAZALA', style: TextStyle(letterSpacing: 1.1, fontWeight: FontWeight.w900, color: Color(0xFFFFE6B4), fontSize: 11)),
                         ]),
                       ),
                     ],
