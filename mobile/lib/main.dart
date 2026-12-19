@@ -166,7 +166,7 @@ class _HomeShellState extends State<HomeShell> {
   int selected = 0;
   @override
   Widget build(BuildContext context) {
-    final pages = const [DiscoverPlaceholder(), BagScreen(), AccountScreen()];
+    final pages = const [DiscoverScreen(), BagScreen(), AccountScreen()];
     return Scaffold(
       appBar: AppBar(
         title: const Text('غزالة'),
