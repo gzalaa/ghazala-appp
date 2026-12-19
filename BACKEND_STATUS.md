@@ -565,3 +565,16 @@ The Supabase critical-severity security check returned no findings after the mig
 - Existing `gift_events` triggers were inspected: gift notifications are created, the configured creator/platform/agency/BD revenue allocation is recorded, sender EXP is updated, and `private.apply_pk_gift_support()` adds `total_coins` to the correct host's active PK support when the gift recipient is one of the two hosts and the event timestamp falls inside the PK window.
 - The room displays a realtime gift history using the existing `gift_events` publication and room-audience RLS. Only the latest 30 events are rendered. Gift catalog imagery/animation playback is not connected because the current `gifts` schema exposes an `animation_key`, not a verified image/asset URL.
 - No SQL, schema, RPC, trigger, RLS, or Realtime publication changes were made in this step. Multi-account runtime testing remains deferred until after domain deployment.
+
+
+## PK battle UI integration — 2026-12-19
+
+- Audited the existing PK schema, RPCs, gift-support trigger, RLS, grants, Realtime publication, and scheduled finalization job.
+- Confirmed the server enforces exactly five minutes, room-owner initiation, an active seated unlocked opponent, active host accounts, and block checks.
+- Confirmed gift events increment the correct host's support only within the active battle time window. Highest support wins; ties produce no winner.
+- Confirmed the minute-scheduled finalizer awards the winner an inventory frame and the active pk_champion_monthly achievement, both expiring after one month. The profile summary excludes expired achievements.
+- Added room repository wrappers for PK candidate lookup, battle Realtime stream, start RPC, and participant finalization RPC.
+- Added a room PK panel with live support totals, countdown, owner-only start controls, participant finalization action, and next-round entry after completion.
+- Updated the signed-in profile title selection so the active “بطل PK” achievement takes precedence over the VIP title label during its one-month validity.
+- No database changes were needed: pk_battles was already in supabase_realtime, its SELECT RLS policy and authenticated table access were present, and the cron job was active every minute.
+- No VIP policy or payment behavior was changed. No multi-account/live/audio test was performed. Flutter/Dart toolchain is unavailable, so no compile/analyzer/runtime success is claimed.
