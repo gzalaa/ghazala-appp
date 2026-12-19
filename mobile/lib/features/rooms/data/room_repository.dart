@@ -314,6 +314,43 @@ class RoomRepository {
     }).toList();
   }
 
+
+  Future<List<Map<String, dynamic>>> fetchRoomPkCandidates(String roomId) async {
+    final seats = await fetchOccupiedRoomSeats(roomId);
+    final eligible = seats.where((seat) =>
+      seat['user_id'] != null &&
+      seat['user_id'].toString() != currentUserId &&
+      seat['is_locked'] != true
+    ).toList();
+    final profiles = await fetchSeatProfiles(eligible);
+    return eligible.map((seat) {
+      final id = seat['user_id'].toString();
+      return {
+        'user_id': id,
+        'display_name': profiles[id]?['display_name'] ?? 'عضو',
+        'seat_no': seat['seat_no'],
+      };
+    }).toList();
+  }
+
+  Stream<List<Map<String, dynamic>>> watchRoomPkBattles(String roomId) {
+    return _client.from('pk_battles')
+      .stream(primaryKey: const ['id']).eq('room_id', roomId);
+  }
+
+  Future<String> createPkBattle({required String roomId, required String hostB}) async {
+    final result = await _client.rpc('ghazala_create_pk_battle', params: {
+      'p_room_id': roomId, 'p_host_b': hostB, 'p_duration_minutes': 5,
+    });
+    return result.toString();
+  }
+
+  Future<String?> finalizePkBattle(String battleId) async {
+    final result = await _client.rpc('ghazala_finalize_pk_battle',
+      params: {'p_battle_id': battleId});
+    return result?.toString();
+  }
+
   Future<String> sendRoomMessage(String roomId, String body) async {
     final result = await _client.rpc(
       'ghazala_send_room_message',
