@@ -480,7 +480,7 @@ class _RoomGiftPanelState extends State<RoomGiftPanel> {
                 ? 'المستلم لم يعد داخل الغرفة.'
                 : detail.contains('gift_blocked_by_user_relationship')
                     ? 'لا يمكن إرسال هدية بسبب إعدادات الحظر بين الحسابين.'
-                    : 'تعذر إرسال الهدية. ${detail.split('\\n').first}';
+                    : 'تعذر إرسال الهدية. ${detail.split('\n').first}';
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text(message)),
         );
