@@ -747,6 +747,7 @@ class _RoomPkPanelState extends State<RoomPkPanel> {
           for (final battle in battles) {
             if (battle['status'] == 'live') { latest = battle; break; }
           }
+          latest ??= battles.isEmpty ? null : battles.first;
           if (latest == null) {
             return FutureBuilder<Map<String, dynamic>>(
               future: _managementFuture,
