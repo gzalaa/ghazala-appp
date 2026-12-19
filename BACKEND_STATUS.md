@@ -36,7 +36,7 @@ The migration was applied and verified through database inspection. The feature 
 - Never place the Supabase service-role or secret key in frontend code. Only the publishable key may be used by a public client.
 
 ## Not connected yet
-- LiveKit audio/video client and token integration are implemented; LiveKit server credentials and an end-to-end two-device test remain outstanding.
+- Flutter mobile LiveKit audio/video integration is not implemented yet: `mobile/pubspec.yaml` has no LiveKit dependency and `mobile/lib/features/live/` has no implementation files. No mobile token flow or audio transport is connected. Choose and approve the provider/server setup before adding a paid or externally hosted service; defer practical multi-device tests until after domain deployment.
 - Auth screens are wired to Supabase Auth; a real sign-up/login test with a test account remains outstanding.
 - Mobile app shell and native push notifications.
 - Payment provider credentials and verified webhooks.
