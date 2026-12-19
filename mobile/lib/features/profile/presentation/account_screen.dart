@@ -63,6 +63,11 @@ class _AccountScreenState extends State<AccountScreen> {
         .whereType<Map>().where((e) => e['title_ar'] != null).toList();
       final achievement = achievementRows.isEmpty
         ? null : Map<String, dynamic>.from(achievementRows.first);
+      final pkAchievement = achievementRows.where(
+        (e) => e['title_ar']?.toString() == 'بطل PK',
+      ).isEmpty ? null : Map<String, dynamic>.from(
+        achievementRows.firstWhere((e) => e['title_ar']?.toString() == 'بطل PK'),
+      );
       payload = ProfileCosmeticsPayload(
         userId: user.id,
         displayName: (profile['display_name'] ?? 'عضو غزالة').toString(),
@@ -77,7 +82,7 @@ class _AccountScreenState extends State<AccountScreen> {
         isHost: summary['is_host'] == true,
         frameUrl: frame?['asset_url']?.toString(),
         profileBgUrl: null,
-        activeTitleLabel: titleCode == null ? achievement?['title_ar']?.toString() : 'لقب VIP ${level.toInt()}',
+        activeTitleLabel: pkAchievement?['title_ar']?.toString() ?? (titleCode == null ? achievement?['title_ar']?.toString() : 'لقب VIP ${level.toInt()}'),
         badgesShowcase: badges,
         giftWall: gifts,
         relationship: null,
