@@ -581,6 +581,7 @@ The Supabase critical-severity security check returned no findings after the mig
 
 ## Mobile auth and toolchain corrections — 2026-12-19
 - Added Supabase Auth account registration to the Flutter sign-in screen, including display name and Arabic language metadata consumed by the existing profile bootstrap trigger.
+- Added an in-app Flutter notifications inbox backed by the existing `notifications` table and owner-scoped SELECT/UPDATE RLS policies; opening an unread item updates only its `read_at` timestamp. Push delivery/device registration remains outstanding.
 - Corrected the Flutter/Dart minimum versions in `mobile/README.md` to match the pinned LiveKit Flutter client.
 - Corrected the post-join voice status so the UI accurately states that the microphone is muted until the user explicitly enables it.
 - These changes are committed to `architecture/modular-foundation` only. No Supabase migration, Edge Function deployment, merge, or domain deployment was performed.
