@@ -382,3 +382,13 @@ The Supabase critical-severity security check returned no findings after the mig
 - Security: the reward-sync helper and trigger function are not executable by anon/authenticated. The renewal worker is not executable by authenticated users; only `service_role` and the database cron owner can run it. The cosmetics table uses owner-only SELECT RLS.
 - Verification: the payment trigger exists; the cron job is active (`*/5 * * * *`); all 20 VIP levels have configured reward arrays; the helper/renewal grants were checked; a dry run processed 0 due cycles because there are currently no VIP state rows to renew. No payment or user balance was created or modified during verification.
 - Remaining integration: payment provider credentials/webhook operation are still not live-verified. Refund-driven VIP XP reversal/downgrade is not implemented yet. The existing client UI still needs to read and display `user_vip_state` and `user_vip_cosmetics`, and the inventory equip flow needs to support the additional VIP cosmetic types. Final app testing remains deferred until domain deployment.
+
+
+
+## Member profile VIP status card — 2026-12-19
+
+- Updated `profile.html` to read the signed-in owner's `user_vip_state` under the existing owner-only RLS policy.
+- Added a compact VIP membership panel showing current VIP level, remaining VIP XP, cycle expiry in Cairo time, and progress toward the next level's `upgrade_xp_req`.
+- The profile VIP badge now prefers the authoritative `user_vip_state.current_level` for the account owner and falls back to the public profile's existing `vip_level` field for visitors.
+- Verified the committed file contains the new panel, loader, owner-scoped query, and authoritative badge binding. No user state or balances were modified.
+- Browser rendering and signed-in account testing remain deferred until after domain deployment, as requested.
