@@ -297,3 +297,12 @@ The Supabase critical-severity security check returned no findings after the mig
 - At audit time, `host_activity_sessions`, `withdrawal_requests`, and `gift_revenue_allocations` each contained zero rows. No activity-ingestion Edge Function is currently deployed; therefore verified 10-day activation cannot yet be exercised end-to-end.
 - Two business-rule items remain unresolved before enabling withdrawals: the current request function calculates payout from the highest reached tier rather than clearly paying the full eligible balance, and `verified_minutes >= 120` does not itself prove two continuous hours unless the trusted ingestion pipeline guarantees that invariant. Do not change payout math or enable withdrawals until the owner confirms the deferred additional-target rule and trusted activity verification is implemented.
 - No wallet balances, payout requests, or financial settings were changed during this audit.
+
+
+## Automatic PK finalization — 2026-12-19
+
+- Added private scheduler function `private.finalize_expired_pk_battles()`. It locks eligible live battles with `FOR UPDATE SKIP LOCKED`, finalizes each expired battle once, selects the winner by higher gift support, and leaves ties without a winner.
+- Winning hosts receive the existing non-sale `pk_champion_monthly` frame and the active `pk_champion_monthly` achievement, each expiring one month after finalization. The existing authenticated participant/Super Admin finalization RPC remains unchanged.
+- Scheduled the private function through Supabase Cron every minute as the postgres job owner. Execution is revoked from PUBLIC, anon, authenticated, and service_role; only the database scheduler owner can invoke it.
+- Migration `20261219024616_ghazala_auto_finalize_pk_battles` applied successfully. A manual no-op invocation returned 0 because there were no expired live PK battles at test time; no user inventory, achievements, or PK rows were changed.
+- The cron job is active. Its first scheduled run has not yet appeared in `cron.job_run_details` at the time of this note; confirm the first scheduler execution and later verify a controlled end-to-end battle with two test hosts.
