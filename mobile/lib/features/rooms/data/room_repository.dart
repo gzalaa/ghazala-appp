@@ -126,6 +126,49 @@ class RoomRepository {
         .eq('room_id', roomId);
   }
 
+  /// Returns only the caller's own moderator permissions plus room ownership.
+  /// The database RPCs remain the final authorization boundary.
+  Future<Map<String, dynamic>> fetchRoomManagementContext(String roomId) async {
+    final userId = currentUserId;
+    if (userId == null) throw StateError('authentication_required');
+    final room = await _client
+        .from('rooms')
+        .select('owner_id,max_seats')
+        .eq('id', roomId)
+        .maybeSingle();
+    if (room == null) throw StateError('room_not_found');
+    final isOwner = room['owner_id']?.toString() == userId;
+    final moderator = isOwner
+        ? <String, dynamic>{}
+        : await _client
+            .from('room_moderators')
+            .select('can_kick_users,can_lock_room,can_clear_chat')
+            .eq('room_id', roomId)
+            .eq('user_id', userId)
+            .maybeSingle();
+    return {
+      'is_owner': isOwner,
+      'max_seats': (room['max_seats'] as num?)?.toInt() ?? 0,
+      'can_kick_users': isOwner || moderator?['can_kick_users'] == true,
+      'can_lock_room': isOwner || moderator?['can_lock_room'] == true,
+      'can_clear_chat': isOwner || moderator?['can_clear_chat'] == true,
+    };
+  }
+
+  Future<List<Map<String, dynamic>>> fetchOccupiedRoomSeats(
+    String roomId,
+  ) async {
+    final rows = await _client
+        .from('room_seats')
+        .select('seat_no,user_id,is_muted,is_locked')
+        .eq('room_id', roomId)
+        .not('user_id', 'is', null)
+        .order('seat_no');
+    return (rows as List)
+        .map((row) => Map<String, dynamic>.from(row as Map))
+        .toList();
+  }
+
   Future<String> sendRoomMessage(String roomId, String body) async {
     final result = await _client.rpc(
       'ghazala_send_room_message',
