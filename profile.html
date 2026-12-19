@@ -69,6 +69,16 @@ main{max-width:980px;margin:28px auto 70px;padding:0 16px}
 <button class="edit" id="followButton" hidden>متابعة</button><a class="edit" id="partnerDashboardLink" href="partner.html" hidden>لوحة الشريك</a><a class="edit" id="staffDashboardLink" href="admin.html" hidden>⚙ لوحة التحكم</a><button class="edit" id="editButton" onclick="openEditor()">✎ تعديل الملف الشخصي</button></div>
 <div class="bio" id="displayBio">أهلاً بك في غزالة.</div>
 <div class="stats"><div class="stat"><b id="followersCount">—</b><span>متابعون</span></div><div class="stat"><b id="followingCount">—</b><span>أتابع</span></div><div class="stat"><b id="giftsCount">—</b><span>هدايا مستلمة</span></div><div class="stat"><b id="levelCount">—</b><span>المستوى</span></div><div class="stat"><b id="expCount">—</b><span>نقاط EXP</span></div></div>
+<section class="card" id="vipCycleCard" hidden style="margin:14px 0;padding:16px;border:1px solid #e9bd6955;border-radius:16px;background:linear-gradient(135deg,#211a35,#171225);color:#fff">
+<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><b style="color:#e9bd69">♛ عضوية VIP</b><a href="vip.html" style="color:#e9bd69;text-decoration:none">تفاصيل VIP ←</a></div>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:10px;margin-top:12px">
+<div><small style="color:#b9afc9">المستوى الحالي</small><strong id="vipCycleLevel" style="display:block;font-size:21px">—</strong></div>
+<div><small style="color:#b9afc9">رصيد VIP XP</small><strong id="vipCycleXp" style="display:block;font-size:18px">—</strong></div>
+<div><small style="color:#b9afc9">موعد التجديد</small><strong id="vipCycleExpiry" style="display:block;font-size:13px">—</strong></div>
+</div>
+<div style="height:8px;background:#ffffff18;border-radius:9px;overflow:hidden;margin-top:13px"><div id="vipCycleProgress" style="height:100%;width:0;background:linear-gradient(90deg,#b98a42,#f5d99b);border-radius:9px"></div></div>
+<small id="vipCycleHint" style="display:block;color:#b9afc9;margin-top:7px;line-height:1.7">يتم تحديث بيانات العضوية من سجل الشحنات المؤكدة.</small>
+</section>
 <div class="private" id="privateWallet"><div class="wallet"><span>رصيد الكوينز</span><b id="coinBalance">— 🪙</b></div><div class="wallet"><span>الأرباح بالجنيه</span><b id="earningsBalance">— ج.م</b></div></div>
 <div class="tabs"><button class="tab active" data-tab="gifts">🎁 الهدايا</button><button class="tab" data-tab="store">المتجر</button><button class="tab" data-tab="bag">حقيبة</button><button class="tab" data-tab="achievements">الإنجازات</button><button class="tab" data-tab="support">الدعم والترتيب</button></div>
 <div class="content" id="tabContent"><h3>الهدايا المميزة</h3><div class="gift-grid"><div class="gift">🦋<span>فراشة ملكية</span></div><div class="gift">🌹<span>وردة ذهبية</span></div><div class="gift">👑<span>تاج غزالة</span></div><div class="gift">🚘<span>سيارة فاخرة</span></div></div></div>
@@ -84,7 +94,7 @@ main{max-width:980px;margin:28px auto 70px;padding:0 16px}
 </div></div>
 <script type="module">
 import { supabase } from "./supabase.js";
-let currentUser=null,currentProfile=null,profileSummary=null,isOwner=true,equippedCosmetics=[];
+let currentUser=null,currentProfile=null,profileSummary=null,isOwner=true,equippedCosmetics=[],vipCycleState=null;
 const $=id=>document.getElementById(id);
 const safeUrl=value=>{try{const u=new URL(value);return ["https:","http:"].includes(u.protocol)?u.href:""}catch{return ""}};
 function setText(id,value){$(id).textContent=value}
@@ -116,7 +126,7 @@ async function renderProfile(){
  setText("displayName",currentProfile.display_name||"مستخدم غزالة");
  setText("displayBio",currentProfile.bio||"لم يضف المستخدم نبذة شخصية بعد.");
  setText("userHandle","ID الحساب: "+(currentProfile.account_code||currentProfile.id.slice(0,8).toUpperCase())+(isOwner&&currentUser.email?"　•　"+currentUser.email:""));
- $("vipBadge").hidden=!(currentProfile.vip_level>0);setText("vipBadge","VIP "+currentProfile.vip_level);
+ const shownVipLevel=vipCycleState?Number(vipCycleState.current_level||0):Number(currentProfile.vip_level||0);$("vipBadge").hidden=!(shownVipLevel>0);setText("vipBadge","VIP "+shownVipLevel);
  const isSuperAdmin=currentProfile.role==="super_admin"||currentProfile.account_code==="0000";
  $("verifiedBadge").hidden=!(currentProfile.is_verified||isSuperAdmin);
  $("verifiedBadge").classList.toggle("super-admin-verified",isSuperAdmin);
@@ -129,6 +139,22 @@ async function renderProfile(){
  $("partnerDashboardLink").hidden=!isOwner||!partnerRoles.includes(currentProfile.role);
  $("staffDashboardLink").hidden=true;
  if(isOwner){const {data:staffCtx}=await supabase.rpc("get_my_staff_session_context");if(staffCtx?.is_staff){$("staffDashboardLink").href=staffCtx.department==="vip"?"vip.html":staffCtx.department==="bd"?"bd.html":staffCtx.department==="cs"?"cs.html":"admin.html";$("staffDashboardLink").textContent=staffCtx.department==="vip"?"لوحة VIP":staffCtx.department==="bd"?"لوحة BD":staffCtx.department==="cs"?"لوحة CS":"لوحة التحكم";$("staffDashboardLink").hidden=false;}}
+}
+async function loadVipCycle(){
+ const card=$("vipCycleCard");if(!card||!isOwner)return;
+ const {data,error}=await supabase.from("user_vip_state").select("current_level,vip_xp,cycle_started_at,cycle_expires_at,status").eq("user_id",currentUser.id).maybeSingle();
+ if(error){console.warn("VIP state unavailable:",error.message);return}
+ vipCycleState=data||{current_level:0,vip_xp:0,cycle_expires_at:null,status:"active"};
+ const level=Number(vipCycleState.current_level||0),xp=Number(vipCycleState.vip_xp||0);
+ $("vipCycleLevel").textContent="VIP "+level;
+ $("vipCycleXp").textContent=fmt(xp)+" XP";
+ if(level>0&&vipCycleState.cycle_expires_at){const expires=new Date(vipCycleState.cycle_expires_at);$("vipCycleExpiry").textContent=expires.toLocaleString("ar-EG",{timeZone:"Africa/Cairo",dateStyle:"medium",timeStyle:"short"});}else{$("vipCycleExpiry").textContent="غير مفعّلة"}
+ let required=0;
+ if(level<20){const {data:nextLevel,error:nextError}=await supabase.from("vip_levels").select("upgrade_xp_req").eq("level",level+1).maybeSingle();if(!nextError)required=Number(nextLevel?.upgrade_xp_req||0);}
+ const progress=required>0?Math.max(0,Math.min(100,(xp/required)*100)):(level>=20?100:0);
+ $("vipCycleProgress").style.width=progress+"%";
+ $("vipCycleHint").textContent=level===0?"اشحن كوينز بعد تفعيل الدفع لتجميع نقاط VIP.":level>=20?"وصلت إلى أعلى مستوى VIP.":"للوصول إلى VIP "+(level+1)+" تحتاج "+fmt(required)+" XP إضافية.";
+ card.hidden=false;
 }
 async function loadStats(){
  const {data,error}=await supabase.rpc("ghazala_public_profile_summary",{p_target_user_id:currentProfile.id});
@@ -241,7 +267,7 @@ $("editor").addEventListener("click",e=>{if(e.target.id==="editor")closeEditor()
   );
   if(visitError)console.warn("Profile visit could not be recorded:",visitError.message);
  }
- currentProfile=data;const avatarWrap=$("avatar").parentElement;if(currentProfile.role==="super_admin"||currentProfile.account_code==="0000"){avatarWrap.classList.add("super-admin-frame");avatarWrap.dataset.job="SUPER ADMIN";}const {data:staffTitle}=await supabase.rpc("ghazala_public_staff_title",{p_user_id:targetId});if(staffTitle){avatarWrap.classList.add("staff-avatar");if(!avatarWrap.dataset.job)avatarWrap.dataset.job=staffTitle;const logo=document.createElement("span");logo.className="ghazala-staff-logo";logo.textContent="G";logo.title="GHAZALA Super Admin";$("displayName").after(logo);}const {data:cosmetics,error:cosmeticsError}=await supabase.rpc("ghazala_get_public_equipped_frame",{p_target_user_id:targetId});equippedCosmetics=cosmeticsError?[]:(cosmetics||[]);renderProfile();await loadStats();await loadTab("gifts");
+ currentProfile=data;await loadVipCycle();const avatarWrap=$("avatar").parentElement;if(currentProfile.role==="super_admin"||currentProfile.account_code==="0000"){avatarWrap.classList.add("super-admin-frame");avatarWrap.dataset.job="SUPER ADMIN";}const {data:staffTitle}=await supabase.rpc("ghazala_public_staff_title",{p_user_id:targetId});if(staffTitle){avatarWrap.classList.add("staff-avatar");if(!avatarWrap.dataset.job)avatarWrap.dataset.job=staffTitle;const logo=document.createElement("span");logo.className="ghazala-staff-logo";logo.textContent="G";logo.title="GHAZALA Super Admin";$("displayName").after(logo);}const {data:cosmetics,error:cosmeticsError}=await supabase.rpc("ghazala_get_public_equipped_frame",{p_target_user_id:targetId});equippedCosmetics=cosmeticsError?[]:(cosmetics||[]);renderProfile();await loadStats();await loadTab("gifts");
 })();
 </script>
 <nav class="ghz-bottom-nav" aria-label="التنقل الرئيسي"><a href="index.html"><span>⌂</span><b>الرئيسية</b></a><a href="messages.html"><span>✉</span><b>الرسائل</b></a><a href="wallet.html"><span>◉</span><b>المحفظة</b></a><a href="vip.html"><span>♛</span><b>VIP</b></a><a href="profile.html"><span>◎</span><b>حسابي</b></a></nav></body></html>
