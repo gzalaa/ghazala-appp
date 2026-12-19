@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import '../data/room_repository.dart';
 
@@ -358,11 +360,134 @@ class RoomGiftPanel extends StatefulWidget {
 class _RoomGiftPanelState extends State<RoomGiftPanel> {
   final RoomRepository _repository = RoomRepository();
   late Future<List<Map<String, dynamic>>> _catalogFuture;
+  bool _sending = false;
 
   @override
   void initState() {
     super.initState();
     _catalogFuture = _repository.fetchActiveGifts();
+  }
+
+
+  Future<void> _sendGift(Map<String, dynamic> gift) async {
+    if (_sending) return;
+    final userId = _repository.currentUserId;
+    if (userId == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('سجّل الدخول لإرسال هدية.')),
+      );
+      return;
+    }
+
+    try {
+      final recipients =
+          await _repository.fetchRoomGiftRecipients(widget.roomId);
+      if (!mounted) return;
+      if (recipients.isEmpty) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('لا يوجد مستلم متاح داخل الغرفة.')),
+        );
+        return;
+      }
+      String? selectedRecipient = recipients.first['id']?.toString();
+      var quantity = 1;
+      final selection = await showDialog<Map<String, dynamic>>(
+        context: context,
+        builder: (dialogContext) => StatefulBuilder(
+          builder: (context, setDialogState) => AlertDialog(
+            title: Text(
+              'إرسال ${gift['name_ar']?.toString() ?? 'هدية'}',
+            ),
+            content: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                DropdownButtonFormField<String>(
+                  value: selectedRecipient,
+                  isExpanded: true,
+                  decoration: const InputDecoration(labelText: 'المستلم'),
+                  items: recipients.map((recipient) {
+                    final id = recipient['id'].toString();
+                    return DropdownMenuItem(
+                      value: id,
+                      child: Text(
+                        recipient['display_name']?.toString() ?? 'عضو',
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    );
+                  }).toList(),
+                  onChanged: (value) =>
+                      setDialogState(() => selectedRecipient = value),
+                ),
+                const SizedBox(height: 12),
+                DropdownButtonFormField<int>(
+                  value: quantity,
+                  decoration: const InputDecoration(labelText: 'الكمية'),
+                  items: const [1, 5, 10, 50, 100]
+                      .map((value) => DropdownMenuItem(
+                            value: value,
+                            child: Text(value.toString()),
+                          ))
+                      .toList(),
+                  onChanged: (value) {
+                    if (value != null) {
+                      setDialogState(() => quantity = value);
+                    }
+                  },
+                ),
+              ],
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(dialogContext),
+                child: const Text('إلغاء'),
+              ),
+              FilledButton(
+                onPressed: selectedRecipient == null
+                    ? null
+                    : () => Navigator.pop(dialogContext, {
+                          'recipient_id': selectedRecipient,
+                          'quantity': quantity,
+                        }),
+                child: const Text('إرسال الهدية'),
+              ),
+            ],
+          ),
+        ),
+      );
+      if (selection == null || !mounted) return;
+
+      setState(() => _sending = true);
+      final idempotencyKey =
+          'room-gift-${DateTime.now().microsecondsSinceEpoch}-${math.Random.secure().nextInt(1 << 32)}';
+      await _repository.sendRoomGift(
+        roomId: widget.roomId,
+        recipientId: selection['recipient_id'] as String,
+        giftId: gift['id'].toString(),
+        quantity: selection['quantity'] as int,
+        idempotencyKey: idempotencyKey,
+      );
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('تم إرسال الهدية بنجاح.')),
+        );
+      }
+    } catch (error) {
+      if (mounted) {
+        final detail = error.toString();
+        final message = detail.contains('insufficient_coin_balance')
+            ? 'رصيد الكوينز غير كافٍ.'
+            : detail.contains('recipient_not_in_live_room')
+                ? 'المستلم لم يعد داخل الغرفة.'
+                : detail.contains('gift_blocked_by_user_relationship')
+                    ? 'لا يمكن إرسال هدية بسبب إعدادات الحظر بين الحسابين.'
+                    : 'تعذر إرسال الهدية. ${detail.split('\\n').first}';
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(message)),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _sending = false);
+    }
   }
 
   @override
@@ -405,7 +530,10 @@ class _RoomGiftPanelState extends State<RoomGiftPanel> {
                       ? gift['name_ar'].toString()
                       : gift['name_en']?.toString() ?? 'هدية';
                   final price = gift['coin_price'] as num? ?? 0;
-                  return Container(
+                  return InkWell(
+                    onTap: _sending ? null : () => _sendGift(gift),
+                    borderRadius: BorderRadius.circular(12),
+                    child: Container(
                     width: 112,
                     padding: const EdgeInsets.all(10),
                     decoration: BoxDecoration(
@@ -436,6 +564,7 @@ class _RoomGiftPanelState extends State<RoomGiftPanel> {
                         ),
                       ],
                     ),
+                  ),
                   );
                 }).toList(),
               );
