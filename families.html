@@ -34,18 +34,35 @@ button:disabled{opacity:.5;cursor:wait}
 <button id="sendRequest">إرسال طلب الإنشاء</button><div class="status" id="requestStatus"></div>
 </section>
 <section class="panel"><h2>حالة طلبك / عائلتك</h2><div id="myFamilyState" class="muted">جارٍ التحميل...</div></section>
+<section class="panel hidden" id="joinRequestsPanel"><h2>طلبات الانضمام لعائلتك</h2><p class="muted">راجع طلبات الأعضاء ووافق أو ارفض من هنا.</p><div id="joinRequestsList" class="list"></div></section>
 <section class="panel"><h2>العائلات النشطة</h2><div class="family-search"><input id="familySearch" type="search" maxlength="80" placeholder="ابحث عن عائلة بالاسم أو الوصف..." aria-label="البحث في العائلات"></div><div class="family-count" id="familyCount">جارٍ تحميل العائلات...</div><div id="familyDirectory" class="list"><div class="empty">جارٍ تحميل العائلات...</div></div></section>
 </main>
 <script type="module">
 import {supabase} from "./supabase.js";
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-let currentUser=null;
+let currentUser=null, currentMembership=null, ownJoinRequests=[], activeFamilies=[];
 function renderFamilyDirectory(rows){
  const q=$("familySearch").value.trim().toLocaleLowerCase("ar");
  const filtered=rows.filter(f=>(f.name+" "+(f.description||"")).toLocaleLowerCase("ar").includes(q));
  $("familyCount").textContent=q?"نتائج البحث: "+filtered.length+" من "+rows.length:"العائلات النشطة: "+rows.length;
- $("familyDirectory").innerHTML=filtered.length?filtered.map(f=>'<article class="family-card"><b>'+esc(f.name)+'</b><p class="muted">'+esc(f.description||"عائلة من مجتمع غزالة")+'</p><span class="tag">عائلة نشطة</span></article>').join(""):'<div class="empty">'+(q?"لا توجد عائلة تطابق بحثك.":"لا توجد عائلات نشطة حتى الآن.")+'</div>';
+ $("familyDirectory").innerHTML=filtered.length?filtered.map(f=>{
+  const pending=ownJoinRequests.some(r=>r.family_id===f.id&&r.status==="pending");
+  const isMember=currentMembership?.family_id===f.id;
+  const isOwner=f.owner_id===currentUser?.id;
+  let action=isMember?'<span class="tag">أنت عضو</span>':isOwner?'<span class="tag">مؤسس العائلة</span>':currentMembership?'<span class="tag">أنت في عائلة أخرى</span>':pending?'<button disabled>الطلب قيد المراجعة</button>':'<button data-join-family="'+esc(f.id)+'">طلب انضمام</button>';
+  return '<article class="family-card"><b>'+esc(f.name)+'</b><p class="muted">'+esc(f.description||"عائلة من مجتمع غزالة")+'</p><span class="tag">عائلة نشطة</span><div style="margin-top:12px">'+action+'</div></article>';
+ }).join(""):'<div class="empty">'+(q?"لا توجد عائلة تطابق بحثك.":"لا توجد عائلات نشطة حتى الآن.")+'</div>';
+}
+async function loadFounderJoinRequests(rows){
+ const mine=rows.filter(r=>activeFamilies.some(f=>f.id===r.family_id&&f.owner_id===currentUser.id));
+ const panel=$("joinRequestsPanel"), list=$("joinRequestsList");
+ panel.classList.toggle("hidden",mine.length===0);
+ if(!mine.length){list.innerHTML="";return}
+ const ids=[...new Set(mine.map(r=>r.requester_id))];
+ const {data:profiles}=await supabase.from("profiles").select("id,display_name,avatar_url").in("id",ids);
+ const names=new Map((profiles||[]).map(p=>[p.id,p.display_name||"عضو في غزالة"]));
+ list.innerHTML=mine.map(r=>'<article class="family-card"><b>'+esc(names.get(r.requester_id)||"عضو")+'</b><p class="muted">طلب انضمام إلى: '+esc(activeFamilies.find(f=>f.id===r.family_id)?.name||"العائلة")+'</p><p class="muted">'+new Date(r.created_at).toLocaleString("ar-EG")+'</p><button data-review-join="'+esc(r.id)+'" data-approve="true">موافقة</button> <button data-review-join="'+esc(r.id)+'" data-approve="false" style="background:#59465f;color:#fff">رفض</button></article>').join("");
 }
 $("familySearch").addEventListener("input",()=>renderFamilyDirectory(window.__ghazalaFamilies||[]));
 async function load(){
@@ -53,13 +70,14 @@ async function load(){
  if(error)throw error;
  if(!session){$("myFamilyState").textContent="سجّل الدخول أولًا لطلب إنشاء عائلة."; $("requestPanel").querySelector("button").disabled=true;return}
  currentUser=session.user;
- const [{data:members,error:memberError},{data:requests,error:requestError},{data:families,error:familyError}]=await Promise.all([
+ const [{data:members,error:memberError},{data:requests,error:requestError},{data:families,error:familyError},{data:joinRequests,error:joinError}]=await Promise.all([
   supabase.from("family_members").select("family_id,member_role,joined_at").eq("user_id",currentUser.id),
   supabase.from("family_requests").select("id,name,status,created_at,admin_note").eq("requester_id",currentUser.id).order("created_at",{ascending:false}).limit(5),
-  supabase.from("families").select("id,name,description,created_at").eq("status","active").order("created_at",{ascending:false}).limit(60)
+  supabase.from("families").select("id,name,description,owner_id,created_at").eq("status","active").order("created_at",{ascending:false}).limit(60),
+  supabase.from("family_join_requests").select("id,family_id,requester_id,status,created_at").order("created_at",{ascending:false}).limit(100)
  ]);
- if(memberError)throw memberError;if(requestError)throw requestError;if(familyError)throw familyError;
- const member=members?.[0];
+ if(memberError)throw memberError;if(requestError)throw requestError;if(familyError)throw familyError;if(joinError)throw joinError;
+ const member=members?.[0];currentMembership=member||null;activeFamilies=families||[];ownJoinRequests=(joinRequests||[]).filter(r=>r.requester_id===currentUser.id);
  if(member){
   const family=families?.find(f=>f.id===member.family_id)|| (await supabase.from("families").select("id,name,description").eq("id",member.family_id).maybeSingle()).data;
   $("myFamilyState").innerHTML=family?'<b>'+esc(family.name)+'</b><div class="muted">'+esc(family.description||"لا يوجد وصف")+'</div><span class="tag">'+(member.member_role==="founder"?"مؤسس العائلة":"عضو")+'</span>':'عضويتك مسجلة، لكن تعذر تحميل تفاصيل العائلة.';
@@ -68,7 +86,7 @@ async function load(){
   const latest=requests[0],status=latest.status==="pending"?"بانتظار موافقة الإدارة":latest.status==="approved"?"تمت الموافقة": "مرفوض";
   $("myFamilyState").innerHTML='<b>'+esc(latest.name)+'</b><div class="tag">'+status+'</div><div class="muted">تاريخ الطلب: '+new Date(latest.created_at).toLocaleString("ar-EG")+'</div>'+(latest.admin_note?'<div class="muted">ملاحظة الإدارة: '+esc(latest.admin_note)+'</div>':'');
  }else $("myFamilyState").textContent="لم ترسل طلب إنشاء عائلة بعد.";
- window.__ghazalaFamilies=families||[];renderFamilyDirectory(window.__ghazalaFamilies);
+ window.__ghazalaFamilies=families||[];renderFamilyDirectory(window.__ghazalaFamilies);await loadFounderJoinRequests(joinRequests||[]);
 }
 $("sendRequest").addEventListener("click",async()=>{
  const name=$("familyName").value.trim(),description=$("familyDescription").value.trim();
@@ -81,6 +99,22 @@ $("sendRequest").addEventListener("click",async()=>{
  $("requestStatus").textContent="تم إرسال طلبك للإدارة بنجاح.";
  $("familyName").value="";$("familyDescription").value="";
  await load();
+});
+$("familyDirectory").addEventListener("click",async e=>{
+ const join=e.target.closest("[data-join-family]");
+ const review=e.target.closest("[data-review-join]");
+ if(join){
+  join.disabled=true;join.textContent="جارٍ إرسال الطلب...";
+  const {error}=await supabase.rpc("ghazala_request_family_join",{p_family_id:join.dataset.joinFamily});
+  if(error){join.disabled=false;join.textContent="طلب انضمام";alert("تعذر إرسال الطلب: "+error.message);return}
+  await load();
+ }else if(review){
+  const approve=review.dataset.approve==="true";
+  review.disabled=true;
+  const {error}=await supabase.rpc("ghazala_review_family_join_request",{p_request_id:review.dataset.reviewJoin,p_approve:approve});
+  if(error){review.disabled=false;alert("تعذر تنفيذ القرار: "+error.message);return}
+  await load();
+ }
 });
 try{await load()}catch(e){$("myFamilyState").textContent="تعذر تحميل بيانات العائلات: "+(e.message||String(e))}
 </script>
