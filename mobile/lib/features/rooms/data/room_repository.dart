@@ -8,6 +8,8 @@ class RoomRepository {
   RoomRepository({SupabaseClient? client})
       : _client = client ?? Supabase.instance.client;
 
+  String? get currentUserId => _client.auth.currentUser?.id;
+
   Future<List<Map<String, dynamic>>> fetchPublicVoiceRooms() async {
     final result = await _client
         .from('rooms')
