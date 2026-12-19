@@ -8,6 +8,33 @@ cd "$SCRIPT_DIR/.."
 
 flutter --version
 flutter create --platforms=android,ios --org com.ghazala --project-name app .
+
+# RoomMusicCaptureService uses AndroidX NotificationCompat. Keep this explicit
+# instead of relying on a transitive dependency from another plugin.
+python3 - <<'PY'
+from pathlib import Path
+
+candidates = [
+    Path("android/app/build.gradle.kts"),
+    Path("android/app/build.gradle"),
+]
+build_file = next((path for path in candidates if path.exists()), None)
+if build_file is None:
+    raise SystemExit("Flutter did not generate android/app/build.gradle(.kts)")
+
+content = build_file.read_text()
+if "androidx.core:core-ktx" not in content:
+    if build_file.suffix == ".kts":
+        dependency = '    implementation("androidx.core:core-ktx:1.15.0")'
+    else:
+        dependency = "    implementation 'androidx.core:core-ktx:1.15.0'"
+    if "dependencies {" in content:
+        content = content.replace("dependencies {", "dependencies {\\n" + dependency, 1)
+    else:
+        content += "\\ndependencies {\\n" + dependency + "\\n}\\n"
+    build_file.write_text(content)
+PY
+
 flutter pub get
 
 echo
