@@ -232,4 +232,73 @@ class RoomRepository {
     return (result as num).toInt();
   }
 
+  Future<List<Map<String, dynamic>>> fetchRoomModerators(String roomId) async {
+    final rows = await _client
+        .from('room_moderators')
+        .select('user_id,can_mute_chat,can_kick_users,can_lock_room,can_change_background,can_clear_chat,appointed_at')
+        .eq('room_id', roomId)
+        .order('appointed_at');
+    return (rows as List)
+        .map((row) => Map<String, dynamic>.from(row as Map))
+        .toList();
+  }
+
+  Future<List<Map<String, dynamic>>> fetchRoomModeratorCandidates(
+    String roomId,
+  ) async {
+    final moderators = await fetchRoomModerators(roomId);
+    final appointed = moderators
+        .map((row) => row['user_id']?.toString())
+        .whereType<String>()
+        .toSet();
+    final seats = await fetchOccupiedRoomSeats(roomId);
+    final candidates = seats
+        .where((seat) {
+          final id = seat['user_id']?.toString();
+          return id != null && id != currentUserId && !appointed.contains(id);
+        })
+        .toList();
+    final profiles = await fetchSeatProfiles(candidates);
+    return candidates.map((seat) {
+      final id = seat['user_id'].toString();
+      return {
+        ...seat,
+        'display_name': profiles[id]?['display_name'] ?? 'عضو',
+        'avatar_url': profiles[id]?['avatar_url'],
+      };
+    }).toList();
+  }
+
+  Future<bool> assignRoomModerator(
+    String roomId,
+    String userId, {
+    required bool canMuteChat,
+    required bool canKickUsers,
+    required bool canLockRoom,
+    required bool canChangeBackground,
+    required bool canClearChat,
+  }) async {
+    final result = await _client.rpc(
+      'ghazala_assign_room_moderator',
+      params: {
+        'p_room_id': roomId,
+        'p_user_id': userId,
+        'p_can_mute_chat': canMuteChat,
+        'p_can_kick_users': canKickUsers,
+        'p_can_lock_room': canLockRoom,
+        'p_can_change_background': canChangeBackground,
+        'p_can_clear_chat': canClearChat,
+      },
+    );
+    return result == true;
+  }
+
+  Future<bool> removeRoomModerator(String roomId, String userId) async {
+    final result = await _client.rpc(
+      'ghazala_remove_room_moderator',
+      params: {'p_room_id': roomId, 'p_user_id': userId},
+    );
+    return result == true;
+  }
+
 }
