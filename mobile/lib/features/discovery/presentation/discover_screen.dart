@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import '../rooms/data/room_repository.dart';
+import '../../rooms/data/room_repository.dart';
 import '../../rooms/presentation/room_screens.dart';
 
 class DiscoverScreen extends StatefulWidget {
