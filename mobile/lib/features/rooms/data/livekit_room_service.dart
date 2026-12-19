@@ -66,6 +66,10 @@ class GhazalaLiveKitRoomService {
         _connected = false;
         _canPublish = false;
         _microphoneEnabled = false;
+        final disconnectedRoomId = _activeRoomId;
+        if (_hadPublishPermission && disconnectedRoomId != null) {
+          unawaited(_syncMutedAfterUnexpectedDisconnect(disconnectedRoomId));
+        }
         onDisconnected?.call();
       });
 
@@ -73,24 +77,15 @@ class GhazalaLiveKitRoomService {
       await room.connect(serverUrl, token);
       _connected = true;
 
+      // Join muted. Having publish permission (owner or seated speaker) does
+      // not mean the user has explicitly chosen to open their microphone.
       if (_canPublish) {
         await _client.rpc(
           'ghazala_set_my_room_mic_state',
-          params: {'p_room_id': roomId, 'p_muted': false},
+          params: {'p_room_id': roomId, 'p_muted': true},
         );
-        try {
-          await room.localParticipant.setMicrophoneEnabled(true);
-          _microphoneEnabled = true;
-        } catch (_) {
-          await _client.rpc(
-            'ghazala_set_my_room_mic_state',
-            params: {'p_room_id': roomId, 'p_muted': true},
-          );
-          rethrow;
-        }
-      } else {
-        _microphoneEnabled = false;
       }
+      _microphoneEnabled = false;
       onStatus?.call('connected');
       return _canPublish;
     } catch (_) {
@@ -114,7 +109,9 @@ class GhazalaLiveKitRoomService {
       params: {'p_room_id': roomId, 'p_muted': !enabled},
     );
     try {
-      await room.localParticipant.setMicrophoneEnabled(enabled);
+      final participant = room.localParticipant;
+      if (participant == null) throw StateError('local_participant_unavailable');
+      await participant.setMicrophoneEnabled(enabled);
       _microphoneEnabled = enabled;
     } catch (_) {
       if (enabled) {
@@ -124,6 +121,17 @@ class GhazalaLiveKitRoomService {
         );
       }
       rethrow;
+    }
+  }
+
+  Future<void> _syncMutedAfterUnexpectedDisconnect(String roomId) async {
+    try {
+      await _client.rpc(
+        'ghazala_set_my_room_mic_state',
+        params: {'p_room_id': roomId, 'p_muted': true},
+      );
+    } catch (_) {
+      // Best-effort only: transport is already disconnected.
     }
   }
 
