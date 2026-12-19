@@ -512,7 +512,12 @@ class RoomRepository {
     }
 
     // The owner starts in seat one, matching the existing web room flow.
-    await claimRoomSeat(roomId, 1);
+    try {
+      await claimRoomSeat(roomId, 1);
+    } catch (_) {
+      // Match the existing web flow: room creation succeeds even if the
+      // owner's automatic seat claim needs to be retried from the room UI.
+    }
     final row = await _client
         .from('rooms')
         .select('id,room_code,title,description,room_image_url,room_mode,max_seats')
