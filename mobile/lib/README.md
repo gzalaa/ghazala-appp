@@ -1,6 +1,6 @@
 # Flutter application structure
 
-The current app bootstrap and screens are still in `main.dart`. Refactor incrementally into this feature-first layout while preserving behavior:
+The current app bootstrap and screens are still in `main.dart`. The shared dark theme has been extracted to `app/app_theme.dart`. Continue refactoring incrementally into this feature-first layout while preserving behavior:
 
 ```text
 lib/
