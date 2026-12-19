@@ -10,7 +10,7 @@ Install Flutter 3.38.5 (stable), Android Studio/Android SDK for Android builds,
 and Xcode plus CocoaPods for iOS builds. Then run:
 
 ```bash
-./tool/bootstrap_platforms.sh
+bash tool/bootstrap_platforms.sh
 ```
 
 This invokes Flutter's own project generator and adds an explicit AndroidX Core dependency for the native playback-capture foreground service. It uses:
