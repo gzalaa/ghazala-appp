@@ -138,6 +138,12 @@ class RoomRepository {
         .maybeSingle();
     if (room == null) throw StateError('room_not_found');
     final isOwner = room['owner_id']?.toString() == userId;
+    final profile = await _client
+        .from('profiles')
+        .select('role')
+        .eq('id', userId)
+        .maybeSingle();
+    final isSuperAdmin = profile?['role']?.toString() == 'super_admin';
     final moderator = isOwner
         ? <String, dynamic>{}
         : await _client
@@ -148,6 +154,7 @@ class RoomRepository {
             .maybeSingle();
     return {
       'is_owner': isOwner,
+      'is_super_admin': isSuperAdmin,
       'max_seats': (room['max_seats'] as num?)?.toInt() ?? 0,
       'can_kick_users': isOwner || moderator?['can_kick_users'] == true,
       'can_lock_room': isOwner || moderator?['can_lock_room'] == true,
