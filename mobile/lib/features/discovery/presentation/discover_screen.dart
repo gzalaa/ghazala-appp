@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../rooms/data/room_repository.dart';
 import '../../rooms/presentation/room_screens.dart';
+import '../../rooms/presentation/room_create_screen.dart';
 
 class DiscoverScreen extends StatefulWidget {
   const DiscoverScreen({super.key});
@@ -60,6 +61,17 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
               onPressed: () { search.clear(); setState(() {}); }, icon: const Icon(Icons.close)),
             filled: true, fillColor: const Color(0xFF231D2D),
             border: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: BorderSide.none))),
+        const SizedBox(height: 14),
+        SizedBox(
+          width: double.infinity,
+          child: FilledButton.icon(
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute(builder: (_) => const RoomCreateScreen()),
+            ),
+            icon: const Icon(Icons.add),
+            label: const Text('إنشاء غرفة صوتية'),
+          ),
+        ),
         const SizedBox(height: 12),
         Text('${visible.length} غرفة مباشرة', style: const TextStyle(color: Colors.white70)),
         if (loading) const Center(child: Padding(padding: EdgeInsets.all(36), child: CircularProgressIndicator())),
