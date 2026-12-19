@@ -13,7 +13,7 @@ and Xcode plus CocoaPods for iOS builds. Then run:
 ./tool/bootstrap_platforms.sh
 ```
 
-This invokes Flutter's own project generator with:
+This invokes Flutter's own project generator and adds an explicit AndroidX Core dependency for the native playback-capture foreground service. It uses:
 
 - Android package / iOS bundle identifier: `com.ghazala.app`
 - Flutter project name: `app`
