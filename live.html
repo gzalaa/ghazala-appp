@@ -37,7 +37,7 @@ form{display:grid;gap:10px}input,textarea{width:100%;background:#100d20;color:#f
 import {supabase} from "./supabase.js";
 import {Room,RoomEvent,Track} from "https://cdn.jsdelivr.net/npm/livekit-client@2.15.6/dist/livekit-client.esm.mjs";
 const $=id=>document.getElementById(id);
-let user=null,profileName="عضو",activeRoom=null,activeSession=null,isHost=false,channel=null,presenceChannel=null,chatChannel=null,localMic=true,localCam=true;
+let user=null,profileName="عضو",activeRoom=null,activeSession=null,isHost=false,channel=null,presenceChannel=null,chatChannel=null,viewerHeartbeat=null,localMic=true,localCam=true;
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function message(s,bad=false){$("createMessage").textContent=s;$("createMessage").classList.toggle("error",bad)}
 async function loadSessions(){
@@ -99,6 +99,8 @@ async function joinPresence(id){
  const {data:count,error:countError}=await supabase.rpc("ghazala_live_join_viewer",{p_session_id:id});
  if(countError)throw countError;
  $("viewerCount").textContent="المتصلون: "+count;
+ if(viewerHeartbeat)clearInterval(viewerHeartbeat);
+ viewerHeartbeat=setInterval(async()=>{if(activeSession===id){const {data:n}=await supabase.rpc("ghazala_live_join_viewer",{p_session_id:id});if(typeof n==="number")$("viewerCount").textContent="المتصلون: "+n}},45000);
  presenceChannel=supabase.channel("ghazala-live-presence-"+id,{config:{presence:{key:user.id}}});
  presenceChannel.on("presence",{event:"sync"},()=>{$("viewerCount").textContent="المتصلون: "+Object.keys(presenceChannel.presenceState()).length});
  await presenceChannel.subscribe(async status=>{if(status==="SUBSCRIBED"){await presenceChannel.track({user_id:user.id,name:profileName,host:isHost,joined_at:new Date().toISOString()})}});
@@ -108,6 +110,7 @@ async function disconnectLive(){
  if(activeRoom){await activeRoom.disconnect();activeRoom=null}
  if(presenceChannel){await supabase.removeChannel(presenceChannel);presenceChannel=null}
  if(chatChannel){await supabase.removeChannel(chatChannel);chatChannel=null}
+ if(viewerHeartbeat){clearInterval(viewerHeartbeat);viewerHeartbeat=null}
  cleanupStage();await loadSessions();
 }
 async function leaveLive(){
@@ -129,7 +132,7 @@ function subscribeLiveChat(id){
  chatChannel=supabase.channel("ghazala-live-chat-"+id).on("postgres_changes",{event:"*",schema:"public",table:"ghazala_live_messages",filter:"session_id=eq."+id},()=>loadLiveChat(id)).subscribe();
 }
 
-function cleanupStage(){activeRoom=null;activeSession=null;isHost=false;$("reportLive").classList.add("hidden");$("stageWrap").classList.add("hidden");$("stageGrid").replaceChildren();$("micToggle").disabled=true;$("camToggle").disabled=true;$("endLive").classList.add("hidden")}
+function cleanupStage(){if(viewerHeartbeat){clearInterval(viewerHeartbeat);viewerHeartbeat=null}activeRoom=null;activeSession=null;isHost=false;$("reportLive").classList.add("hidden");$("stageWrap").classList.add("hidden");$("stageGrid").replaceChildren();$("micToggle").disabled=true;$("camToggle").disabled=true;$("endLive").classList.add("hidden")}
 async function endSession(id){
  if(!confirm("هل تريد إنهاء البث نهائيًا لكل المشاهدين؟"))return;
  const {error}=await supabase.rpc("ghazala_live_set_status",{p_session_id:id,p_status:"ended"});
