@@ -39,9 +39,16 @@ jobs:
           channel: stable
           cache: true
 
+      - name: Install SVG renderer
+        run: sudo apt-get update && sudo apt-get install -y librsvg2-bin
+
       - name: Generate missing Android and iOS project scaffolds
         working-directory: mobile
         run: bash tool/bootstrap_platforms.sh
+
+      - name: Generate Ghazala launcher icons
+        working-directory: mobile
+        run: bash tool/generate_brand_icons.sh
 
       - name: Resolve Flutter packages
         working-directory: mobile
@@ -83,9 +90,16 @@ jobs:
           channel: stable
           cache: true
 
+      - name: Install SVG renderer
+        run: brew install librsvg
+
       - name: Generate missing Android and iOS project scaffolds
         working-directory: mobile
         run: bash tool/bootstrap_platforms.sh
+
+      - name: Generate Ghazala launcher icons
+        working-directory: mobile
+        run: bash tool/generate_brand_icons.sh
 
       - name: Resolve Flutter packages
         working-directory: mobile
