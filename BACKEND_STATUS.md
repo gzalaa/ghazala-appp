@@ -438,3 +438,18 @@ The Supabase critical-severity security check returned no findings after the mig
 - Deliberately omitted the sample's cover image, age, Noble level, and badge image URLs because no confirmed source/data mapping exists for them yet.
 - Kept the existing read-only wallet integration. Did not add sample-only Diamonds/Xcoins aliases, an assumed VIP XP multiplier, or hardcoded security/privacy/notification settings.
 - Edit/share actions are not shown because no verified profile-edit or share workflow is connected in this app screen.
+
+## Room UI integration — 2026-12-19
+- Added a reusable room gift banner overlay with safe empty-image fallbacks.
+- Added a room tools bottom sheet exposing the agreed action identifiers through a callback. The sheet is presentation only; unsupported tools remain delegated and are not claimed as operational.
+- Added a reusable microphone/seat control bar. Its callbacks must be connected by the room controller to the existing authenticated RPCs:
+  - `ghazala_set_my_room_mic_state`
+  - `ghazala_set_room_seat_controls`
+  - `ghazala_leave_room_seat`
+- Room IDs and user IDs are UUIDs, not integer IDs.
+- Gift event source schema confirmed: `gift_events` has UUID sender/recipient/gift/room IDs, quantity, total_coins, created_at; `gifts` has name_ar/name_en/code/coin_price/animation_key. Gift icon asset URL and sender VIP join are not established by these tables, so the banner currently accepts resolved display data from its caller rather than fabricating a realtime event feed.
+- Realtime publication currently includes `gift_events`, `room_messages`, and `room_seats`; `rooms` is not currently published.
+- No audio transport, gift-send flow, PK, lottery, music playback, room invitation, or kick-log screen was activated by this UI-only integration.
+- Flutter/Dart toolchain is unavailable in this environment; no Flutter build or runtime test is claimed. Full live room testing remains deferred until domain deployment.
+- GitHub commit: `6d2976d080453e5242adb73f3c05896f81b5f6d1`.
+
