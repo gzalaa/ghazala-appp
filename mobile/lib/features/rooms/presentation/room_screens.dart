@@ -74,6 +74,8 @@ class RoomInfoScreen extends StatelessWidget {
             RoomChatPanel(roomId: roomId),
             const SizedBox(height: 20),
             RoomManagementPanel(roomId: roomId),
+            const SizedBox(height: 12),
+            RoomModeratorsPanel(roomId: roomId),
           ],
           const Padding(
             padding: EdgeInsets.only(top: 16),
@@ -926,6 +928,340 @@ class _RoomManagementPanelState extends State<RoomManagementPanel> {
       onPressed: _busy ? null : action,
       icon: Icon(icon, size: 17),
       label: Text(label),
+    );
+  }
+}
+
+
+class RoomModeratorsPanel extends StatefulWidget {
+  final String roomId;
+
+  const RoomModeratorsPanel({super.key, required this.roomId});
+
+  @override
+  State<RoomModeratorsPanel> createState() => _RoomModeratorsPanelState();
+}
+
+class _RoomModeratorsPanelState extends State<RoomModeratorsPanel> {
+  final RoomRepository _repository = RoomRepository();
+  late Future<Map<String, dynamic>> _accessFuture;
+  late Future<List<Map<String, dynamic>>> _moderatorsFuture;
+  bool _busy = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  void _load() {
+    _accessFuture = _repository.fetchRoomManagementContext(widget.roomId);
+    _moderatorsFuture = _repository.fetchRoomModerators(widget.roomId);
+  }
+
+  void _refresh() {
+    if (!mounted) return;
+    setState(_load);
+  }
+
+  void _notice(String value) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(value)));
+  }
+
+  Future<Map<String, bool>?> _permissionsDialog({
+    Map<String, dynamic>? initial,
+  }) async {
+    var canKick = initial?['can_kick_users'] == true;
+    var canLock = initial?['can_lock_room'] == true;
+    var canClear = initial?['can_clear_chat'] == true;
+    return showDialog<Map<String, bool>>(
+      context: context,
+      builder: (dialogContext) => StatefulBuilder(
+        builder: (context, setDialogState) => AlertDialog(
+          title: Text(initial == null ? 'صلاحيات المشرف' : 'تعديل صلاحيات المشرف'),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              SwitchListTile(
+                contentPadding: EdgeInsets.zero,
+                title: const Text('إخراج الأعضاء'),
+                value: canKick,
+                onChanged: (value) => setDialogState(() => canKick = value),
+              ),
+              SwitchListTile(
+                contentPadding: EdgeInsets.zero,
+                title: const Text('تغيير كلمة مرور الغرفة'),
+                value: canLock,
+                onChanged: (value) => setDialogState(() => canLock = value),
+              ),
+              SwitchListTile(
+                contentPadding: EdgeInsets.zero,
+                title: const Text('مسح الدردشة'),
+                value: canClear,
+                onChanged: (value) => setDialogState(() => canClear = value),
+              ),
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext),
+              child: const Text('إلغاء'),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(dialogContext, {
+                'can_kick_users': canKick,
+                'can_lock_room': canLock,
+                'can_clear_chat': canClear,
+              }),
+              child: const Text('حفظ'),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Future<void> _appoint() async {
+    if (_busy) return;
+    setState(() => _busy = true);
+    try {
+      final candidates =
+          await _repository.fetchRoomModeratorCandidates(widget.roomId);
+      if (!mounted) return;
+      if (candidates.isEmpty) {
+        _notice('لا يوجد أعضاء على المقاعد متاحون للتعيين كمشرف.');
+        return;
+      }
+      final selected = await showDialog<Map<String, dynamic>>(
+        context: context,
+        builder: (dialogContext) {
+          String? selectedId = candidates.first['user_id']?.toString();
+          return StatefulBuilder(
+            builder: (context, setDialogState) => AlertDialog(
+              title: const Text('تعيين مشرف جديد'),
+              content: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  DropdownButtonFormField<String>(
+                    value: selectedId,
+                    isExpanded: true,
+                    items: candidates.map((candidate) {
+                      final id = candidate['user_id'].toString();
+                      return DropdownMenuItem(
+                        value: id,
+                        child: Text(
+                          candidate['display_name']?.toString() ?? 'عضو',
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      );
+                    }).toList(),
+                    onChanged: (value) =>
+                        setDialogState(() => selectedId = value),
+                  ),
+                  const SizedBox(height: 12),
+                  const Text(
+                    'سيتم تعيينه بعد حفظ الصلاحيات. يجب أن يكون العضو موجودًا داخل الغرفة.',
+                    style: TextStyle(color: Colors.white60, fontSize: 12),
+                  ),
+                ],
+              ),
+              actions: [
+                TextButton(
+                  onPressed: () => Navigator.pop(dialogContext),
+                  child: const Text('إلغاء'),
+                ),
+                FilledButton(
+                  onPressed: selectedId == null
+                      ? null
+                      : () => Navigator.pop(
+                            dialogContext,
+                            candidates.firstWhere(
+                              (item) => item['user_id'].toString() == selectedId,
+                            ),
+                          ),
+                  child: const Text('التالي'),
+                ),
+              ],
+            ),
+          );
+        },
+      );
+      if (selected == null || !mounted) return;
+      final permissions = await _permissionsDialog();
+      if (permissions == null) return;
+      await _repository.assignRoomModerator(
+        widget.roomId,
+        selected['user_id'].toString(),
+        canMuteChat: false,
+        canKickUsers: permissions['can_kick_users']!,
+        canLockRoom: permissions['can_lock_room']!,
+        canChangeBackground: false,
+        canClearChat: permissions['can_clear_chat']!,
+      );
+      _notice('تم تعيين المشرف وتحديث صلاحياته.');
+      _refresh();
+    } catch (error) {
+      _notice('تعذر تعيين المشرف: ${error.toString().split('\\n').first}');
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _edit(Map<String, dynamic> moderator) async {
+    if (_busy) return;
+    final permissions = await _permissionsDialog(initial: moderator);
+    if (permissions == null) return;
+    setState(() => _busy = true);
+    try {
+      await _repository.assignRoomModerator(
+        widget.roomId,
+        moderator['user_id'].toString(),
+        canMuteChat: moderator['can_mute_chat'] == true,
+        canKickUsers: permissions['can_kick_users']!,
+        canLockRoom: permissions['can_lock_room']!,
+        canChangeBackground: moderator['can_change_background'] == true,
+        canClearChat: permissions['can_clear_chat']!,
+      );
+      _notice('تم تحديث صلاحيات المشرف.');
+      _refresh();
+    } catch (error) {
+      _notice('تعذر تحديث الصلاحيات: ${error.toString().split('\\n').first}');
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _remove(Map<String, dynamic> moderator) async {
+    if (_busy) return;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('إزالة المشرف؟'),
+        content: const Text('سيتم إلغاء صلاحياته كمشرف في هذه الغرفة.'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: const Text('إلغاء'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: const Text('إزالة'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true) return;
+    setState(() => _busy = true);
+    try {
+      await _repository.removeRoomModerator(
+        widget.roomId,
+        moderator['user_id'].toString(),
+      );
+      _notice('تمت إزالة المشرف.');
+      _refresh();
+    } catch (error) {
+      _notice('تعذر إزالة المشرف: ${error.toString().split('\\n').first}');
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return FutureBuilder<Map<String, dynamic>>(
+      future: _accessFuture,
+      builder: (context, accessSnapshot) {
+        if (accessSnapshot.hasError || !accessSnapshot.hasData) {
+          return const SizedBox.shrink();
+        }
+        if (accessSnapshot.data!['is_owner'] != true) {
+          return const SizedBox.shrink();
+        }
+        return Container(
+          padding: const EdgeInsets.all(14),
+          decoration: BoxDecoration(
+            color: const Color(0xFF211A2B),
+            borderRadius: BorderRadius.circular(16),
+          ),
+          child: FutureBuilder<List<Map<String, dynamic>>>(
+            future: _moderatorsFuture,
+            builder: (context, snapshot) {
+              if (snapshot.hasError) {
+                return const Text('تعذر تحميل قائمة المشرفين.');
+              }
+              if (!snapshot.hasData) {
+                return const Center(child: CircularProgressIndicator());
+              }
+              final moderators = snapshot.data!;
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      const Expanded(
+                        child: Text(
+                          'إدارة المشرفين',
+                          style: TextStyle(
+                            fontSize: 17,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ),
+                      Text('${moderators.length}/10'),
+                    ],
+                  ),
+                  const SizedBox(height: 8),
+                  if (moderators.isEmpty)
+                    const Text(
+                      'لم يتم تعيين مشرفين لهذه الغرفة بعد.',
+                      style: TextStyle(color: Colors.white60),
+                    ),
+                  ...moderators.map((moderator) {
+                    final id = moderator['user_id'].toString();
+                    return ListTile(
+                      contentPadding: EdgeInsets.zero,
+                      leading: const CircleAvatar(
+                        child: Icon(Icons.shield_outlined),
+                      ),
+                      title: Text('مشرف ${id.substring(0, id.length < 6 ? id.length : 6)}'),
+                      subtitle: Text([
+                        if (moderator['can_kick_users'] == true) 'إخراج',
+                        if (moderator['can_lock_room'] == true) 'كلمة المرور',
+                        if (moderator['can_clear_chat'] == true) 'مسح الدردشة',
+                      ].join(' • ').isEmpty
+                          ? 'بدون صلاحيات إدارية'
+                          : [
+                              if (moderator['can_kick_users'] == true) 'إخراج',
+                              if (moderator['can_lock_room'] == true) 'كلمة المرور',
+                              if (moderator['can_clear_chat'] == true) 'مسح الدردشة',
+                            ].join(' • ')),
+                      trailing: PopupMenuButton<String>(
+                        enabled: !_busy,
+                        onSelected: (value) {
+                          if (value == 'edit') _edit(moderator);
+                          if (value == 'remove') _remove(moderator);
+                        },
+                        itemBuilder: (context) => const [
+                          PopupMenuItem(value: 'edit', child: Text('تعديل الصلاحيات')),
+                          PopupMenuItem(value: 'remove', child: Text('إزالة المشرف')),
+                        ],
+                      ),
+                    );
+                  }),
+                  if (moderators.length < 10)
+                    OutlinedButton.icon(
+                      onPressed: _busy ? null : _appoint,
+                      icon: const Icon(Icons.person_add_alt_1),
+                      label: const Text('تعيين مشرف من أعضاء الغرفة'),
+                    ),
+                  if (_busy) const LinearProgressIndicator(),
+                ],
+              );
+            },
+          ),
+        );
+      },
     );
   }
 }
