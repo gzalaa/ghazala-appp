@@ -429,3 +429,12 @@ The Supabase critical-severity security check returned no findings after the mig
 - Currency exchange, Noble, relationship, group, and user level shortcuts remain unavailable until their tables and business rules are confirmed.
 - Regulated game catalog currently lists games as disabled and license-required; Flutter does not expose a playable game or wagering action.
 - No payment was created and no balance was changed.
+
+
+## Flutter profile header UI merge — 2026-12-19
+
+- Extracted the profile header into reusable `ProfileHeaderCard` and integrated it into `AccountScreen`.
+- Header renders only values currently backed by the profile and profile-summary queries: display name, account ID, country, followers, bio, avatar, equipped frame image, VIP level, verified/host/VIP badge labels, and available title label.
+- Deliberately omitted the sample's cover image, age, Noble level, and badge image URLs because no confirmed source/data mapping exists for them yet.
+- Kept the existing read-only wallet integration. Did not add sample-only Diamonds/Xcoins aliases, an assumed VIP XP multiplier, or hardcoded security/privacy/notification settings.
+- Edit/share actions are not shown because no verified profile-edit or share workflow is connected in this app screen.
