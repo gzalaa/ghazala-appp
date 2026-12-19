@@ -25,6 +25,56 @@
 .gift-event-card[data-animation="galaxy_burst"] .gift-event-icon{animation:giftGalaxyBurst 2.1s ease-out both}
 .gift-event-card[data-animation="ghazala_premium"]{background:radial-gradient(ellipse at center,#624a31,#21152f 68%,#100d20);border:1px solid #f5d99b;box-shadow:0 0 110px #e9bd69aa,0 0 45px #a88bff88}
 .gift-event-card[data-animation="ghazala_premium"] .gift-event-icon{animation:giftGhazalaAura 1.65s ease-in-out infinite}
+
+/* GHAZALA ROOM PREMIUM MOBILE PASS */
+.room-info-card{display:flex;align-items:center;gap:14px;padding:16px 18px;border:1px solid #e9bd6944;border-radius:22px;background:linear-gradient(120deg,#251a37eF,#11101eeF);box-shadow:0 14px 34px #0004}
+.room-info-main{flex:1;min-width:0}.room-info-title h1{font-size:clamp(17px,3vw,23px);letter-spacing:.1px}.room-info-meta{display:flex;gap:12px;flex-wrap:wrap;margin-top:8px;color:#a99bb8;font-size:10px}
+.room-topbar{position:sticky;top:0;z-index:30;padding:9px 0;background:linear-gradient(180deg,#100d20f2,#100d20c9);backdrop-filter:blur(14px)}
+.room-top-icon{width:42px;height:42px;border-radius:15px;border:1px solid #e9bd6944;background:#211735;color:#f5d99b;box-shadow:0 5px 18px #0003}
+.stage#roomStage{position:relative;overflow:hidden;margin-top:14px;padding:clamp(12px,3vw,22px);border:1px solid #e9bd6966;border-radius:28px;background:radial-gradient(ellipse at 50% 28%,#61452c66,transparent 48%),radial-gradient(ellipse at 50% 100%,#4a287455,transparent 55%),linear-gradient(145deg,#241b39,#100d20 72%);box-shadow:inset 0 0 70px #e9bd6910,0 18px 45px #0005}
+#roomStage>.bar{gap:7px}#roomStage>.bar .pill{border-color:#e9bd6933;color:#e7d8b8;background:#120e20b8}
+#roomStage>.controls:first-of-type{align-items:center;padding:10px;border:1px solid #ffffff14;border-radius:18px;background:#0b0916a8}
+#roomStage .controls .tool{min-height:42px;border-radius:14px}
+.seats{position:relative;z-index:1;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(13px,3vw,24px) 8px;max-width:790px;margin:28px auto 24px;padding:14px 4px}
+.seat{position:relative;gap:5px;padding:5px 2px 8px;border:1px solid transparent;border-radius:18px;transition:background .2s,border-color .2s,transform .2s}
+.seat.occupied{background:linear-gradient(180deg,#ffffff0b,#ffffff02);border-color:#ffffff12}
+.seat .avatar{width:clamp(48px,9vw,72px);height:clamp(48px,9vw,72px);border:2px solid #a88bff88;background:linear-gradient(145deg,#45305d,#171126);box-shadow:0 0 0 3px #a88bff1a,0 8px 22px #0006}
+.seat.host .avatar{border:2px solid #f5d99b;box-shadow:0 0 0 3px #e9bd6933,0 0 24px #e9bd6966}
+.seat b{font-size:clamp(9px,1.8vw,11px);color:#fff}.seat .seat-number{color:#f5d99b;font-size:10px}
+.seat .seat-state{padding:2px 7px;border-radius:99px;background:#ffffff12;color:#d7cce3}
+.seat button{max-width:100%;padding:6px 8px;border-radius:99px;border-color:#e9bd6955;background:#241a37;color:#f5d99b}
+.room-actionbar{position:sticky;bottom:8px;z-index:20;display:flex;justify-content:center;gap:10px;margin:16px auto;padding:10px;width:max-content;max-width:100%;border:1px solid #e9bd6955;border-radius:22px;background:#100d20eF;box-shadow:0 10px 30px #0008;backdrop-filter:blur(16px)}
+.room-action{min-width:90px;border:1px solid #ffffff12;border-radius:16px;background:linear-gradient(145deg,#34234c,#1a1428);color:#fff;padding:10px 15px;display:flex;align-items:center;justify-content:center;gap:7px}
+.room-action-icon{font-size:21px}.room-action b{font-size:11px}
+.room-chat{border-color:#e9bd6933;background:#100d20d9;box-shadow:0 12px 28px #0003}
+.chat-heading{display:flex;align-items:center;gap:8px}.chat-heading:before{content:"";width:5px;height:18px;border-radius:5px;background:linear-gradient(#f5d99b,#a88bff)}
+.chat-feed{height:clamp(145px,24vh,220px);background:#09071166;border-color:#ffffff18}
+.chat-compose input{border:1px solid #ffffff22;background:#171226}
+.gift-panel{border-color:#e9bd6977;background:linear-gradient(145deg,#281a40,#110d20);box-shadow:0 16px 38px #0006}
+.gift-grid{gap:10px}.gift-grid>*{border-radius:16px}
+#giftQuantity{max-width:76px}
+#giftPanel .gift-row{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 76px auto}
+#giftPanel #sendGiftBtn{white-space:nowrap}
+@media(max-width:700px){
+ .ghz-room header{height:54px;padding:0 14px}
+ .ghz-room .wrap{margin:12px auto;padding:0 10px 24px}
+ .room-info-card{gap:10px;padding:12px;border-radius:18px}
+ .room-info-card .room-cover{width:48px;height:48px;margin:0}
+ .room-info-meta{gap:7px;font-size:9px}
+ .stage#roomStage{min-height:calc(100svh - 150px);padding:11px 8px;border-radius:22px}
+ .seats{grid-template-columns:repeat(5,minmax(0,1fr));gap:12px 3px;margin:18px auto;padding:8px 0}
+ .seat{padding:4px 0 6px}
+ .seat button{font-size:9px;padding:5px 6px}
+ .room-actionbar{bottom:5px;gap:6px;padding:7px;border-radius:18px}
+ .room-action{min-width:0;flex:1;padding:9px 10px;gap:5px}
+ .room-action-icon{font-size:19px}.room-action b{font-size:10px}
+ #giftPanel .gift-row{grid-template-columns:1fr 1fr 62px}
+ #giftPanel #sendGiftBtn{grid-column:1/-1}
+ .gift-panel{padding:11px}
+ .chat-compose{gap:6px}.chat-compose .tool{padding:10px}
+}
+@media(max-width:370px){.seats{grid-template-columns:repeat(4,minmax(0,1fr))}.room-action b{font-size:9px}}
+@media(prefers-reduced-motion:reduce){.seat,.room-action{transition:none!important}}
 </style>
 <link rel="stylesheet" href="assets/ghazala-unified.css?v=6">
 </head><body class="ghz-room"><header><div class="logo">غزالة<small>GHAZALA</small></div><a href="index.html">← العودة للغرف</a></header><div id="giftEventOverlay" class="gift-event-overlay hidden" aria-live="polite"><div id="giftEventCard" class="gift-event-card"><div id="giftEventIcon" class="gift-event-icon">🎁</div><div id="giftEventTitle" class="gift-event-title"></div><div id="giftEventMeta" class="gift-event-meta"></div></div></div><div id="roomFullscreenBanner" class="ghz-fullscreen-banner" hidden><div class="ghz-fullscreen-inner" id="roomFullscreenInner"></div></div><div id="entranceEffectOverlay" class="entrance-effect-overlay hidden" aria-hidden="true"><img id="entranceEffectImage" alt=""><div id="entranceEffectCaption" class="entrance-effect-caption"></div></div><main class="wrap"><div id="loading" class="state">جارٍ تحميل الغرفة...</div><section id="roomView" class="hidden"><div class="room-topbar" id="roomTopbar"><div class="room-topbar-support"><button type="button" class="room-top-icon" id="roomTotalSupportBtn" aria-label="إجمالي دعم الغرفة">🏆</button><div class="room-total-wrap"><small>إجمالي الدعم</small><strong id="roomTotalSupport">جارٍ الحساب...</strong></div><button type="button" class="room-top-icon rank" id="roomTopRankingBtn" aria-label="ترتيب الداعمين">☷</button></div><div class="room-topbar-exit"><button type="button" class="room-top-icon exit" id="exitRoomBtn" aria-label="مغادرة الغرفة">✕</button><button type="button" class="room-top-icon minimize" id="minimizeRoomBtn" aria-label="تصغير الغرفة مع البقاء متصلًا">⌄</button></div></div><section class="room-info-card" id="roomInfoCard"><img id="roomCover" class="room-cover hidden" alt="صورة الغرفة"><div class="room-info-main"><div class="room-info-title"><h1 id="roomTitle"></h1><span class="pill" id="roomStatus">● مباشر</span></div><div class="sub" id="roomDescription"></div><div class="room-info-meta"><span id="roomInfoCode">ID الغرفة: —</span><span id="roomCreatedAt">تاريخ الإنشاء: —</span></div></div><div class="room-edit-actions hidden" id="roomEditActions"><button type="button" class="room-edit-btn" id="editRoomNameBtn">✎ الاسم</button><button type="button" class="room-edit-btn" id="editRoomImageBtn">▧ الصورة</button></div><input type="file" id="roomInfoImageInput" accept="image/png,image/jpeg,image/webp" class="hidden"></section><section class="room-ad-strip" id="roomAdStrip" hidden><div class="room-ad-content" id="roomAdContent"></div><button type="button" id="roomAdPrev" aria-label="الإعلان السابق">‹</button><span id="roomAdIndex"></span><button type="button" id="roomAdNext" aria-label="الإعلان التالي">›</button></section><section class="stage" id="roomStage"><div class="bar"><span class="pill" id="roomType"></span><span class="pill" id="capacity"></span><span class="pill" id="roomOwner"></span><span class="pill" id="roomCode"></span></div><div class="controls" style="margin:14px 0 0"><button class="tool primary" id="joinAudioBtn">دخول الصوت</button><button class="tool hidden" id="toggleMicBtn">كتم الميكروفون</button><button class="tool danger hidden" id="leaveAudioBtn">مغادرة الصوت</button><span class="pill" id="audioStatus">الصوت غير متصل</span></div><div class="seats" id="seatGrid"></div><div class="room-actionbar"><button type="button" class="room-action" id="openGiftsBtn" aria-expanded="false"><span class="room-action-icon">🎁</span><b>الهدايا</b></button><a class="room-action" id="openPrivateMessagesBtn" href="messages.html" aria-label="الرسائل الخاصة"><span class="room-action-icon">💬</span><b>الرسائل الخاصة</b></a><button type="button" class="room-action hidden" id="openRoomSettingsBtn" aria-expanded="false"><span class="room-action-icon">⚙️</span><b>إعدادات الغرفة</b></button></div><section class="room-chat"><div class="chat-heading">دردشة الغرفة</div><div id="chatFeed" class="chat-feed"><div class="sub">جارٍ تحميل الرسائل...</div></div><div class="chat-compose"><input id="chatInput" class="tool" maxlength="1000" placeholder="اكتب رسالة..."><button id="sendChat" class="tool primary">إرسال</button></div><div id="chatHint" class="sub chat-hint"></div></section><section id="supportersModal" class="supporters-modal hidden" role="dialog" aria-modal="true" aria-labelledby="supportersTitle"><div class="supporters-sheet"><div class="supporters-head"><button type="button" id="closeSupportersBtn" aria-label="إغلاق">✕</button><h2 id="supportersTitle">🏆 داعمو الغرفة</h2><span>ترتيب الدعم بالهدايا</span></div><div class="supporters-tabs" role="tablist"><button type="button" class="active" data-support-period="day">يومي</button><button type="button" data-support-period="week">أسبوعي</button><button type="button" data-support-period="month">شهري</button></div><div id="supportersPodium" class="supporters-podium"></div><div id="supportersList" class="supporters-list"><div class="supporters-empty">جارٍ تحميل ترتيب الداعمين...</div></div><div class="supporters-foot">يُحتسب الترتيب من قيمة الهدايا المرسلة داخل هذه الغرفة فقط.</div></div></section><section class="gift-panel hidden" id="giftPanel"><div class="chat-heading">اختر هديتك</div><div class="gift-grid" id="giftGrid"><div class="sub">جارٍ تحميل الهدايا...</div></div><div class="gift-row"><select id="giftRecipient"><option value="">اختر المستلم</option></select><select id="giftChoice" class="hidden"><option value="">اختر الهدية</option></select><input id="giftQuantity" type="number" min="1" max="100" value="1" aria-label="الكمية"><button id="sendGiftBtn">إرسال الهدية</button></div><div class="gift-hint" id="giftHint">اختر الهدية والمستلم لإرسالها.</div></section><div class="controls"><button class="tool primary" id="joinBtn">＋ احجز مقعدًا</button><button class="tool" id="leaveBtn">مغادرة المقعد</button><button class="tool danger hidden" id="endBtn">إنهاء الغرفة</button></div></section><section class="stage hidden" id="moderatorPanel" style="margin-top:18px">
