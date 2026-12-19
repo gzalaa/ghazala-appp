@@ -22,7 +22,7 @@ Never use a Supabase service-role or secret key in the mobile application.
 - Bag screen reads the signed-in user's inventory through `ghazala_get_my_inventory_v3`
 - Equip/unequip actions call the existing inventory RPC contracts
 
-Room audio uses the existing authenticated `ghazala-media-token` Edge Function and LiveKit Cloud. The mobile client never receives LiveKit API credentials. The room seat RPC remains authoritative for microphone publishing. The Android/iOS platform runner folders are not yet present in this repository; generate them with `flutter create --platforms=android,ios .` from this folder before native builds, then apply the permissions below. Full functional audio, camera and media-upload testing remains deferred until the app is deployed to its domain, as requested.
+Room audio uses the existing authenticated `ghazala-media-token` Edge Function and LiveKit Cloud. The mobile client never receives LiveKit API credentials. The room seat RPC remains authoritative for microphone publishing. Android and iOS platform folders are present as partial scaffolds, but the generated Gradle wrapper/build files and Xcode project are not yet present. Do not treat either platform as build-ready until a Flutter toolchain generates and validates the complete runners. Full functional audio, camera and media-upload testing remains deferred until the app is deployed to its domain, as requested.
 
 ## Native permissions: microphone, camera, photos, videos and audio files
 
@@ -30,36 +30,13 @@ The app should request sensitive permissions only when the user opens the featur
 
 ### Android
 
-Add the following permissions as direct children of the generated `<manifest>` in `mobile/android/app/src/main/AndroidManifest.xml`:
-
-```xml
-<uses-permission android:name="android.permission.INTERNET" />
-<uses-permission android:name="android.permission.RECORD_AUDIO" />
-<uses-permission android:name="android.permission.CAMERA" />
-<uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
-<uses-permission android:name="android.permission.CHANGE_NETWORK_STATE" />
-<uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
-<uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
-<uses-permission android:name="android.permission.BLUETOOTH" android:maxSdkVersion="30" />
-<uses-permission android:name="android.permission.BLUETOOTH_ADMIN" android:maxSdkVersion="30" />
-```
+The current `mobile/android/app/src/main/AndroidManifest.xml` includes internet, microphone, camera, network/audio routing and Bluetooth permissions. No broad storage or audio-library permission is added.
 
 For images/videos, use Android Photo Picker. Do not add Storage Access Framework, document upload, `READ_MEDIA_AUDIO`, or `MANAGE_EXTERNAL_STORAGE` for a file-upload workflow. Live room music capture on Android requires a separate, explicit system playback-capture consent flow (MediaProjection) and is subject to Android's playback-capture policy; some apps/audio streams cannot be captured. Do not start capture without the user's explicit OS consent.
 
 ### iOS
 
-Add these keys inside the generated `<dict>` in `mobile/ios/Runner/Info.plist`:
-
-```xml
-<key>NSMicrophoneUsageDescription</key>
-<string>تحتاج غزالة إلى الميكروفون للمشاركة في الغرف الصوتية.</string>
-<key>NSCameraUsageDescription</key>
-<string>تحتاج غزالة إلى الكاميرا لالتقاط الصور أو تسجيل الفيديو عند اختيارك ذلك.</string>
-<key>NSPhotoLibraryUsageDescription</key>
-<string>تحتاج غزالة إلى الوصول إلى الصور لاختيار صورة أو فيديو ومشاركته داخل التطبيق.</string>
-<key>NSPhotoLibraryAddUsageDescription</key>
-<string>تحتاج غزالة إلى حفظ الصور أو الفيديوهات على جهازك عندما تطلب ذلك.</string>
-```
+The current `mobile/ios/Runner/Info.plist` includes microphone, camera and photo-library usage descriptions.
 
 The add-to-library key is needed only for a feature that saves media into Photos; remove it if the app will never save media there. Do not add a document picker, song-file upload, or Apple Music library integration. Live room music capture on iOS requires a ReplayKit broadcast extension and explicit user action; capture availability and other-app audio restrictions must be verified before implementation.
 
@@ -67,7 +44,7 @@ The add-to-library key is needed only for a feature that saves media into Photos
 - Ask for camera and microphone permission only when starting capture or joining a publish-enabled audio/video experience.
 - Ask for photo access only when the user chooses to select media; prefer the operating system's limited-selection picker.
 - Do not provide a document or song-file picker.
-- Live room music is shared only by the room owner or an authorized moderator, using a platform-approved live audio-capture flow with explicit operating-system consent.
+- Live room music sharing is not implemented yet. It requires an Android MediaProjection playback-capture implementation and an iOS ReplayKit Broadcast Upload Extension, each with explicit user consent and platform project configuration.
 - Handle denied/restricted permissions gracefully and let the user continue using unrelated app features.
 - Do not request camera, microphone or media permissions at first app launch.
 
@@ -78,6 +55,6 @@ The add-to-library key is needed only for a feature that saves media into Photos
 - Public listeners connect with subscribe-only grants. The Edge Function grants publishing only to the room owner or an eligible, non-moderation-muted seated member.
 - Before enabling the local microphone, Flutter calls `ghazala_set_my_room_mic_state`; mute/unmute and disconnect synchronize the existing room-seat mic state.
 - Remote audio is handled by the LiveKit Flutter SDK after connection/subscription.
-- Live room music sharing is a separate, not-yet-implemented capability: the owner/moderator starts an OS-approved live playback-capture session, and the captured audio must be published as a separate LiveKit audio source. Do not promise capture of protected or non-capturable third-party audio. Other room members are listeners only.
+- Live room music sharing is a separate, not-yet-implemented capability: the owner/moderator must start an OS-approved live playback-capture session, and captured audio must be published as a separate LiveKit audio source. Android requires MediaProjection consent; iOS requires a ReplayKit Broadcast Upload Extension and Xcode extension target. Do not promise capture of protected or non-capturable third-party audio. Other room members are listeners only.
 - Native platform folders are not yet generated. After `flutter create --platforms=android,ios .`, apply the Android and iOS entries above. Background audio mode is not enabled yet.
 - Do not run a practical multi-device audio, camera or media-upload test before domain deployment.
