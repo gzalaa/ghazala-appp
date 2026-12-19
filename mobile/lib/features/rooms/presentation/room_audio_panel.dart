@@ -145,7 +145,7 @@ class _RoomAudioPanelState extends State<RoomAudioPanel> {
   @override
   Widget build(BuildContext context) {
     return Card(
-      color: const Color(0xFF231D2D),
+      color: const Color(0x99271E15),
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(
@@ -153,7 +153,7 @@ class _RoomAudioPanelState extends State<RoomAudioPanel> {
           children: [
             const Row(
               children: [
-                Icon(Icons.graphic_eq, color: Color(0xFFE4C7FF)),
+                Icon(Icons.graphic_eq, color: Color(0xFFE7C58C)),
                 SizedBox(width: 9),
                 Text(
                   'الاتصال الصوتي',
