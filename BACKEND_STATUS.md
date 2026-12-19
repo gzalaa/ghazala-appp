@@ -454,7 +454,8 @@ The Supabase critical-severity security check returned no findings after the mig
 - GitHub commit: `6d2976d080453e5242adb73f3c05896f81b5f6d1`.
 
 
-## Modular architecture foundation — 2026-12-19
+## Modular architecture foundation — 2026-12-19- Completed the profile feature extraction by moving `AccountScreen` and its private account-info card into `features/profile/presentation/account_screen.dart`, importing the extracted profile header/model. Profile data queries and display rules were moved unchanged.
+
 - Extracted the sign-in screen into `features/auth/presentation/sign_in_screen.dart`; `main.dart` now imports it.
 - Extracted the existing wallet payload and wallet screen into `features/wallet/presentation/wallet_screen.dart` without changing its Supabase queries or wallet/VIP business rules.
 - Extracted the existing profile cosmetics payload and profile header widget into `features/profile/presentation/profile_header_card.dart`; the existing profile data-loading screen remains in `main.dart` for a later dedicated extraction.
