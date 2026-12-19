@@ -23,7 +23,7 @@ form{display:grid;gap:10px}input,textarea{width:100%;background:#100d20;color:#f
 <div class="layout">
 <section class="panel">
 <h2>البث المباشر الآن</h2><div id="liveList" class="session-list"><div class="empty">جارٍ تحميل البثوث...</div></div>
-<div id="stageWrap" class="hidden"><div class="stage"><span class="stage-status" id="stageStatus">LIVE</span><div class="stage-grid" id="stageGrid"><div class="stage-placeholder">سيظهر البث هنا بعد الاتصال</div></div></div><div class="online-count" id="viewerCount">المتصلون: 0</div><div class="stage-controls"><button class="btn" id="micToggle" disabled>كتم الميكروفون</button><button class="btn" id="camToggle" disabled>إيقاف الكاميرا</button><button class="btn" id="reportLive">الإبلاغ عن البث</button><button class="btn danger" id="leaveLive">مغادرة البث</button><button class="btn danger hidden" id="endLive">إنهاء البث للجميع</button></div><section class="live-chat"><h3>تعليقات LIVE</h3><div id="liveChatList" class="chat-list"><div class="hint">جارٍ تحميل التعليقات...</div></div><form id="liveChatForm" class="chat-compose"><input id="liveChatInput" maxlength="500" placeholder="اكتب تعليقًا..." autocomplete="off"><button class="btn primary" type="submit">إرسال</button></form></section></div>
+<div id="stageWrap" class="hidden"><div class="stage"><span class="stage-status" id="stageStatus">LIVE</span><div class="stage-grid" id="stageGrid"><div class="stage-placeholder">سيظهر البث هنا بعد الاتصال</div></div></div><div class="online-count" id="viewerCount">المتصلون: 0</div><div class="stage-controls"><button class="btn" id="micToggle" disabled>كتم الميكروفون</button><button class="btn" id="camToggle" disabled>إيقاف الكاميرا</button><button class="btn" id="reportLive">الإبلاغ عن البث</button><button class="btn danger" id="leaveLive">مغادرة البث</button><button class="btn danger hidden" id="endLive">إنهاء البث للجميع</button></div><section class="live-chat"><h3>تعليقات LIVE</h3><div id="liveChatList" class="chat-list"><div class="hint">جارٍ تحميل التعليقات...</div></div><form id="liveChatForm" class="chat-compose"><input id="liveChatInput" maxlength="500" placeholder="اكتب تعليقًا..." autocomplete="off"><button class="btn primary" type="submit">إرسال</button></form><div class="live-chat" id="liveGiftPanel"><h3>إرسال هدية للمضيف</h3><div class="chat-compose"><select id="liveGiftSelect" style="flex:1;min-width:0" aria-label="اختيار الهدية"><option value="">جارٍ تحميل الهدايا...</option></select><input id="liveGiftQty" type="number" min="1" max="100" value="1" style="width:70px;flex:0 0 70px" aria-label="الكمية"><button class="btn primary" id="liveGiftSend" type="button">إرسال الهدية</button></div><div class="hint" id="liveGiftStatus">الهدايا تخصم من رصيد الكوينز عند التأكيد.</div><div id="liveGiftFeed" class="chat-list" style="margin-top:10px"></div></div></section></div>
 </section>
 <aside class="panel">
 <h2>إنشاء بث جديد</h2>
@@ -37,7 +37,7 @@ form{display:grid;gap:10px}input,textarea{width:100%;background:#100d20;color:#f
 import {supabase} from "./supabase.js";
 import {Room,RoomEvent,Track} from "https://cdn.jsdelivr.net/npm/livekit-client@2.15.6/dist/livekit-client.esm.mjs";
 const $=id=>document.getElementById(id);
-let user=null,profileName="عضو",activeRoom=null,activeSession=null,isHost=false,channel=null,presenceChannel=null,chatChannel=null,viewerHeartbeat=null,localMic=true,localCam=true;
+let user=null,profileName="عضو",activeRoom=null,activeSession=null,isHost=false,channel=null,presenceChannel=null,chatChannel=null,viewerHeartbeat=null,giftChannel=null,localMic=true,localCam=true;
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function message(s,bad=false){$("createMessage").textContent=s;$("createMessage").classList.toggle("error",bad)}
 async function loadSessions(){
@@ -81,6 +81,8 @@ async function connectLive(id,host){
   await joinPresence(id);
   await loadLiveChat(id);
   subscribeLiveChat(id);
+  await loadLiveGifts(id);
+  subscribeLiveGifts(id);
   await loadSessions();
  }catch(e){
   if(activeRoom){try{await activeRoom.disconnect()}catch{}activeRoom=null}
@@ -110,6 +112,7 @@ async function disconnectLive(){
  if(activeRoom){await activeRoom.disconnect();activeRoom=null}
  if(presenceChannel){await supabase.removeChannel(presenceChannel);presenceChannel=null}
  if(chatChannel){await supabase.removeChannel(chatChannel);chatChannel=null}
+ if(giftChannel){await supabase.removeChannel(giftChannel);giftChannel=null}
  if(viewerHeartbeat){clearInterval(viewerHeartbeat);viewerHeartbeat=null}
  cleanupStage();await loadSessions();
 }
@@ -132,6 +135,34 @@ function subscribeLiveChat(id){
  chatChannel=supabase.channel("ghazala-live-chat-"+id).on("postgres_changes",{event:"*",schema:"public",table:"ghazala_live_messages",filter:"session_id=eq."+id},()=>loadLiveChat(id)).subscribe();
 }
 
+async function loadLiveGifts(id){
+ const panel=$("liveGiftPanel");panel.classList.toggle("hidden",isHost);
+ if(isHost)return;
+ const {data:gifts,error}=await supabase.from("gifts").select("id,name_ar,coin_price").eq("is_active",true).order("coin_price",{ascending:true}).limit(100);
+ if(error){$("liveGiftSelect").innerHTML='<option value="">تعذر تحميل الهدايا</option>';return}
+ $("liveGiftSelect").innerHTML=(gifts||[]).map(g=>'<option value="'+esc(g.id)+'">'+esc(g.name_ar)+' — '+Number(g.coin_price).toLocaleString("ar-EG")+' كوينز</option>').join("")||'<option value="">لا توجد هدايا متاحة</option>';
+ const {data:events}=await supabase.from("gift_events").select("id,sender_id,total_coins,quantity,created_at").eq("live_session_id",id).order("created_at",{ascending:false}).limit(12);
+ renderLiveGiftFeed(events||[]);
+}
+function renderLiveGiftFeed(rows){
+ $("liveGiftFeed").innerHTML=rows.length?rows.map(g=>'<div class="chat-line"><b>هدية LIVE</b><span>'+Number(g.total_coins).toLocaleString("ar-EG")+' كوينز · '+Number(g.quantity)+' قطعة</span></div>').join(""):'<div class="hint">ستظهر الهدايا المرسلة أثناء البث هنا.</div>';
+}
+function subscribeLiveGifts(id){
+ if(giftChannel)supabase.removeChannel(giftChannel);
+ giftChannel=supabase.channel("ghazala-live-gifts-"+id).on("postgres_changes",{event:"INSERT",schema:"public",table:"gift_events",filter:"live_session_id=eq."+id},()=>loadLiveGifts(id)).subscribe();
+}
+async function sendLiveGift(){
+ if(!activeSession||isHost)return;
+ const giftId=$("liveGiftSelect").value,quantity=Number($("liveGiftQty").value);
+ if(!giftId||!Number.isInteger(quantity)||quantity<1||quantity>100){$("liveGiftStatus").textContent="اختر هدية وحدد كمية من 1 إلى 100.";return}
+ const button=$("liveGiftSend");button.disabled=true;$("liveGiftStatus").textContent="جارٍ إرسال الهدية...";
+ const {data,error}=await supabase.rpc("ghazala_live_send_gift",{p_session_id:activeSession,p_gift_id:giftId,p_quantity:quantity,p_idempotency_key:crypto.randomUUID()});
+ button.disabled=false;
+ if(error){$("liveGiftStatus").textContent="تعذر إرسال الهدية: "+error.message;return}
+ $("liveGiftStatus").textContent="تم إرسال الهدية بنجاح. رقم العملية: "+String(data).slice(0,8);
+ await loadLiveGifts(activeSession);
+}
+
 function cleanupStage(){if(viewerHeartbeat){clearInterval(viewerHeartbeat);viewerHeartbeat=null}activeRoom=null;activeSession=null;isHost=false;$("reportLive").classList.add("hidden");$("stageWrap").classList.add("hidden");$("stageGrid").replaceChildren();$("micToggle").disabled=true;$("camToggle").disabled=true;$("endLive").classList.add("hidden")}
 async function endSession(id){
  if(!confirm("هل تريد إنهاء البث نهائيًا لكل المشاهدين؟"))return;
@@ -150,6 +181,7 @@ $("createLiveForm").addEventListener("submit",async e=>{
 $("micToggle").onclick=async()=>{if(!activeRoom||!isHost)return;localMic=!localMic;await activeRoom.localParticipant.setMicrophoneEnabled(localMic);$("micToggle").textContent=localMic?"كتم الميكروفون":"تشغيل الميكروفون"};
 $("camToggle").onclick=async()=>{if(!activeRoom||!isHost)return;localCam=!localCam;await activeRoom.localParticipant.setCameraEnabled(localCam);$("camToggle").textContent=localCam?"إيقاف الكاميرا":"تشغيل الكاميرا"};
 $("leaveLive").onclick=leaveLive;
+$("liveGiftSend").onclick=sendLiveGift;
 $("liveChatForm").addEventListener("submit",async e=>{e.preventDefault();if(!activeSession)return;const body=$("liveChatInput").value.trim();if(!body)return;const {error}=await supabase.rpc("ghazala_live_send_message",{p_session_id:activeSession,p_body:body});if(error){alert(error.message==="live_chat_rate_limited"?"انتظر ثانيتين قبل إرسال تعليق آخر.":"تعذر إرسال التعليق: "+error.message);return}$("liveChatInput").value="";});
 $("reportLive").onclick=async()=>{if(!activeSession||isHost)return;const choice=prompt("اختر سبب البلاغ:\n1- محتوى غير مناسب\n2- مضايقة أو تحرش\n3- كراهية أو تهديد\n4- انتحال شخصية\n5- سبب آخر");const categories={"1":"inappropriate_content","2":"harassment","3":"hate_or_threats","4":"impersonation","5":"other"};const category=categories[(choice||"").trim()];if(!category)return;const details=prompt("اكتب تفاصيل البلاغ (اختياري، حتى 1000 حرف)")||"";const {error}=await supabase.rpc("ghazala_live_report_session",{p_session_id:activeSession,p_category:category,p_details:details});if(error)alert(error.message==="live_report_rate_limited"?"تم إرسال بلاغ حديث عن هذا البث. حاول لاحقًا.": "تعذر إرسال البلاغ: "+error.message);else alert("تم إرسال البلاغ إلى فريق المراجعة.");};
 $("endLive").onclick=()=>activeSession&&endSession(activeSession);
@@ -161,6 +193,6 @@ else{
  await loadSessions();
  channel=supabase.channel("ghazala-live-session-feed").on("postgres_changes",{event:"*",schema:"public",table:"ghazala_live_sessions"},loadSessions).subscribe();
 }
-window.addEventListener("beforeunload",()=>{if(activeRoom)activeRoom.disconnect();if(channel)supabase.removeChannel(channel);if(presenceChannel)supabase.removeChannel(presenceChannel);if(chatChannel)supabase.removeChannel(chatChannel)});
+window.addEventListener("beforeunload",()=>{if(activeRoom)activeRoom.disconnect();if(channel)supabase.removeChannel(channel);if(presenceChannel)supabase.removeChannel(presenceChannel);if(chatChannel)supabase.removeChannel(chatChannel);if(giftChannel)supabase.removeChannel(giftChannel)});
 </script>
 </body></html>
