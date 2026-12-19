@@ -335,3 +335,14 @@ The Supabase critical-severity security check returned no findings after the mig
 - Room and LIVE banner rendering code exists, but `ghazala_banners` currently has no configured content rows. No placeholder media or invented banner records were inserted.
 - Rechecked `ghazala_vip_authorized()`: banner administration is limited to an active Super Admin or a non-suspended VIP staff member with exactly one active VIP department assignment. VIP policy/pricing work remains deferred; no role or banner permissions were changed.
 - These are code/database inspection findings. No two-account browser test, real broadcast, banner display test, or private-room end-to-end test was performed in this pass.
+
+
+## Independent LIVE foundation — 2026-12-19
+
+- Added `public.ghazala_live_sessions` as a separate data model, independent from voice/video rooms. Sessions have host ownership, title/description/cover, scheduled/live/ended states, timestamps, and a nonnegative viewer-count field.
+- Enabled RLS. Authenticated users can read live sessions and their own scheduled/ended sessions; direct client writes are revoked. Session creation and state transitions use authenticated SECURITY DEFINER RPCs with active-account and host-ownership checks. A host cannot have two simultaneous live sessions.
+- Added the session table to the `supabase_realtime` publication for the independent LIVE directory.
+- Deployed Edge Function `ghazala-live-token` version 1 with JWT verification. It issues a separate LiveKit room namespace (`ghazala-live-<session-id>`), host publish permissions, and viewer subscribe-only permissions. It rejects suspended accounts and non-live viewer sessions.
+- Rebuilt `live.html` with an independent LIVE list, session creation, host start/end controls, viewer join, LiveKit audio/video playback, microphone/camera controls, and Realtime session updates.
+- Database checks confirmed RLS is enabled and RPC EXECUTE is granted to authenticated only (anon denied). No session rows were created during implementation.
+- Operational limitation: LiveKit server secrets have not been verified as configured. The UI and token endpoint are deployed, but actual broadcasting remains unverified until `LIVEKIT_URL`, `LIVEKIT_API_KEY`, and `LIVEKIT_API_SECRET` are configured and a host/viewer two-device test succeeds. No payments or gift flows were connected to LIVE in this stage.
