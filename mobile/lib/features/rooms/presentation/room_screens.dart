@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -69,6 +70,8 @@ class RoomInfoScreen extends StatelessWidget {
           if (roomId.isNotEmpty) ...[
             const SizedBox(height: 18),
             RoomGiftPanel(roomId: roomId),
+            const SizedBox(height: 18),
+            RoomPkPanel(roomId: roomId),
             const SizedBox(height: 22),
             const Text(
               'دردشة الغرفة',
@@ -648,6 +651,190 @@ class _RoomGiftPanelState extends State<RoomGiftPanel> {
   }
 }
 
+
+
+class RoomPkPanel extends StatefulWidget {
+  final String roomId;
+  const RoomPkPanel({super.key, required this.roomId});
+  @override
+  State<RoomPkPanel> createState() => _RoomPkPanelState();
+}
+
+class _RoomPkPanelState extends State<RoomPkPanel> {
+  final RoomRepository _repository = RoomRepository();
+  late final Stream<List<Map<String, dynamic>>> _battleStream;
+  late final Future<Map<String, dynamic>> _managementFuture;
+  late final Future<List<Map<String, dynamic>>> _candidatesFuture;
+  Timer? _clock;
+  DateTime _now = DateTime.now();
+  bool _starting = false;
+  bool _finalizing = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _battleStream = _repository.watchRoomPkBattles(widget.roomId);
+    _managementFuture = _repository.fetchRoomManagementContext(widget.roomId);
+    _candidatesFuture = _repository.fetchRoomPkCandidates(widget.roomId);
+    _clock = Timer.periodic(const Duration(seconds: 1), (_) {
+      if (mounted) setState(() => _now = DateTime.now());
+    });
+  }
+
+  @override
+  void dispose() { _clock?.cancel(); super.dispose(); }
+
+  Future<void> _startBattle(List<Map<String, dynamic>> candidates) async {
+    if (_starting || candidates.isEmpty) return;
+    final selected = await showDialog<String>(
+      context: context,
+      builder: (dialogContext) => SimpleDialog(
+        title: const Text('اختيار المنافس'),
+        children: candidates.map((candidate) => SimpleDialogOption(
+          onPressed: () => Navigator.pop(dialogContext, candidate['user_id']?.toString()),
+          child: Text('${candidate['display_name'] ?? 'عضو'} · مقعد ${candidate['seat_no']}'),
+        )).toList(),
+      ),
+    );
+    if (selected == null || !mounted) return;
+    setState(() => _starting = true);
+    try {
+      await _repository.createPkBattle(roomId: widget.roomId, hostB: selected);
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('بدأت جولة PK لمدة 5 دقائق.')));
+    } catch (error) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('تعذر بدء PK: ${error.toString().split('\n').first}')));
+    } finally { if (mounted) setState(() => _starting = false); }
+  }
+
+  Future<void> _finalize(String battleId) async {
+    if (_finalizing) return;
+    setState(() => _finalizing = true);
+    try {
+      await _repository.finalizePkBattle(battleId);
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('تم إرسال طلب حسم الجولة.')));
+    } catch (error) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('الحسم التلقائي قائم؛ تعذر الحسم اليدوي: ${error.toString().split('\n').first}')));
+    } finally { if (mounted) setState(() => _finalizing = false); }
+  }
+
+  String _remaining(dynamic endsAt) {
+    final end = DateTime.tryParse(endsAt?.toString() ?? '')?.toLocal();
+    if (end == null) return '—';
+    final seconds = end.difference(_now).inSeconds;
+    if (seconds <= 0) return 'انتهى الوقت · بانتظار الحسم';
+    return '${(seconds ~/ 60).toString().padLeft(2, '0')}:${(seconds % 60).toString().padLeft(2, '0')}';
+  }
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      const Text('منافسات PK', style: TextStyle(fontSize: 19, fontWeight: FontWeight.bold)),
+      const SizedBox(height: 10),
+      StreamBuilder<List<Map<String, dynamic>>>(
+        stream: _battleStream,
+        builder: (context, snapshot) {
+          if (snapshot.hasError) return const Text('تعذر تحميل منافسات PK حاليًا.');
+          final battles = [...?snapshot.data]..sort((a, b) =>
+            (DateTime.tryParse(b['starts_at']?.toString() ?? '') ?? DateTime(1970))
+              .compareTo(DateTime.tryParse(a['starts_at']?.toString() ?? '') ?? DateTime(1970)));
+          Map<String, dynamic>? latest;
+          for (final battle in battles) {
+            if (battle['status'] == 'live') { latest = battle; break; }
+          }
+          latest ??= battles.isEmpty ? null : battles.first;
+          if (latest == null) {
+            return FutureBuilder<Map<String, dynamic>>(
+              future: _managementFuture,
+              builder: (context, management) => FutureBuilder<List<Map<String, dynamic>>>(
+                future: _candidatesFuture,
+                builder: (context, candidates) {
+                  final isOwner = management.data?['is_owner'] == true;
+                  return Card(
+                    color: const Color(0xFF231D2D),
+                    child: Padding(
+                      padding: const EdgeInsets.all(14),
+                      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                        const Text('لا توجد جولة PK نشطة حاليًا.', style: TextStyle(color: Colors.white70)),
+                        if (isOwner) ...[
+                          const SizedBox(height: 10),
+                          SizedBox(width: double.infinity, child: FilledButton.icon(
+                            onPressed: _starting || !candidates.hasData || candidates.data!.isEmpty
+                              ? null : () => _startBattle(candidates.data!),
+                            icon: _starting
+                              ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
+                              : const Icon(Icons.sports_kabaddi),
+                            label: const Text('بدء PK · 5 دقائق'),
+                          )),
+                          if (candidates.hasData && candidates.data!.isEmpty)
+                            const Text('يجب وجود منافس على مقعد مفتوح.', style: TextStyle(color: Colors.white54, fontSize: 12)),
+                        ],
+                      ]),
+                    ),
+                  );
+                },
+              ),
+            );
+          }
+          final battle = latest!;
+          return FutureBuilder<Map<String, Map<String, dynamic>>>(
+            future: _repository.fetchSeatProfiles([
+              {'user_id': battle['host_a']}, {'user_id': battle['host_b']},
+            ]),
+            builder: (context, profiles) {
+              final hostA = profiles.data?[battle['host_a']?.toString()] ?? {};
+              final hostB = profiles.data?[battle['host_b']?.toString()] ?? {};
+              final supportA = (battle['support_a'] as num?)?.toInt() ?? 0;
+              final supportB = (battle['support_b'] as num?)?.toInt() ?? 0;
+              final isLive = battle['status'] == 'live';
+              final winner = battle['winner_id']?.toString();
+              final uid = _repository.currentUserId;
+              final canFinalize = isLive && (uid == battle['host_a']?.toString() || uid == battle['host_b']?.toString());
+              final remaining = _remaining(battle['ends_at']);
+              return Card(
+                color: const Color(0xFF231D2D),
+                child: Padding(
+                  padding: const EdgeInsets.all(14),
+                  child: Column(children: [
+                    Row(children: [
+                      Expanded(child: _pkHost(hostA['display_name']?.toString() ?? 'المضيف الأول', supportA)),
+                      const Padding(padding: EdgeInsets.symmetric(horizontal: 10),
+                        child: Text('VS', style: TextStyle(color: Color(0xFFE4C7FF), fontWeight: FontWeight.bold))),
+                      Expanded(child: _pkHost(hostB['display_name']?.toString() ?? 'المضيف الثاني', supportB)),
+                    ]),
+                    const SizedBox(height: 12),
+                    Text(isLive ? 'متبقي $remaining'
+                      : winner == null ? 'انتهت الجولة بالتعادل'
+                      : winner == battle['host_a']?.toString()
+                        ? 'الفائز: ${hostA['display_name'] ?? 'المضيف الأول'}'
+                        : 'الفائز: ${hostB['display_name'] ?? 'المضيف الثاني'}',
+                      style: const TextStyle(color: Color(0xFFE4C7FF))),
+                    if (canFinalize && remaining.startsWith('انتهى'))
+                      TextButton(onPressed: _finalizing ? null : () => _finalize(battle['id'].toString()),
+                        child: Text(_finalizing ? 'جارٍ الحسم...' : 'حسم الجولة')),
+                    if (!isLive && winner != null)
+                      const Text('جائزة الفوز: إطار ولقب لمدة شهر.', style: TextStyle(color: Colors.white60, fontSize: 12)),
+                  ]),
+                ),
+              );
+            },
+          );
+        },
+      ),
+    ],
+  );
+
+  Widget _pkHost(String name, int support) => Column(children: [
+    Text(name, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.bold)),
+    const SizedBox(height: 5),
+    Text('$support', style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: Color(0xFFE4C7FF))),
+    const Text('دعم بالكوينز', style: TextStyle(fontSize: 10, color: Colors.white54)),
+  ]);
+}
 
 class RoomChatPanel extends StatefulWidget {
   final String roomId;
