@@ -41,3 +41,11 @@ Rules:
 - `RoomRepository.watchRoomMessages(roomId)` streams `room_messages` by its `id` primary key and room ID; the existing RLS policy limits visible rows to eligible room-chat participants.
 - `RoomChatPanel` displays the stream and sends through `ghazala_send_room_message`; it does not write directly to the table.
 - Keep chat authorization, mute checks, and message validation in the database RPC/RLS. Do not bypass them with direct client inserts.
+
+
+### Room owner and moderator controls
+- `RoomManagementPanel` loads the caller's room ownership and own moderator permissions, then shows only permitted actions.
+- Owners can manage seat mute/lock and capacity. Thirty seats are exposed only to Super Admin.
+- Moderators see kick, password, and clear-chat actions only when their corresponding `can_kick_users`, `can_lock_room`, or `can_clear_chat` flag is enabled.
+- Every mutation calls its existing Supabase RPC; UI visibility is convenience only and server-side authorization remains authoritative.
+- Do not label the room seat mute flag as live microphone transport. Live audio publishing remains a separate integration.
