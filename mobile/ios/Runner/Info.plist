@@ -22,6 +22,10 @@
     <string>$(FLUTTER_BUILD_NUMBER)</string>
     <key>LSRequiresIPhoneOS</key>
     <true/>
+    <key>NSCameraUsageDescription</key>
+    <string>يستخدم غزالة الكاميرا لالتقاط الصور وتسجيل الفيديو عندما تختار ذلك.</string>
+    <key>NSPhotoLibraryUsageDescription</key>
+    <string>يستخدم غزالة الصور التي تختارها من مكتبة الصور لتحديث حسابك ومشاركتها داخل التطبيق.</string>
     <key>NSMicrophoneUsageDescription</key>
     <string>يستخدم غزالة الميكروفون للمشاركة والتحدث داخل الغرف الصوتية المباشرة.</string>
     <key>UIApplicationSupportsIndirectInputEvents</key>
