@@ -63,4 +63,22 @@ end
 $function$;
 revoke all on function public.ghazala_live_send_gift(uuid,uuid,integer,text) from public,anon;
 grant execute on function public.ghazala_live_send_gift(uuid,uuid,integer,text) to authenticated;
+
+drop policy if exists gift_events_read_live_audience on public.gift_events;
+create policy gift_events_read_live_audience on public.gift_events
+for select to authenticated
+using (
+ live_session_id is not null and (
+   sender_id=(select auth.uid()) or recipient_id=(select auth.uid()) or exists(
+     select 1 from public.ghazala_live_viewers v
+     where v.session_id=gift_events.live_session_id and v.viewer_id=(select auth.uid())
+   )
+ )
+);
+do $
+begin
+ if not exists(select 1 from pg_publication_tables where pubname='supabase_realtime' and schemaname='public' and tablename='gift_events') then
+  alter publication supabase_realtime add table public.gift_events;
+ end if;
+end $;
 commit;
