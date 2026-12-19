@@ -474,3 +474,15 @@ The Supabase critical-severity security check returned no findings after the mig
 - No database schema, user balance, inventory, payment, VIP rule, or production deployment was changed.
 - Next implementation step: inspect and extract Flutter app bootstrap/shared theme, then split one existing feature at a time without changing runtime behavior.
 - Flutter/Dart toolchain remains unavailable here; no build or runtime test is claimed. Full live testing remains deferred until domain deployment.
+
+
+## Flutter feature extraction — rooms, discovery, inventory — 2026-12-19
+
+- Extracted the existing room presentation code into `mobile/lib/features/rooms/presentation/room_screens.dart`: `RoomInfoScreen`, `RoomSeatBoard`, `GiftBannerOverlay`, `RoomToolsBottomSheet`, and `RoomMicControlBar`.
+- Extracted public voice-room discovery and its room cards into `mobile/lib/features/discovery/presentation/discover_screen.dart`; the screen now imports the room presentation module for navigation.
+- Extracted the existing bag screen into `mobile/lib/features/inventory/presentation/bag_screen.dart`.
+- Reduced `mobile/lib/main.dart` to the app bootstrap, auth gate, home shell, and navigation wiring; it imports the extracted features.
+- Preserved existing Supabase queries, RPC references, and UI behavior while moving declarations. This was a source-level refactor only; no database migrations, RLS changes, wallet changes, VIP changes, payment changes, or production deployments were performed.
+- Read-back verification confirmed the moved class declarations are absent from `main.dart`, present in their feature files, and the app root imports the discovery and inventory screens. The discovery-to-room relative import was corrected and verified.
+- Room tools and gift banner remain presentation components unless connected by a trusted controller to the approved Supabase RPCs and gift transaction path. No new room actions, audio transport, gift sending, PK, or music playback were enabled.
+- Flutter/Dart tooling is unavailable in this environment; no Flutter build, analyzer, or runtime test is claimed. Full live testing remains deferred until after domain deployment.
