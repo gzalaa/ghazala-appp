@@ -67,3 +67,22 @@ The current Flutter WebRTC Android plugin resolves `io.github.webrtc-sdk:android
 The native implementation must be based on this exact source revision, not on a newer WebRTC API or a different prebuilt AAR. The release is a prebuilt binary, so adding Java/Kotlin code in the app alone cannot implement a custom native source. The fork must rebuild the Android WebRTC artifact and expose a JNI entry point that creates the custom source and track inside the existing factory.
 
 No AAR override or native source fork has been committed yet: the upstream source checkout and build toolchain are not present in this Flutter app repository, and a source-compatible native patch must be prepared against the pinned revision before changing the app dependency. The app must continue using the current pinned artifact until that replacement is built and verified.
+
+## Native source API shape confirmed from upstream WebRTC
+
+The upstream Android JNI factory code confirms the supported ownership path: obtain the native `PeerConnectionFactory` behind the existing Java factory, create a native `AudioTrackInterface` with `CreateAudioTrack(id, AudioSourceInterface*)`, and wrap that returned native track through the Android `AudioTrack` Java object. The `AudioSourceInterface` is the fan-out source consumed by the track; its registered `AudioTrackSinkInterface` sinks receive PCM through `OnData(...)`.
+
+This gives the implementation a concrete design boundary:
+
+1. Implement a ref-counted custom `AudioSourceInterface` that owns a thread-safe, bounded PCM queue and dispatches timestamped frames to registered sinks on the WebRTC worker/audio delivery thread.
+2. Add a JNI factory method that creates that source and calls the existing factory's `CreateAudioTrack` using the same native factory pointer used by flutter_webrtc.
+3. Return the actual native audio track through the plugin's existing local-track registration/wrapping path. Do not create another factory or peer connection.
+4. Publish the resulting Flutter `LocalAudioTrack` through LiveKit with `TrackSource.screenShareAudio`, while retaining the independent microphone track and server-side `canPlayMusic` grant.
+
+Important distinction: `AudioSourceInterface` is a source-to-track fan-out contract, not itself a PCM input method. The custom implementation must provide the PCM-to-sink delivery mechanism, obey WebRTC thread/lifetime rules, and use the exact pinned source revision above. The upstream JNI file on the current WebRTC main branch is reference material only; it is not a substitute for verifying the same symbols and generated JNI bindings in pinned commit `bcc1cac333ec91dde4fbc7ae5bc92008ed76c85e`.
+
+Reference implementation entry points:
+- `sdk/android/src/jni/pc/peer_connection_factory.cc`: `JNI_PeerConnectionFactory_CreateAudioTrack` and `PeerConnectionFactoryFromJava`.
+- `api/media_stream_interface.h`: `AudioSourceInterface` and `AudioTrackSinkInterface::OnData`.
+
+The source patch itself is still not committed. This repository does not contain the upstream WebRTC checkout or a native Android build environment; generating a speculative C++ implementation without compiling it against the pinned revision would risk breaking the room audio stack.
