@@ -520,3 +520,13 @@ The Supabase critical-severity security check returned no findings after the mig
 - Deliberately did not add wrappers for ambiguous overloaded moderator-assignment RPCs or VIP-gated background functions. Those require a separate exact-signature and final-phase review.
 - No database schema, RPC definitions, RLS policies, grants, VIP logic, payment flow, or production deployment were changed.
 - Flutter/Dart build and runtime verification remain unavailable in this environment; final practical testing stays deferred until after domain deployment.
+
+
+## Room seat interaction wiring — 2026-12-19
+
+- Room seat tiles now allow a signed-in user to claim an available, unlocked seat or leave their own seat.
+- Seat claiming uses the password-aware RPC for every attempt, so public/private/password rules are evaluated by the database. If the server reports that a password is required, the UI prompts for it and retries through the same RPC.
+- Occupied seats belonging to other users are not actionable. Locked seats show a user-facing notice. A per-seat busy guard prevents duplicate taps while a request is in flight.
+- The server remains authoritative for seat availability, room membership, account status, blocks, and password verification.
+- This wires seat occupancy only; it does not activate audio transport, microphone publishing, invitation, or moderation controls.
+- Read-back source checks passed. No Flutter/Dart compiler or runtime test was available; do not treat this as a completed live test.
