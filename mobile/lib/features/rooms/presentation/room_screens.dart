@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
+import '../data/room_repository.dart';
 
 class RoomInfoScreen extends StatelessWidget {
   final Map<String, dynamic> room;
@@ -92,35 +92,15 @@ class RoomSeatBoard extends StatefulWidget {
 }
 
 class _RoomSeatBoardState extends State<RoomSeatBoard> {
+  final RoomRepository _repository = RoomRepository();
   late final Stream<List<Map<String, dynamic>>> _seatStream;
 
   @override
   void initState() {
     super.initState();
-    _seatStream = Supabase.instance.client
-        .from('room_seats')
-        .stream(primaryKey: ['room_id', 'seat_no'])
-        .eq('room_id', widget.roomId);
+    _seatStream = _repository.watchRoomSeats(widget.roomId);
   }
 
-  Future<Map<String, Map<String, dynamic>>> _loadSeatProfiles(
-    List<Map<String, dynamic>> seats,
-  ) async {
-    final ids = seats
-        .map((seat) => seat['user_id']?.toString() ?? '')
-        .where((id) => id.isNotEmpty)
-        .toSet()
-        .toList();
-    if (ids.isEmpty) return {};
-    final rows = await Supabase.instance.client
-        .from('profiles')
-        .select('id,display_name,avatar_url,vip_level')
-        .inFilter('id', ids);
-    return {
-      for (final row in rows)
-        (row['id'] ?? '').toString(): Map<String, dynamic>.from(row as Map),
-    };
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -142,7 +122,7 @@ class _RoomSeatBoardState extends State<RoomSeatBoard> {
           );
         }
         final seats = snapshot.data!;
-        final profilesFuture = _loadSeatProfiles(seats);
+        final profilesFuture = _repository.fetchSeatProfiles(seats);
         return FutureBuilder<Map<String, Map<String, dynamic>>>(
           future: profilesFuture,
           builder: (context, profilesSnapshot) {
