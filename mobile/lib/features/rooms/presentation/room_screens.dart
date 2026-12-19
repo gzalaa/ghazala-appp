@@ -784,7 +784,7 @@ class _RoomPkPanelState extends State<RoomPkPanel> {
               ),
             );
           }
-          final battle = latest!;
+          final battle = latest;
           final profileFuture = _profileFutures.putIfAbsent(
             battle['id'].toString(),
             () => _repository.fetchSeatProfiles([
@@ -1737,7 +1737,6 @@ class _RoomModeratorsPanelState extends State<RoomModeratorsPanel> {
                       style: TextStyle(color: Colors.white60),
                     ),
                   ...moderators.map((moderator) {
-                    final id = moderator['user_id'].toString();
                     final avatar = moderator['avatar_url']?.toString() ?? '';
                     return ListTile(
                       contentPadding: EdgeInsets.zero,
