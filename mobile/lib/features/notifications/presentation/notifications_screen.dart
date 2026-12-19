@@ -83,7 +83,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
       body: RefreshIndicator(
         onRefresh: loadNotifications,
         child: loading
-            ? const ListView(
+            ? ListView(
                 children: [
                   SizedBox(height: 180),
                   Center(child: CircularProgressIndicator()),
