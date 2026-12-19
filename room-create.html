@@ -33,6 +33,9 @@ import {supabase} from "./supabase.js";
 const $=id=>document.getElementById(id);
 const {data:{session}}=await supabase.auth.getSession();
 if(!session){location.href="auth.html";throw new Error("Authentication required")}
+const {data:existingRoom,error:existingRoomError}=await supabase.from("rooms").select("id,room_code").eq("owner_id",session.user.id).eq("status","live").limit(1).maybeSingle();
+if(existingRoomError)throw existingRoomError;
+if(existingRoom){location.replace("room.html?id="+encodeURIComponent(existingRoom.room_code||existingRoom.id));throw new Error("يوجد لديك غرفة نشطة بالفعل");}
 const {data:myProfile}=await supabase.from("profiles").select("role").eq("id",session.user.id).maybeSingle();
 if(myProfile?.role==="super_admin"){$("maxSeats").add(new Option("30 مقعدًا — غرفة خاصة بإدارة غزالة","30"));$("maxSeats").parentElement.querySelector(".hint").textContent="اختر 2 أو 4 أو 6 أو 10 أو 20 مقعدًا. سعة 30 مقعدًا متاحة للمسؤول الأعلى فقط."}
 $("roomImage").addEventListener("change",()=>{
