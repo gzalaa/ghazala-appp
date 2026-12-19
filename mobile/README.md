@@ -61,3 +61,10 @@ The add-to-library key is needed only for a feature that saves media into Photos
 - Do not run a practical multi-device audio, camera or media-upload test before domain deployment.
 
 Detailed native music-capture integration boundary and implementation gates: [Room music capture bridge](docs/room-music-capture-bridge.md).
+
+
+## Additional mobile integrations — 2026-12-19
+- Auth screen supports email/password sign-in and Supabase account registration. Registration submits the display name and preferred language expected by the existing Auth profile-bootstrap trigger.
+- Home navigation opens an in-app notifications inbox backed by `public.notifications`. It reads only the signed-in user's rows under existing RLS and updates only `read_at` when an item is opened.
+- Notification delivery/push-device registration is not included in this inbox integration; native push setup remains separate work.
+- These screens are source-controlled only and have not been compiled or runtime-tested in this environment.
