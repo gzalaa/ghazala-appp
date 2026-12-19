@@ -43,9 +43,7 @@ flutter build ios --simulator --no-codesign
 A GitHub Actions workflow at `.github/workflows/mobile-build.yml` performs
 these scaffold, dependency-resolution, analysis and build steps and uploads
 the Android debug APK and iOS Simulator app as short-lived build artifacts.
-The Android workflow reads Supabase values only from repository Actions
-secrets. Do not put service-role keys or LiveKit API secrets in Flutter
-defines, source files, or app assets.
+The CI builds intentionally omit Supabase credentials; the app displays its setup notice until runtime build defines are supplied. Never put service-role keys or LiveKit API secrets in Flutter defines, source files, or app assets.
 
 ## Still separate from a simulator build
 

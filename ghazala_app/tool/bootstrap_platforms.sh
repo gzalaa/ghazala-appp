@@ -10,7 +10,7 @@ flutter --version
 flutter create --platforms=android,ios --org com.ghazala --project-name app .
 
 # flutter create adds a sample test that targets its default package name;
-# this app uses ghazala_mobile and maintains its own application checks.
+# this app uses ghazala_app and maintains its own application checks.
 rm -f test/widget_test.dart
 
 # RoomMusicCaptureService uses AndroidX NotificationCompat. Keep this explicit

@@ -5,13 +5,13 @@ on:
     branches:
       - architecture/modular-foundation
     paths:
-      - "mobile/**"
+      - "ghazala_app/**"
       - ".github/workflows/mobile-build.yml"
   pull_request:
     branches:
       - architecture/modular-foundation
     paths:
-      - "mobile/**"
+      - "ghazala_app/**"
       - ".github/workflows/mobile-build.yml"
   workflow_dispatch:
 
@@ -43,23 +43,23 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y librsvg2-bin
 
       - name: Generate missing Android and iOS project scaffolds
-        working-directory: mobile
+        working-directory: ghazala_app
         run: bash tool/bootstrap_platforms.sh
 
       - name: Generate Ghazala launcher icons
-        working-directory: mobile
+        working-directory: ghazala_app
         run: bash tool/generate_brand_icons.sh
 
       - name: Resolve Flutter packages
-        working-directory: mobile
+        working-directory: ghazala_app
         run: flutter pub get
 
       - name: Analyze Dart sources
-        working-directory: mobile
+        working-directory: ghazala_app
         run: flutter analyze --no-pub --no-fatal-infos
 
       - name: Build Android debug APK
-        working-directory: mobile
+        working-directory: ghazala_app
         env:
           SUPABASE_URL: https://febcaompqtklccrkfmrp.supabase.co
           SUPABASE_ANON_KEY: sb_publishable_b4fJPGrx3S1Z0ep-GCZtpA_TyLd5eAn
@@ -72,7 +72,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: ghazala-android-debug-apk
-          path: mobile/build/app/outputs/flutter-apk/app-debug.apk
+          path: ghazala_app/build/app/outputs/flutter-apk/app-debug.apk
           if-no-files-found: error
           retention-days: 14
 
@@ -94,19 +94,19 @@ jobs:
         run: brew install librsvg
 
       - name: Generate missing Android and iOS project scaffolds
-        working-directory: mobile
+        working-directory: ghazala_app
         run: bash tool/bootstrap_platforms.sh
 
       - name: Generate Ghazala launcher icons
-        working-directory: mobile
+        working-directory: ghazala_app
         run: bash tool/generate_brand_icons.sh
 
       - name: Resolve Flutter packages
-        working-directory: mobile
+        working-directory: ghazala_app
         run: flutter pub get
 
       - name: Build iOS Simulator app
-        working-directory: mobile
+        working-directory: ghazala_app
         env:
           SUPABASE_URL: https://febcaompqtklccrkfmrp.supabase.co
           SUPABASE_ANON_KEY: sb_publishable_b4fJPGrx3S1Z0ep-GCZtpA_TyLd5eAn
@@ -116,7 +116,7 @@ jobs:
             --dart-define=SUPABASE_ANON_KEY="$SUPABASE_ANON_KEY"
 
       - name: Package iOS Simulator app
-        working-directory: mobile
+        working-directory: ghazala_app
         run: |
           cd build/ios/iphonesimulator
           /usr/bin/zip -r "$GITHUB_WORKSPACE/Ghazala-iOS-Simulator.zip" Runner.app
