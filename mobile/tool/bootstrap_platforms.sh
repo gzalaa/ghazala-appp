@@ -29,9 +29,9 @@ if "androidx.core:core-ktx" not in content:
     else:
         dependency = "    implementation 'androidx.core:core-ktx:1.15.0'"
     if "dependencies {" in content:
-        content = content.replace("dependencies {", "dependencies {\\n" + dependency, 1)
+        content = content.replace("dependencies {", "dependencies {\n" + dependency, 1)
     else:
-        content += "\\ndependencies {\\n" + dependency + "\\n}\\n"
+        content += "\ndependencies {\n" + dependency + "\n}\n"
     build_file.write_text(content)
 PY
 
