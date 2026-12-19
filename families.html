@@ -20,7 +20,7 @@ button:disabled{opacity:.5;cursor:wait}
 .list{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
 .family-card{margin:0;padding:16px}.family-card b{color:#f2d69c}
 .tag{display:inline-block;color:#e9bd69;border:1px solid #e9bd6955;border-radius:20px;padding:4px 9px;font-size:11px;margin-top:8px}
-.empty{padding:18px;text-align:center;color:#bcb2ca;border:1px dashed #ffffff2b;border-radius:14px}.hidden{display:none!important}
+.empty{padding:18px;text-align:center;color:#bcb2ca;border:1px dashed #ffffff2b;border-radius:14px}.hidden{display:none!important}.family-search{margin:0 0 12px}.family-search input{margin:0}.family-count{color:#bcb2ca;font-size:12px;margin:0 0 10px}
 </style>
 </head>
 <body>
@@ -34,13 +34,20 @@ button:disabled{opacity:.5;cursor:wait}
 <button id="sendRequest">إرسال طلب الإنشاء</button><div class="status" id="requestStatus"></div>
 </section>
 <section class="panel"><h2>حالة طلبك / عائلتك</h2><div id="myFamilyState" class="muted">جارٍ التحميل...</div></section>
-<section class="panel"><h2>العائلات النشطة</h2><div id="familyDirectory" class="list"><div class="empty">جارٍ تحميل العائلات...</div></div></section>
+<section class="panel"><h2>العائلات النشطة</h2><div class="family-search"><input id="familySearch" type="search" maxlength="80" placeholder="ابحث عن عائلة بالاسم أو الوصف..." aria-label="البحث في العائلات"></div><div class="family-count" id="familyCount">جارٍ تحميل العائلات...</div><div id="familyDirectory" class="list"><div class="empty">جارٍ تحميل العائلات...</div></div></section>
 </main>
 <script type="module">
 import {supabase} from "./supabase.js";
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 let currentUser=null;
+function renderFamilyDirectory(rows){
+ const q=$("familySearch").value.trim().toLocaleLowerCase("ar");
+ const filtered=rows.filter(f=>(f.name+" "+(f.description||"")).toLocaleLowerCase("ar").includes(q));
+ $("familyCount").textContent=q?"نتائج البحث: "+filtered.length+" من "+rows.length:"العائلات النشطة: "+rows.length;
+ $("familyDirectory").innerHTML=filtered.length?filtered.map(f=>'<article class="family-card"><b>'+esc(f.name)+'</b><p class="muted">'+esc(f.description||"عائلة من مجتمع غزالة")+'</p><span class="tag">عائلة نشطة</span></article>').join(""):'<div class="empty">'+(q?"لا توجد عائلة تطابق بحثك.":"لا توجد عائلات نشطة حتى الآن.")+'</div>';
+}
+$("familySearch").addEventListener("input",()=>renderFamilyDirectory(window.__ghazalaFamilies||[]));
 async function load(){
  const {data:{session},error}=await supabase.auth.getSession();
  if(error)throw error;
@@ -61,7 +68,7 @@ async function load(){
   const latest=requests[0],status=latest.status==="pending"?"بانتظار موافقة الإدارة":latest.status==="approved"?"تمت الموافقة": "مرفوض";
   $("myFamilyState").innerHTML='<b>'+esc(latest.name)+'</b><div class="tag">'+status+'</div><div class="muted">تاريخ الطلب: '+new Date(latest.created_at).toLocaleString("ar-EG")+'</div>'+(latest.admin_note?'<div class="muted">ملاحظة الإدارة: '+esc(latest.admin_note)+'</div>':'');
  }else $("myFamilyState").textContent="لم ترسل طلب إنشاء عائلة بعد.";
- $("familyDirectory").innerHTML=families?.length?families.map(f=>'<article class="family-card"><b>'+esc(f.name)+'</b><p class="muted">'+esc(f.description||"عائلة من مجتمع غزالة")+'</p><span class="tag">عائلة نشطة</span></article>').join(""):'<div class="empty">لا توجد عائلات نشطة حتى الآن.</div>';
+ window.__ghazalaFamilies=families||[];renderFamilyDirectory(window.__ghazalaFamilies);
 }
 $("sendRequest").addEventListener("click",async()=>{
  const name=$("familyName").value.trim(),description=$("familyDescription").value.trim();
