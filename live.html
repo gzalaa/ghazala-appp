@@ -11,7 +11,8 @@ header{height:66px;padding:0 5%;display:flex;align-items:center;justify-content:
 .layout{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:16px;margin-top:18px}.panel{background:#211a35;border:1px solid #ffffff20;border-radius:20px;padding:17px;min-width:0}.panel h2{font-size:16px;color:#f5d99b;margin:0 0 14px}
 .session-list{display:grid;gap:10px}.session{display:flex;align-items:center;gap:12px;padding:12px;border-radius:15px;background:#100d20;border:1px solid #ffffff18}.session-art{width:58px;height:58px;border-radius:13px;flex:0 0 58px;display:grid;place-items:center;background:linear-gradient(135deg,#6b477d,#281b3a);font-size:25px;overflow:hidden}.session-art img{width:100%;height:100%;object-fit:cover}.session-info{flex:1;min-width:0}.session-info b{display:block;font-size:13px;overflow:hidden;text-overflow:ellipsis}.session-info small{display:block;color:#b9afc9;font-size:10px;margin-top:6px}.session-actions{display:flex;gap:7px;flex-wrap:wrap}.btn{border:1px solid #ffffff20;background:#ffffff10;color:#fff;border-radius:11px;padding:10px 13px;cursor:pointer;font-weight:bold;font-size:12px}.btn.primary{background:linear-gradient(120deg,#f5d99b,#e9bd69);color:#24172d;border:0}.btn.danger{color:#ffb5c9;border-color:#ff9cba55}.btn:disabled{opacity:.45;cursor:not-allowed}
 form{display:grid;gap:10px}input,textarea{width:100%;background:#100d20;color:#fff;border:1px solid #ffffff25;border-radius:11px;padding:12px;font:inherit;font-size:13px}textarea{min-height:80px;resize:vertical}.hint{font-size:10px;color:#b9afc9;line-height:1.8}
-.stage{margin-top:16px;background:#080611;border:1px solid #e9bd6955;border-radius:18px;overflow:hidden;min-height:300px;display:grid;place-items:center;position:relative}.stage-grid{width:100%;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px;padding:8px}.stage video{width:100%;max-height:65vh;min-height:230px;object-fit:contain;background:#05040a;border-radius:12px}.stage-placeholder{padding:30px;text-align:center;color:#b9afc9}.stage-status{position:absolute;top:12px;right:12px;background:#e34878;color:#fff;border-radius:20px;padding:7px 11px;font-size:10px;z-index:2}.stage-controls{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.hidden{display:none!important}.empty{padding:22px;text-align:center;color:#b9afc9;background:#100d20;border-radius:14px;font-size:12px}.error{color:#ff9fbd}.online-count{font-size:11px;color:#b9afc9;margin-top:9px}
+.stage{margin-top:16px;background:#080611;border:1px solid #e9bd6955;border-radius:18px;overflow:hidden;min-height:300px;display:grid;place-items:center;position:relative}.stage-grid{width:100%;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px;padding:8px}.stage video{width:100%;max-height:65vh;min-height:230px;object-fit:contain;background:#05040a;border-radius:12px}.stage-placeholder{padding:30px;text-align:center;color:#b9afc9}.stage-status{position:absolute;top:12px;right:12px;background:#e34878;color:#fff;border-radius:20px;padding:7px 11px;font-size:10px;z-index:2}.stage-controls{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.live-chat{margin-top:15px;background:#100d20;border:1px solid #ffffff18;border-radius:15px;padding:12px}.live-chat h3{font-size:14px;color:#f5d99b;margin:0 0 10px}.chat-list{max-height:230px;overflow:auto;display:grid;gap:8px}.chat-line{display:flex;gap:8px;align-items:flex-start;font-size:12px;color:#eee}.chat-line b{color:#f5d99b;white-space:nowrap}.chat-line span{overflow-wrap:anywhere;flex:1}.chat-line button{border:0;background:transparent;color:#ff9fbd;cursor:pointer;font-size:10px}.chat-compose{display:flex;gap:8px;margin-top:10px}.chat-compose input{flex:1;min-width:0}.hidden{display:none!important}.empty{padding:22px;text-align:center;color:#b9afc9;background:#100d20;border-radius:14px;font-size:12px}.error{color:#ff9fbd}.online-count{font-size:11px;color:#b9afc9;margin-top:9px}
 @media(max-width:800px){.layout{grid-template-columns:1fr}.hero h1{font-size:21px}.session{align-items:flex-start;flex-wrap:wrap}.session-actions{width:100%;padding-right:70px}.stage{min-height:230px}}
 </style>
 </head>
@@ -22,7 +23,7 @@ form{display:grid;gap:10px}input,textarea{width:100%;background:#100d20;color:#f
 <div class="layout">
 <section class="panel">
 <h2>البث المباشر الآن</h2><div id="liveList" class="session-list"><div class="empty">جارٍ تحميل البثوث...</div></div>
-<div id="stageWrap" class="hidden"><div class="stage"><span class="stage-status" id="stageStatus">LIVE</span><div class="stage-grid" id="stageGrid"><div class="stage-placeholder">سيظهر البث هنا بعد الاتصال</div></div></div><div class="online-count" id="viewerCount">المتصلون: 0</div><div class="stage-controls"><button class="btn" id="micToggle" disabled>كتم الميكروفون</button><button class="btn" id="camToggle" disabled>إيقاف الكاميرا</button><button class="btn" id="reportLive">الإبلاغ عن البث</button><button class="btn danger" id="leaveLive">مغادرة البث</button><button class="btn danger hidden" id="endLive">إنهاء البث للجميع</button></div></div>
+<div id="stageWrap" class="hidden"><div class="stage"><span class="stage-status" id="stageStatus">LIVE</span><div class="stage-grid" id="stageGrid"><div class="stage-placeholder">سيظهر البث هنا بعد الاتصال</div></div></div><div class="online-count" id="viewerCount">المتصلون: 0</div><div class="stage-controls"><button class="btn" id="micToggle" disabled>كتم الميكروفون</button><button class="btn" id="camToggle" disabled>إيقاف الكاميرا</button><button class="btn" id="reportLive">الإبلاغ عن البث</button><button class="btn danger" id="leaveLive">مغادرة البث</button><button class="btn danger hidden" id="endLive">إنهاء البث للجميع</button></div><section class="live-chat"><h3>تعليقات LIVE</h3><div id="liveChatList" class="chat-list"><div class="hint">جارٍ تحميل التعليقات...</div></div><form id="liveChatForm" class="chat-compose"><input id="liveChatInput" maxlength="500" placeholder="اكتب تعليقًا..." autocomplete="off"><button class="btn primary" type="submit">إرسال</button></form></section></div>
 </section>
 <aside class="panel">
 <h2>إنشاء بث جديد</h2>
@@ -36,7 +37,7 @@ form{display:grid;gap:10px}input,textarea{width:100%;background:#100d20;color:#f
 import {supabase} from "./supabase.js";
 import {Room,RoomEvent,Track} from "https://cdn.jsdelivr.net/npm/livekit-client@2.15.6/dist/livekit-client.esm.mjs";
 const $=id=>document.getElementById(id);
-let user=null,profileName="عضو",activeRoom=null,activeSession=null,isHost=false,channel=null,presenceChannel=null,localMic=true,localCam=true;
+let user=null,profileName="عضو",activeRoom=null,activeSession=null,isHost=false,channel=null,presenceChannel=null,chatChannel=null,localMic=true,localCam=true;
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function message(s,bad=false){$("createMessage").textContent=s;$("createMessage").classList.toggle("error",bad)}
 async function loadSessions(){
@@ -78,6 +79,8 @@ async function connectLive(id,host){
   if(host)for(const pub of activeRoom.localParticipant.trackPublications.values())if(pub.track)attachTrack(pub.track,activeRoom.localParticipant,true);
   $("stageWrap").classList.remove("hidden");
   await joinPresence(id);
+  await loadLiveChat(id);
+  subscribeLiveChat(id);
   await loadSessions();
  }catch(e){
   if(activeRoom){try{await activeRoom.disconnect()}catch{}activeRoom=null}
@@ -104,12 +107,28 @@ async function disconnectLive(){
  if(activeSession&&user)await supabase.rpc("ghazala_live_leave_viewer",{p_session_id:activeSession});
  if(activeRoom){await activeRoom.disconnect();activeRoom=null}
  if(presenceChannel){await supabase.removeChannel(presenceChannel);presenceChannel=null}
+ if(chatChannel){await supabase.removeChannel(chatChannel);chatChannel=null}
  cleanupStage();await loadSessions();
 }
 async function leaveLive(){
  if(isHost&&activeSession){await endSession(activeSession);return}
  await disconnectLive();
 }
+async function loadLiveChat(id){
+ const {data,error}=await supabase.from("ghazala_live_messages").select("id,session_id,sender_id,body,created_at,deleted_at").eq("session_id",id).order("created_at",{ascending:true}).limit(50);
+ if(error){$("liveChatList").innerHTML='<div class="hint">تعذر تحميل التعليقات.</div>';return}
+ renderLiveChat(data||[]);
+}
+function renderLiveChat(rows){
+ $("liveChatList").innerHTML=rows.length?rows.map(m=>'<div class="chat-line"><b>'+ (m.sender_id===user.id?'أنت':('عضو '+m.sender_id.slice(0,5))) +'</b><span>'+(m.deleted_at?'<i>تم حذف التعليق</i>':esc(m.body))+'</span>'+(isHost&&!m.deleted_at?'<button data-delete-chat="'+m.id+'">حذف</button>':'')+'</div>').join(""):'<div class="hint">كن أول من يشارك تعليقًا.</div>';
+ $("liveChatList").querySelectorAll("[data-delete-chat]").forEach(b=>b.onclick=async()=>{const {error}=await supabase.rpc("ghazala_live_moderate_message",{p_message_id:b.dataset.deleteChat});if(error)alert("تعذر حذف التعليق: "+error.message);else await loadLiveChat(activeSession)});
+ $("liveChatList").scrollTop=$("liveChatList").scrollHeight;
+}
+function subscribeLiveChat(id){
+ if(chatChannel)supabase.removeChannel(chatChannel);
+ chatChannel=supabase.channel("ghazala-live-chat-"+id).on("postgres_changes",{event:"*",schema:"public",table:"ghazala_live_messages",filter:"session_id=eq."+id},()=>loadLiveChat(id)).subscribe();
+}
+
 function cleanupStage(){activeRoom=null;activeSession=null;isHost=false;$("reportLive").classList.add("hidden");$("stageWrap").classList.add("hidden");$("stageGrid").replaceChildren();$("micToggle").disabled=true;$("camToggle").disabled=true;$("endLive").classList.add("hidden")}
 async function endSession(id){
  if(!confirm("هل تريد إنهاء البث نهائيًا لكل المشاهدين؟"))return;
@@ -128,6 +147,7 @@ $("createLiveForm").addEventListener("submit",async e=>{
 $("micToggle").onclick=async()=>{if(!activeRoom||!isHost)return;localMic=!localMic;await activeRoom.localParticipant.setMicrophoneEnabled(localMic);$("micToggle").textContent=localMic?"كتم الميكروفون":"تشغيل الميكروفون"};
 $("camToggle").onclick=async()=>{if(!activeRoom||!isHost)return;localCam=!localCam;await activeRoom.localParticipant.setCameraEnabled(localCam);$("camToggle").textContent=localCam?"إيقاف الكاميرا":"تشغيل الكاميرا"};
 $("leaveLive").onclick=leaveLive;
+$("liveChatForm").addEventListener("submit",async e=>{e.preventDefault();if(!activeSession)return;const body=$("liveChatInput").value.trim();if(!body)return;const {error}=await supabase.rpc("ghazala_live_send_message",{p_session_id:activeSession,p_body:body});if(error){alert(error.message==="live_chat_rate_limited"?"انتظر ثانيتين قبل إرسال تعليق آخر.":"تعذر إرسال التعليق: "+error.message);return}$("liveChatInput").value="";});
 $("reportLive").onclick=async()=>{if(!activeSession||isHost)return;const choice=prompt("اختر سبب البلاغ:\n1- محتوى غير مناسب\n2- مضايقة أو تحرش\n3- كراهية أو تهديد\n4- انتحال شخصية\n5- سبب آخر");const categories={"1":"inappropriate_content","2":"harassment","3":"hate_or_threats","4":"impersonation","5":"other"};const category=categories[(choice||"").trim()];if(!category)return;const details=prompt("اكتب تفاصيل البلاغ (اختياري، حتى 1000 حرف)")||"";const {error}=await supabase.rpc("ghazala_live_report_session",{p_session_id:activeSession,p_category:category,p_details:details});if(error)alert(error.message==="live_report_rate_limited"?"تم إرسال بلاغ حديث عن هذا البث. حاول لاحقًا.": "تعذر إرسال البلاغ: "+error.message);else alert("تم إرسال البلاغ إلى فريق المراجعة.");};
 $("endLive").onclick=()=>activeSession&&endSession(activeSession);
 const {data:{user:current},error:authError}=await supabase.auth.getUser();
@@ -138,6 +158,6 @@ else{
  await loadSessions();
  channel=supabase.channel("ghazala-live-session-feed").on("postgres_changes",{event:"*",schema:"public",table:"ghazala_live_sessions"},loadSessions).subscribe();
 }
-window.addEventListener("beforeunload",()=>{if(activeRoom)activeRoom.disconnect();if(channel)supabase.removeChannel(channel);if(presenceChannel)supabase.removeChannel(presenceChannel)});
+window.addEventListener("beforeunload",()=>{if(activeRoom)activeRoom.disconnect();if(channel)supabase.removeChannel(channel);if(presenceChannel)supabase.removeChannel(presenceChannel);if(chatChannel)supabase.removeChannel(chatChannel)});
 </script>
 </body></html>
