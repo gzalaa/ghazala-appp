@@ -509,3 +509,14 @@ The Supabase critical-severity security check returned no findings after the mig
 - Confirmed schema columns and primary keys against the live Supabase catalog before extraction. The repository uses the existing authenticated Supabase client; RLS remains authoritative.
 - No write methods, RPC calls, database migrations, RLS changes, VIP changes, wallet/payment changes, or production deployments were added.
 - Source-level read-back verification is pending. Flutter/Dart tooling is unavailable, so no build/analyzer/runtime test is claimed; final functional testing remains deferred until after domain deployment.
+
+
+## Audited room command layer — 2026-12-19
+
+- Added typed repository wrappers for the existing seat-claim (public and password), leave-seat, own-mic, owner seat-controls, send-message, clear-chat, moderator kick, room-password, and seat-capacity RPCs.
+- RPC names and parameter keys were checked against the live PostgreSQL function signatures. Function bodies were inspected for their server-side authorization and validation behavior.
+- Confirmed policy intent: room seat controls are owner-only; clear-chat and kick enforce their own moderator permission flags; password changes enforce owner or `can_lock_room`; seat-capacity changes enforce owner and Super Admin for 30 seats.
+- These methods are data-layer primitives only. They are not yet connected to room UI controls, and no new privilege is granted by the Flutter code.
+- Deliberately did not add wrappers for ambiguous overloaded moderator-assignment RPCs or VIP-gated background functions. Those require a separate exact-signature and final-phase review.
+- No database schema, RPC definitions, RLS policies, grants, VIP logic, payment flow, or production deployment were changed.
+- Flutter/Dart build and runtime verification remain unavailable in this environment; final practical testing stays deferred until after domain deployment.
