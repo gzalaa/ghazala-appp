@@ -53,3 +53,17 @@ Do not:
 - Custom PCM-fed native WebRTC source and JNI are not implemented.
 - Android/iOS scaffolds are partial; Flutter/Dart SDK is not installed in the current build environment.
 - No build, device test, Supabase deployment, domain deployment, or branch merge has been performed.
+
+## Pinned native dependency for the fork work
+
+The current Flutter WebRTC Android plugin resolves `io.github.webrtc-sdk:android:150.7871.09`. The release metadata for this exact artifact identifies the upstream WebRTC source revision as:
+
+- WebRTC SDK release: `150.7871.09`
+- WebRTC source repository: `webrtc-sdk/webrtc`
+- WebRTC source commit: `bcc1cac333ec91dde4fbc7ae5bc92008ed76c85e`
+- WebRTC Android wrapper release commit: `030d6cb35cd9a90ed4309cd5da339922adcb6c4c`
+- Android SDK release commit: `ceabf1aaee9a83bb571fb4e27dc591cc30123832`
+
+The native implementation must be based on this exact source revision, not on a newer WebRTC API or a different prebuilt AAR. The release is a prebuilt binary, so adding Java/Kotlin code in the app alone cannot implement a custom native source. The fork must rebuild the Android WebRTC artifact and expose a JNI entry point that creates the custom source and track inside the existing factory.
+
+No AAR override or native source fork has been committed yet: the upstream source checkout and build toolchain are not present in this Flutter app repository, and a source-compatible native patch must be prepared against the pinned revision before changing the app dependency. The app must continue using the current pinned artifact until that replacement is built and verified.
