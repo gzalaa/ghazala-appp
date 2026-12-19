@@ -455,6 +455,9 @@ The Supabase critical-severity security check returned no findings after the mig
 
 
 ## Modular architecture foundation — 2026-12-19
+- Extracted the existing dark brand theme into `mobile/lib/app/app_theme.dart` and switched `main.dart` to use `GhazalaAppTheme.dark`. This is a behavior-preserving first Flutter extraction; authentication and screens remain in place for subsequent feature-by-feature moves.
+- Verified through GitHub read-back that the new theme file exists, the import resolves textually, and the inline theme was removed from `main.dart`. This is source-level verification only, not a Flutter compile.
+
 
 - Started a dedicated branch `architecture/modular-foundation`; existing `main` was not changed.
 - Added `ARCHITECTURE.md` defining the target modular architecture and incremental migration rules.
