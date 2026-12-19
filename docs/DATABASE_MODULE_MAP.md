@@ -29,3 +29,21 @@ Inventory captured from the connected Supabase project's `public` base tables on
 6. Keep VIP and recharge business-rule changes deferred until the final phase.
 
 No database schema or user data was changed while generating this inventory.
+
+## Initial RLS posture check
+
+A live catalog query on 2026-12-19 found that all 64 public base tables currently have RLS enabled. Ten tables have no row policies and are granted only to `postgres` and `service_role` in the inspected table grants:
+
+- `country_game_licenses`
+- `cs_blocked_avatar_urls`
+- `cs_moderation_actions`
+- `cs_permanent_ban_requests`
+- `gift_design_templates`
+- `payment_webhook_events`
+- `permission_catalog`
+- `platform_financial_settings`
+- `role_permissions`
+- `vip_catalog_drafts`
+
+This is consistent with service-only access, not proof of a vulnerability. Preserve this restricted posture unless a documented product requirement needs user access. The remaining 54 tables have at least one policy; policy correctness and function-level authorization still require per-domain review.
+
