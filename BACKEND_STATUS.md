@@ -498,3 +498,14 @@ The Supabase critical-severity security check returned no findings after the mig
 - Updated `mobile/lib/README.md` to reflect the actual extracted structure.
 - Read-back/source checks are required for import paths and class placement. No Supabase schema or auth policy was changed; no production deployment occurred.
 - Flutter/Dart tooling is unavailable in this environment; no build, analyzer, or runtime test is claimed. Full functional testing remains deferred until after domain deployment.
+
+
+## Room data layer extraction — 2026-12-19
+
+- Added `mobile/lib/features/rooms/data/room_repository.dart` as a read-only Supabase data-access layer.
+- Moved the existing public voice-room query from `DiscoverScreen` into `fetchPublicVoiceRooms()`, preserving selected columns, live/public/voice filters, newest-first ordering, and the 50-room limit.
+- Moved the existing `room_seats` Realtime stream into `watchRoomSeats()`, preserving the composite primary key `(room_id, seat_no)` and room filter.
+- Moved the existing owner/profile lookup into `fetchSeatProfiles()`, preserving the selected profile fields and ID filter.
+- Confirmed schema columns and primary keys against the live Supabase catalog before extraction. The repository uses the existing authenticated Supabase client; RLS remains authoritative.
+- No write methods, RPC calls, database migrations, RLS changes, VIP changes, wallet/payment changes, or production deployments were added.
+- Source-level read-back verification is pending. Flutter/Dart tooling is unavailable, so no build/analyzer/runtime test is claimed; final functional testing remains deferred until after domain deployment.
