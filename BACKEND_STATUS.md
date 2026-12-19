@@ -35,14 +35,13 @@ The migration was applied and verified through database inspection. The feature 
 - Warning-level findings remain: some RLS policies can be optimized, and security-definer RPC exposure needs a careful permission-by-permission review. Do not mass-revoke RPC execution because authenticated app flows depend on selected functions.
 - Never place the Supabase service-role or secret key in frontend code. Only the publishable key may be used by a public client.
 
-## Not connected yet
-- Flutter mobile LiveKit audio/video integration is not implemented yet: `mobile/pubspec.yaml` has no LiveKit dependency and `mobile/lib/features/live/` has no implementation files. No mobile token flow or audio transport is connected. Choose and approve the provider/server setup before adding a paid or externally hosted service; defer practical multi-device tests until after domain deployment.
-- Auth screens are wired to Supabase Auth; a real sign-up/login test with a test account remains outstanding.
-- Mobile app shell and native push notifications.
-- Payment provider credentials and verified webhooks.
-- LiveKit camera/microphone signaling is implemented in the browser pages; actual session behavior remains unverified until server secrets are configured.
-- Production gift animations and media assets.
-- Broader admin workflows (account management, moderation actions, financial reviews, and operational controls) remain to be implemented and tested.
+## Mobile status — 2026-12-19
+- Flutter includes Supabase Auth login and account registration. Registration sends `display_name` and `preferred_language` metadata; the existing Auth trigger creates the profile and wallet. Real sign-up/login confirmation remains deferred to the domain-stage end-to-end test.
+- Flutter uses `livekit_client: 2.15.0` and calls the existing `ghazala-media-token` Edge Function for native voice-room connections. Microphone starts muted; explicit user action is required to unmute.
+- Android playback capture and PCM-to-Dart bridge are source-controlled, but a dedicated native WebRTC audio source and LiveKit music-track publication are not implemented. iOS ReplayKit broadcast extension and native publishing path are also outstanding.
+- Android Gradle and iOS Xcode project scaffolds are incomplete; no Flutter build/analyze result is claimed because the required toolchain is not available in the current environment.
+- Practical multi-account, audio/video, and full end-to-end tests remain deferred until after domain deployment.
+- Native push notifications, payment provider credentials and verified webhooks, production gift animation integration, and broader admin workflows remain outstanding.
 
 The current HTML files are previews. They must not imply that payments, balances, broadcasting, or user sessions are live until those services are implemented and tested.
 
@@ -578,3 +577,10 @@ The Supabase critical-severity security check returned no findings after the mig
 - Updated the signed-in profile title selection so the active “بطل PK” achievement takes precedence over the VIP title label during its one-month validity.
 - No database changes were needed: pk_battles was already in supabase_realtime, its SELECT RLS policy and authenticated table access were present, and the cron job was active every minute.
 - No VIP policy or payment behavior was changed. No multi-account/live/audio test was performed. Flutter/Dart toolchain is unavailable, so no compile/analyzer/runtime success is claimed.
+
+
+## Mobile auth and toolchain corrections — 2026-12-19
+- Added Supabase Auth account registration to the Flutter sign-in screen, including display name and Arabic language metadata consumed by the existing profile bootstrap trigger.
+- Corrected the Flutter/Dart minimum versions in `mobile/README.md` to match the pinned LiveKit Flutter client.
+- Corrected the post-join voice status so the UI accurately states that the microphone is muted until the user explicitly enables it.
+- These changes are committed to `architecture/modular-foundation` only. No Supabase migration, Edge Function deployment, merge, or domain deployment was performed.
