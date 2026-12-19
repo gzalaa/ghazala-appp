@@ -117,6 +117,15 @@ class RoomRepository {
     return result == true;
   }
 
+  /// Streams messages visible to the signed-in room participants. The table's
+  /// RLS policy remains the authority for room membership and suspended users.
+  Stream<List<Map<String, dynamic>>> watchRoomMessages(String roomId) {
+    return _client
+        .from('room_messages')
+        .stream(primaryKey: const ['id'])
+        .eq('room_id', roomId);
+  }
+
   Future<String> sendRoomMessage(String roomId, String body) async {
     final result = await _client.rpc(
       'ghazala_send_room_message',
