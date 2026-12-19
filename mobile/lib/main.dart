@@ -567,6 +567,99 @@ class ProfileCosmeticsPayload {
   });
 }
 
+class ProfileHeaderCard extends StatelessWidget {
+  final String name;
+  final String idText;
+  final String country;
+  final int followers;
+  final String bio;
+  final String? avatarUrl;
+  final String? frameUrl;
+  final int vipLevel;
+  final String? titleLabel;
+  final List<String> badges;
+
+  const ProfileHeaderCard({
+    super.key,
+    required this.name,
+    required this.idText,
+    required this.country,
+    required this.followers,
+    required this.bio,
+    required this.avatarUrl,
+    required this.frameUrl,
+    required this.vipLevel,
+    required this.titleLabel,
+    required this.badges,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(
+          colors: [Color(0xFF49315F), Color(0xFF231D2D)],
+        ),
+        borderRadius: BorderRadius.circular(22),
+      ),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.center, children: [
+        Stack(alignment: Alignment.center, children: [
+          CircleAvatar(
+            radius: 42,
+            backgroundImage: avatarUrl == null || avatarUrl!.isEmpty
+                ? null : NetworkImage(avatarUrl!),
+            child: avatarUrl == null || avatarUrl!.isEmpty
+                ? const Icon(Icons.person, size: 42) : null,
+          ),
+          if (frameUrl != null && frameUrl!.isNotEmpty)
+            SizedBox(
+              width: 104,
+              height: 104,
+              child: Image.network(frameUrl!, fit: BoxFit.contain,
+                errorBuilder: (_, __, ___) => const SizedBox.shrink()),
+            ),
+        ]),
+        const SizedBox(height: 12),
+        Text(name, textAlign: TextAlign.center,
+          style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold)),
+        Text('ID: $idText', style: const TextStyle(color: Colors.white70)),
+        const SizedBox(height: 5),
+        Text('$country  •  $followers متابع',
+          style: const TextStyle(color: Colors.white70, fontSize: 12)),
+        if (vipLevel > 0) ...[
+          const SizedBox(height: 8),
+          Chip(
+            avatar: const Icon(Icons.workspace_premium, size: 17),
+            label: Text('VIP $vipLevel'),
+          ),
+        ],
+        if (badges.isNotEmpty) ...[
+          const SizedBox(height: 6),
+          Wrap(
+            alignment: WrapAlignment.center,
+            spacing: 7,
+            runSpacing: 5,
+            children: badges.map((badge) => Chip(label: Text(badge))).toList(),
+          ),
+        ],
+        if ((titleLabel ?? '').isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.only(top: 5),
+            child: Text(titleLabel!,
+              style: const TextStyle(color: Color(0xFFE4C7FF))),
+          ),
+        if (bio.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.only(top: 10),
+            child: Text(bio, textAlign: TextAlign.center,
+              style: const TextStyle(color: Colors.white70, height: 1.6)),
+          ),
+      ]),
+    );
+  }
+}
+
 class AccountScreen extends StatefulWidget {
   const AccountScreen({super.key});
   @override
@@ -673,38 +766,17 @@ class _AccountScreenState extends State<AccountScreen> {
             TextButton(onPressed: loadProfile, child: const Text('إعادة المحاولة')),
           ])),
           if (!loading && p != null) ...[
-            Container(
-              padding: const EdgeInsets.all(20),
-              decoration: BoxDecoration(
-                gradient: const LinearGradient(colors: [Color(0xFF49315F), Color(0xFF231D2D)]),
-                borderRadius: BorderRadius.circular(22),
-              ),
-              child: Column(children: [
-                CircleAvatar(
-                  radius: 42,
-                  backgroundImage: p.avatarUrl == null ? null : NetworkImage(p.avatarUrl!),
-                  child: p.avatarUrl == null ? const Icon(Icons.person, size: 42) : null,
-                ),
-                if (p.frameUrl != null && p.frameUrl!.isNotEmpty) ...[
-                  const SizedBox(height: 6),
-                  Text('إطار مفعّل', style: TextStyle(color: Theme.of(context).colorScheme.secondary)),
-                ],
-                const SizedBox(height: 12),
-                Text(p.displayName, style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold)),
-                Text('ID: ${p.userCodeId}', style: const TextStyle(color: Colors.white70)),
-                if (p.badgesShowcase.isNotEmpty) ...[
-                  const SizedBox(height: 10),
-                  Wrap(spacing: 7, runSpacing: 7, alignment: WrapAlignment.center,
-                    children: p.badgesShowcase.map((b) => Chip(label: Text(b))).toList()),
-                ],
-                if ((p.activeTitleLabel ?? '').isNotEmpty)
-                  Padding(padding: const EdgeInsets.only(top: 5),
-                    child: Text(p.activeTitleLabel!, style: const TextStyle(color: Color(0xFFE4C7FF)))),
-                if (p.bio.isNotEmpty) Padding(
-                  padding: const EdgeInsets.only(top: 10),
-                  child: Text(p.bio, textAlign: TextAlign.center,
-                    style: const TextStyle(color: Colors.white70, height: 1.6))),
-              ]),
+            ProfileHeaderCard(
+              name: p.displayName,
+              idText: p.userCodeId,
+              country: p.country ?? 'الدولة غير محددة',
+              followers: p.followersCount,
+              bio: p.bio,
+              avatarUrl: p.avatarUrl,
+              frameUrl: p.frameUrl,
+              vipLevel: p.vipLevel,
+              titleLabel: p.activeTitleLabel,
+              badges: p.badgesShowcase,
             ),
             const SizedBox(height: 12),
             _AccountInfoCard(title: 'إحصائيات الحساب', rows: [
