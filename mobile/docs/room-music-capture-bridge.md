@@ -64,3 +64,6 @@ The current repository does not yet contain a complete Xcode project, so the ext
 
 
 Detailed LiveKit native publishing investigation and required audio-only adapter: [Room music LiveKit integration](room-music-livekit-integration.md).
+
+
+Android capture now normalizes variable `AudioRecord.read()` sizes through `PcmFrameAssembler` into fixed 10 ms PCM16 frames (48 kHz mono, 960 bytes per frame). The Dart bridge establishes its EventChannel subscription before invoking native start, preventing the initial started/error event from racing ahead of the listener. These improvements remain capture/transport plumbing only; they do not create a LiveKit publication.
