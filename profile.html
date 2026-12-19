@@ -219,6 +219,7 @@ async function loadTab(name){
  }else if(name==="achievements"){
   const list=profileSummary?.achievements||[];
   $("tabContent").innerHTML="<h3>الأوسمة والإنجازات</h3>"+(list.length?'<div class="gift-grid">'+list.map(x=>'<div class="gift">🏅<span>'+String(x.title_ar||"إنجاز")+(x.expires_at?'<br>ينتهي '+new Date(x.expires_at).toLocaleDateString("ar-EG"):"")+'</span></div>').join("")+'</div>':'<p class="empty-note">لا توجد إنجازات نشطة معروضة لهذا الحساب حتى الآن.</p>');
+
  }else if(name==="frames"||name==="bag"){
   if(!isOwner){$("tabContent").innerHTML="<h3>"+(name==="frames"?"الإطارات":"حقيبة")+"</h3><p class='empty-note'>محتويات حقيبة خاصة بصاحب الحساب.</p>";return}
   const {data:items,error:inventoryError}=await supabase.rpc("ghazala_get_my_inventory_v2");
@@ -227,23 +228,51 @@ async function loadTab(name){
   const active=rows.filter(x=>x.status==="active"&&new Date(x.expires_at)>new Date());
   const expired=rows.filter(x=>x.status!=="active"||new Date(x.expires_at)<=new Date());
   const dateLabel=value=>new Date(value).toLocaleDateString("ar-EG",{year:"numeric",month:"long",day:"numeric"});
-  const cards=list=>list.map(x=>'<div class="gift">'+(x.asset_url?'<img src="'+String(x.asset_url).replace(/&/g,"&amp;").replace(/"/g,"&quot;")+'" alt="" style="width:66px;height:66px;object-fit:contain;flex-shrink:0">':(x.item_type==="frame"?"🖼️":x.item_type==="entrance_effect"?"🚘":"🎁"))+'<span><b>'+String(x.name_ar||x.item_code)+'</b><br>تاريخ الشراء: '+dateLabel(x.purchased_at)+'<br>ينتهي: '+dateLabel(x.expires_at)+(x.is_equipped?'<br><b style="color:#e9bd69">مفعّل حاليًا</b><br><button type="button" data-unequip="'+String(x.item_type)+'" style="margin-top:8px;padding:7px 10px;border:1px solid #ffffff55;background:#ffffff10;color:#fff;border-radius:9px;cursor:pointer">إلغاء التفعيل</button>':(x.status==="active"&&(x.item_type==="frame"||x.item_type==="entrance_effect")?'<br><button type="button" data-equip="'+String(x.inventory_id)+'" style="margin-top:8px;padding:7px 10px;border:1px solid #e9bd69;background:#e9bd6918;color:#e9bd69;border-radius:9px;cursor:pointer">تفعيل</button>':''))+'</span></div>').join("");
-  $("tabContent").innerHTML="<h3>"+(name==="frames"?"إطاراتك":"حقيبتك")+"</h3>"+(active.length?'<p class="empty-note">العناصر المتاحة حاليًا</p><div class="gift-grid">'+cards(active)+'</div>':'<p class="empty-note">لا توجد عناصر سارية في حقيبة حاليًا.</p>')+(expired.length?'<h3 style="margin-top:20px">عناصر منتهية</h3><div class="gift-grid">'+cards(expired)+'</div>':"")+'<p class="empty-note" style="margin-top:14px">كل عنصر يتم شراؤه من المتجر تنتهي صلاحيته بعد شهر من تاريخ الشراء.</p>';
-  $("tabContent").querySelectorAll("button[data-unequip]").forEach(b=>b.addEventListener("click",async()=>{
-   b.disabled=true;
-   const {error:e}=await supabase.rpc("ghazala_unequip_cosmetic",{p_item_type:b.dataset.unequip});
-   if(e){alert("تعذر إلغاء التفعيل: "+e.message);b.disabled=false;return}
-   const {data:cosmetics}=await supabase.rpc("ghazala_get_my_equipped_cosmetics");
-   equippedCosmetics=cosmetics||[];renderProfile();await loadTab(name);
-  }));
-  $("tabContent").querySelectorAll("button[data-equip]").forEach(b=>b.addEventListener("click",async()=>{
-   b.disabled=true;b.textContent="جارٍ التفعيل...";
-   const {data:result,error:e}=await supabase.rpc("ghazala_equip_inventory_item",{p_inventory_id:b.dataset.equip});
-   if(e){alert("تعذر تفعيل العنصر: "+e.message);b.disabled=false;b.textContent="تفعيل";return}
-   if(result?.ok===false){alert("انتهت صلاحية هذا العنصر، وتم تحديث حالته.");await loadTab(name);return}
-   const {data:cosmetics}=await supabase.rpc("ghazala_get_my_equipped_cosmetics");
-   equippedCosmetics=cosmetics||[];renderProfile();await loadTab(name);
-  }));
+  const esc=s=>String(s??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+  const categories=[
+   {id:"all",label:"الكل",types:[]},
+   {id:"frame",label:"إطارات",types:["frame"]},
+   {id:"bubble",label:"فقاعات",types:["bubble"]},
+   {id:"entrance",label:"الدخلات والمركبات",types:["entrance","entrance_effect","vehicle"]},
+   {id:"room_bg",label:"خلفيات الغرف",types:["room_bg"]},
+   {id:"profile_bg",label:"خلفيات الملف",types:["profile_bg"]},
+   {id:"title",label:"الألقاب",types:["title"]},
+   {id:"throne",label:"العروش",types:["throne"]}
+  ];
+  let selectedCategory="all";
+  const typeLabel=type=>({frame:"إطار صورة",bubble:"فقاعة محادثة",entrance:"دخلة",entrance_effect:"دخلة متحركة",vehicle:"مركبة دخول",room_bg:"خلفية غرفة",profile_bg:"خلفية ملف شخصي",title:"لقب",throne:"عرش"}[type]||"عنصر");
+  const typeIcon=type=>({frame:"🖼️",bubble:"💬",entrance:"✨",entrance_effect:"🐎",vehicle:"🚘",room_bg:"🏠",profile_bg:"🎨",title:"🏷️",throne:"👑"}[type]||"🎁");
+  const cards=list=>list.map(x=>{
+   const equipable=x.item_type==="frame"||x.item_type==="entrance_effect";
+   const title=x.name_ar||x.item_code;
+   return '<div class="gift">'+(x.asset_url?'<img src="'+esc(x.asset_url)+'" alt="" style="width:66px;height:66px;object-fit:contain;flex-shrink:0">':typeIcon(x.item_type))+'<span><b>'+esc(title)+'</b><br><small>'+typeLabel(x.item_type)+(x.source==="vip"?" · مكافأة VIP":" · المتجر")+'</small><br>تاريخ الإضافة: '+dateLabel(x.purchased_at)+'<br>ينتهي: '+dateLabel(x.expires_at)+(x.is_equipped?'<br><b style="color:#e9bd69">مفعّل حاليًا</b><br><button type="button" data-unequip="'+esc(x.item_type)+'" style="margin-top:8px;padding:7px 10px;border:1px solid #ffffff55;background:#ffffff10;color:#fff;border-radius:9px;cursor:pointer">إلغاء التفعيل</button>':(x.status==="active"&&equipable?'<br><button type="button" data-equip="'+esc(x.inventory_id)+'" style="margin-top:8px;padding:7px 10px;border:1px solid #e9bd69;background:#e9bd6918;color:#e9bd69;border-radius:9px;cursor:pointer">تفعيل</button>':(x.status==="active"?'<br><small class="empty-note">يُستخدم تلقائيًا حسب نوعه داخل الغرفة أو الملف.</small>':"")))+'</span></div>';
+  }).join("");
+  const renderBag=()=>{
+   const category=categories.find(x=>x.id===selectedCategory)||categories[0];
+   const visible=selectedCategory==="all"?active:active.filter(x=>category.types.includes(x.item_type));
+   const filters=categories.map(cat=>{
+    const count=cat.id==="all"?active.length:active.filter(x=>cat.types.includes(x.item_type)).length;
+    return '<button type="button" data-bag-category="'+cat.id+'" class="filter '+(selectedCategory===cat.id?"active":"")+'" style="white-space:nowrap">'+cat.label+' ('+count+')</button>';
+   }).join("");
+   $("tabContent").innerHTML='<h3>'+(name==="frames"?"إطاراتك":"حقيبتك")+'</h3><div class="filters" style="display:flex;gap:7px;overflow-x:auto;padding:8px 0 12px">'+filters+'</div>'+(visible.length?'<div class="gift-grid">'+cards(visible)+'</div>':'<p class="empty-note">لا توجد عناصر في هذا القسم حاليًا.</p>')+(expired.length?'<details style="margin-top:18px"><summary style="cursor:pointer;color:#b9afc9">العناصر المنتهية ('+expired.length+')</summary><div class="gift-grid" style="margin-top:10px">'+cards(expired)+'</div></details>':"")+'<p class="empty-note" style="margin-top:14px">عناصر VIP تنتهي بانتهاء دورة الاستحقاق، وعناصر المتجر تحتفظ بصلاحيتها المحددة عند الشراء.</p>';
+   $("tabContent").querySelectorAll("button[data-bag-category]").forEach(b=>b.addEventListener("click",()=>{selectedCategory=b.dataset.bagCategory;renderBag();}));
+   $("tabContent").querySelectorAll("button[data-unequip]").forEach(b=>b.addEventListener("click",async()=>{
+    b.disabled=true;
+    const {error:e}=await supabase.rpc("ghazala_unequip_cosmetic",{p_item_type:b.dataset.unequip});
+    if(e){alert("تعذر إلغاء التفعيل: "+e.message);b.disabled=false;return}
+    const {data:cosmetics}=await supabase.rpc("ghazala_get_my_equipped_cosmetics");
+    equippedCosmetics=cosmetics||[];renderProfile();await loadTab(name);
+   }));
+   $("tabContent").querySelectorAll("button[data-equip]").forEach(b=>b.addEventListener("click",async()=>{
+    b.disabled=true;b.textContent="جارٍ التفعيل...";
+    const {data:result,error:e}=await supabase.rpc("ghazala_equip_inventory_item",{p_inventory_id:b.dataset.equip});
+    if(e){alert("تعذر تفعيل العنصر: "+e.message);b.disabled=false;b.textContent="تفعيل";return}
+    if(result?.ok===false){alert("انتهت صلاحية هذا العنصر، وتم تحديث حالته.");await loadTab(name);return}
+    const {data:cosmetics}=await supabase.rpc("ghazala_get_my_equipped_cosmetics");
+    equippedCosmetics=cosmetics||[];renderProfile();await loadTab(name);
+   }));
+  };
+  renderBag();
  }else{
   $("tabContent").innerHTML="<h3>الدعم والترتيب</h3><p class='empty-note'>بيانات ترتيب ودعم المضيف تُعرض في لوحة المضيف بعد ربط صفحة التقارير الخاصة بها.</p>";
  }
