@@ -416,7 +416,8 @@ class _AccountScreenState extends State<AccountScreen> {
       final equippedRaw = await client.rpc('ghazala_get_my_equipped_cosmetics');
       final equipped = (equippedRaw as List)
         .map((e) => Map<String, dynamic>.from(e as Map)).toList();
-      final frame = equipped.where((e) => e['item_type'] == 'frame').firstOrNull;
+      final frameRows = equipped.where((e) => e['item_type'] == 'frame').toList();
+      final frame = frameRows.isEmpty ? null : frameRows.first;
       final giftsRaw = await client.from('gift_events')
         .select('gift_id,quantity,total_coins,created_at')
         .eq('recipient_id', user.id)
@@ -430,8 +431,10 @@ class _AccountScreenState extends State<AccountScreen> {
         if (summary['is_host'] == true) 'HOST',
       ];
       final titleCode = summary['vip_title_code']?.toString();
-      final achievement = (summary['achievements'] as List?)?.cast<Map>()
-        .where((e) => e['title_ar'] != null).firstOrNull;
+      final achievementRows = (summary['achievements'] as List? ?? [])
+        .whereType<Map>().where((e) => e['title_ar'] != null).toList();
+      final achievement = achievementRows.isEmpty
+        ? null : Map<String, dynamic>.from(achievementRows.first);
       payload = ProfileCosmeticsPayload(
         userId: user.id,
         displayName: (profile['display_name'] ?? 'عضو غزالة').toString(),
