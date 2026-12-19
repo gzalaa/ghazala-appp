@@ -20,6 +20,7 @@ lib/
     profile/presentation/profile_header_card.dart
     inventory/presentation/bag_screen.dart
     wallet/presentation/wallet_screen.dart
+    rooms/data/room_repository.dart
     rooms/presentation/room_screens.dart
     live/
     notifications/
