@@ -369,3 +369,16 @@ The Supabase critical-severity security check returned no findings after the mig
 - LIVE chat UI already joins the sender profile and displays `display_name` (fallback to a short member identifier).
 - No live session, message, or gift was created for testing. No coins were deducted. Full audio/video and two-account functional testing remains deferred until after domain deployment, as requested.
 - Latest GitHub Pages workflow for this follow-up is pending at time of this note; do not treat this specific repository deployment as complete until Actions reports success.
+
+
+## VIP XP and 30-day renewal engine — 2026-12-19
+
+- Applied Supabase migration `20261219041829_ghazala_vip_xp_renewal_engine` and added its SQL source under `supabase/migrations/`.
+- Confirmed top-up XP is awarded only when a Paymob `coin_topup` order transitions to `paid`. The order ID is the idempotency reference; repeated payment status updates cannot award XP twice.
+- Automatic upgrades process every threshold reached by one confirmed top-up. The final level reached starts one fresh 30-day cycle, not a separate timer per intermediate level.
+- Added `user_vip_cosmetics` for the current VIP badge, nickname effect, and title. These values are replaced exactly on level changes; titles are not inserted into the inventory item-type column.
+- VIP inventory is reconciled to the current level: only that level's reward items remain active; excess VIP items are revoked and unequipped. Store/event items are not modified.
+- Added an automatic renewal batch every five minutes using `pg_cron`. At expiry, users who meet `keep_xp_req` retain their level and pay the keep-XP requirement; otherwise they drop exactly one level, their XP resets to zero, and only the lower level's rewards remain. A new 30-day cycle starts at the resulting level; VIP level 0 clears VIP-only rewards and cosmetics.
+- Security: the reward-sync helper and trigger function are not executable by anon/authenticated. The renewal worker is not executable by authenticated users; only `service_role` and the database cron owner can run it. The cosmetics table uses owner-only SELECT RLS.
+- Verification: the payment trigger exists; the cron job is active (`*/5 * * * *`); all 20 VIP levels have configured reward arrays; the helper/renewal grants were checked; a dry run processed 0 due cycles because there are currently no VIP state rows to renew. No payment or user balance was created or modified during verification.
+- Remaining integration: payment provider credentials/webhook operation are still not live-verified. Refund-driven VIP XP reversal/downgrade is not implemented yet. The existing client UI still needs to read and display `user_vip_state` and `user_vip_cosmetics`, and the inventory equip flow needs to support the additional VIP cosmetic types. Final app testing remains deferred until domain deployment.
