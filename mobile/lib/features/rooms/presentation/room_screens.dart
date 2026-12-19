@@ -102,6 +102,98 @@ class _RoomSeatBoardState extends State<RoomSeatBoard> {
   }
 
 
+  int? _busySeatNo;
+
+  Future<void> _handleSeatTap(int seatNo, Map<String, dynamic>? seat) async {
+    if (_busySeatNo != null) return;
+    final userId = seat?['user_id']?.toString();
+    final currentUserId = _repository.currentUserId;
+    if (currentUserId == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('سجّل الدخول أولًا للانضمام إلى مقعد.')),
+      );
+      return;
+    }
+    if (userId != null && userId != currentUserId) return;
+    if (userId == null && seat?['is_locked'] == true) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('هذا المقعد مقفول حاليًا.')),
+      );
+      return;
+    }
+
+    setState(() => _busySeatNo = seatNo);
+    try {
+      if (userId == currentUserId) {
+        await _repository.leaveRoomSeat(widget.roomId);
+      } else {
+        try {
+          await _repository.claimRoomSeatWithPassword(
+            widget.roomId,
+            seatNo,
+            null,
+          );
+        } catch (error) {
+          final message = error.toString();
+          if (!message.contains('room_password_incorrect') &&
+              !message.contains('private_room_requires_password')) {
+            rethrow;
+          }
+          final passwordController = TextEditingController();
+          final password = await showDialog<String>(
+            context: context,
+            builder: (dialogContext) => AlertDialog(
+              title: const Text('كلمة مرور الغرفة'),
+              content: TextField(
+                controller: passwordController,
+                obscureText: true,
+                autofocus: true,
+                decoration: const InputDecoration(
+                  hintText: 'أدخل كلمة المرور',
+                ),
+              ),
+              actions: [
+                TextButton(
+                  onPressed: () => Navigator.pop(dialogContext),
+                  child: const Text('إلغاء'),
+                ),
+                FilledButton(
+                  onPressed: () => Navigator.pop(
+                    dialogContext,
+                    passwordController.text,
+                  ),
+                  child: const Text('متابعة'),
+                ),
+              ],
+            ),
+          );
+          passwordController.dispose();
+          if (password == null || password.isEmpty) return;
+          await _repository.claimRoomSeatWithPassword(
+            widget.roomId,
+            seatNo,
+            password,
+          );
+        }
+      }
+    } catch (error) {
+      if (mounted) {
+        final message = error.toString();
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              message.contains('seat_occupied_or_locked')
+                  ? 'المقعد لم يعد متاحًا.'
+                  : 'تعذر تنفيذ طلب المقعد. ${message.split('\n').first}',
+            ),
+          ),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _busySeatNo = null);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return StreamBuilder<List<Map<String, dynamic>>>(
@@ -169,7 +261,12 @@ class _RoomSeatBoardState extends State<RoomSeatBoard> {
                     final occupied = userId != null;
                     final muted = seat?['is_muted'] == true;
                     final locked = seat?['is_locked'] == true;
-                    return Container(
+                    return InkWell(
+                      borderRadius: BorderRadius.circular(14),
+                      onTap: _busySeatNo == index + 1
+                          ? null
+                          : () => _handleSeatTap(index + 1, seat),
+                      child: Container(
                       padding: const EdgeInsets.all(7),
                       decoration: BoxDecoration(
                         color: const Color(0xFF231D2D),
@@ -211,11 +308,17 @@ class _RoomSeatBoardState extends State<RoomSeatBoard> {
                                 color: Color(0xFFE4C7FF),
                               ),
                             ),
-                          if (occupied && muted)
+                          if (_busySeatNo == index + 1)
+                            const SizedBox(
+                              width: 12,
+                              height: 12,
+                              child: CircularProgressIndicator(strokeWidth: 1.5),
+                            )
+                          else if (occupied && muted)
                             const Icon(Icons.mic_off, size: 13),
                         ],
                       ),
-                    );
+                    ));
                   },
                 ),
               ],
