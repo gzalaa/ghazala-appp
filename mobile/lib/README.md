@@ -48,7 +48,8 @@ Rules:
 - Owners can manage seat mute/lock and capacity. Thirty seats are exposed only to Super Admin.
 - Moderators see kick, password, and clear-chat actions only when their corresponding `can_kick_users`, `can_lock_room`, or `can_clear_chat` flag is enabled.
 - Every mutation calls its existing Supabase RPC; UI visibility is convenience only and server-side authorization remains authoritative.
-- Do not label the room seat mute flag as live microphone transport. Live audio publishing remains a separate integration.
+- Live audio transport is implemented in `rooms/data/livekit_room_service.dart` using the existing authenticated `ghazala-media-token` Edge Function and `livekit_client`. The room-seat mic RPC is synchronized before publishing or unmuting; the server-issued `canPublish` grant is authoritative.
+- `RoomAudioPanel` provides join/listen, speaker microphone mute/unmute, reconnect status, and leave-audio controls. Remote audio subscription/playback is handled by the LiveKit Flutter SDK.
 
 
 ### Room moderator management
@@ -57,9 +58,13 @@ Rules:
 - There is no room-specific kick audit log in the current schema/function behavior; do not present `admin_audit_events` as one.
 
 
-### Live audio boundary
-- The Flutter mobile client currently has no LiveKit dependency, token acquisition flow, or audio publishing/subscription implementation. Room seats and their mute flags are room-state data only; they do not provide live audio.
-- Do not add a paid media provider or server credentials without explicit provider/setup approval. Keep the final multi-device audio test for after domain deployment.
+### Live audio integration
+- Flutter uses `livekit_client: ^2.15.0` and initializes `LiveKitClient` before `runApp`.
+- `GhazalaLiveKitRoomService` calls the existing `ghazala-media-token` Edge Function with `{roomId, mode: audio}` and consumes only its short-lived token and server URL.
+- The Edge Function remains the authority for room status, account suspension, room mode, seat eligibility, moderation mute, and publish/subscribe grants. Never add LiveKit API secrets to Flutter.
+- Before publishing/unmuting, the client synchronizes `ghazala_set_my_room_mic_state`; disconnect best-effort mutes the room-seat state before tearing down LiveKit.
+- `RoomAudioPanel` is mounted in `RoomInfoScreen`. Listeners can subscribe without publishing; only the server-granted speaker/owner sees microphone controls.
+- Android/iOS runner directories are absent from this repository. Native platform scaffolding and microphone declarations must be added before native builds. The final multi-device audio test remains deferred until after domain deployment.
 
 
 ### Room gift flow
