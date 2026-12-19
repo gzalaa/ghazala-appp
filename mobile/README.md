@@ -59,3 +59,5 @@ The add-to-library key is needed only for a feature that saves media into Photos
 - The Flutter service now keeps microphone and music permissions separate; music-only permission never enables the microphone UI. Live playback capture and its native publishing bridge are still not implemented. Android needs an explicit MediaProjection consent flow and playback-capture implementation; iOS needs a ReplayKit Broadcast Upload Extension and Xcode extension target. Captured audio must be published as a separate LiveKit `screen_share_audio` track without exposing a screen-video track. Do not promise capture of protected or non-capturable third-party audio. Other room members are listeners only.
 - Native platform folders are not yet generated. After `flutter create --platforms=android,ios .`, apply the Android and iOS entries above. Background audio mode is not enabled yet.
 - Do not run a practical multi-device audio, camera or media-upload test before domain deployment.
+
+Detailed native music-capture integration boundary and implementation gates: [Room music capture bridge](docs/room-music-capture-bridge.md).
