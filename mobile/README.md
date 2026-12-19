@@ -3,7 +3,7 @@
 This folder contains the separate Flutter client. The existing HTML web client remains at the repository root and is not replaced.
 
 ## Requirements
-- Flutter stable with Dart 3.3+
+- Flutter stable 3.38 or newer, with Dart 3.10 or newer (required by `livekit_client: 2.15.0`).
 - Supabase project credentials supplied at build/run time
 
 ## Run
