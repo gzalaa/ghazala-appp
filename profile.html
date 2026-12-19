@@ -222,7 +222,7 @@ async function loadTab(name){
 
  }else if(name==="frames"||name==="bag"){
   if(!isOwner){$("tabContent").innerHTML="<h3>"+(name==="frames"?"الإطارات":"حقيبة")+"</h3><p class='empty-note'>محتويات حقيبة خاصة بصاحب الحساب.</p>";return}
-  const {data:items,error:inventoryError}=await supabase.rpc("ghazala_get_my_inventory_v2");
+  const {data:items,error:inventoryError}=await supabase.rpc("ghazala_get_my_inventory_v3");
   if(inventoryError){showError("تعذر تحميل حقيبة: "+inventoryError.message);return}
   const rows=(items||[]).filter(x=>name!=="frames"||x.item_type==="frame");
   const active=rows.filter(x=>x.status==="active"&&new Date(x.expires_at)>new Date());
