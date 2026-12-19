@@ -149,7 +149,7 @@ async function showFriendRequests(){
  const ids=rows.map(x=>x.requested_by);const {data:people,error:pe}=await supabase.from("profiles").select("id,display_name,avatar_url,account_code").in("id",ids);
  if(pe){hubEmpty("تعذر تحميل بيانات أصحاب الطلبات: "+esc(pe.message));return}
  const byId=Object.fromEntries((people||[]).map(x=>[x.id,x]));
- root.innerHTML=rows.map(x=>{const p=byId[x.requested_by]||{};return '<div class="hub-person"><div class="avatar">'+avatar(p.avatar_url,p.display_name)+'</div><div class="hub-person-info"><b>'+esc(p.display_name||"عضو غزالة")+'</b><small>طلب صداقة جديد · '+new Date(x.created_at).toLocaleDateString("ar-EG")+'</small></div><button data-accept="'+x.requested_by+'">قبول</button><button class="secondary" data-ignore="'+x.requested_by+'">إخفاء</button></div>'}).join("");
+ root.innerHTML=rows.map(x=>{const p=byId[x.requested_by]||{};return '<div class="hub-person"><div class="avatar">'+avatar(p.avatar_url,p.display_name)+'</div><div class="hub-person-info"><b>'+esc(p.display_name||"عضو غزالة")+'</b><small>طلب صداقة جديد · '+new Date(x.created_at).toLocaleDateString("ar-EG")+'</small></div><button data-accept="'+x.requested_by+'">قبول</button></div>'}).join("");
  root.querySelectorAll("[data-accept]").forEach(b=>b.addEventListener("click",async()=>{b.disabled=true;const {error}=await supabase.rpc("ghazala_accept_friend",{p_other:b.dataset.accept});if(error){b.disabled=false;setHint("تعذر قبول الطلب: "+error.message);return}await loadFriends();await loadConversations();showFriendRequests()}));
 
 }
