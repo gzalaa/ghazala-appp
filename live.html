@@ -155,7 +155,7 @@ async function sendLiveGift(){
  if(!activeSession||isHost)return;
  const giftId=$("liveGiftSelect").value,quantity=Number($("liveGiftQty").value);
  if(!giftId||!Number.isInteger(quantity)||quantity<1||quantity>100){$("liveGiftStatus").textContent="اختر هدية وحدد كمية من 1 إلى 100.";return}
- const button=$("liveGiftSend");button.disabled=true;$("liveGiftStatus").textContent="جارٍ إرسال الهدية...";
+ const selected=$("liveGiftSelect").selectedOptions[0],label=selected?.textContent||"الهدية";if(!confirm("تأكيد إرسال "+label+" × "+quantity+"؟ سيتم خصم قيمة الهدية من رصيد الكوينز."))return;const button=$("liveGiftSend");button.disabled=true;$("liveGiftStatus").textContent="جارٍ إرسال الهدية...";
  const {data,error}=await supabase.rpc("ghazala_live_send_gift",{p_session_id:activeSession,p_gift_id:giftId,p_quantity:quantity,p_idempotency_key:crypto.randomUUID()});
  button.disabled=false;
  if(error){$("liveGiftStatus").textContent="تعذر إرسال الهدية: "+error.message;return}
