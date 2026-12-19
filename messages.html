@@ -172,7 +172,6 @@ async function showVisitors(){
   .eq("profile_id",user.id).order("visited_at",{ascending:false}).limit(100);
  if(error){hubEmpty("تعذر تحميل الزوار: "+esc(error.message));return}
  const rows=data||[];
- $("visitorCount").textContent=String(rows.length);
  if(!rows.length){hubEmpty("لسه محدش زار ملفك الشخصي. أول ما حد يزورك هتلاقيه هنا.");return}
  root.innerHTML=rows.map(x=>{
   const person=x.visitor||{};
@@ -181,7 +180,7 @@ async function showVisitors(){
  }).join("");
  if(!visitorChannel){
   visitorChannel=supabase.channel("profile-visitors-"+user.id)
-   .on("postgres_changes",{event:"INSERT",schema:"public",table:"profile_visits",filter:"profile_id=eq."+user.id},()=>showVisitors())
+   .on("postgres_changes",{event:"INSERT",schema:"public",table:"profile_visits",filter:"profile_id=eq."+user.id},()=>{loadHubCounts();if(document.querySelector('[data-hub="visitors"].active'))showVisitors()})
    .subscribe();
  }
 }
