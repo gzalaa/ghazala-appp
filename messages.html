@@ -40,7 +40,7 @@ import { supabase } from "./supabase.js";
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const safeUrl=v=>{try{const u=new URL(v);return ["https:","http:"].includes(u.protocol)?u.href:""}catch{return ""}};
-let user=null,activeConversation=null,activePerson=null,channel=null,visitorChannel=null,conversationRows=[],friendRows=[];
+let user=null,activeConversation=null,activePerson=null,channel=null,visitorChannel=null,notificationChannel=null,conversationRows=[],friendRows=[];
 function avatar(url,name){const safe=safeUrl(url);return safe?'<img src="'+esc(safe)+'" alt="">':esc((name||"؟").trim().slice(0,1)||"؟")}
 function setHint(v){$("messageHint").textContent=v||""}
 function showPeople(){
@@ -125,13 +125,23 @@ $("messageInput").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey
  const {data:{session}}=await supabase.auth.getSession();
  if(!session){location.href="auth.html";return}
  user=session.user;
+ subscribeNotifications();
  await Promise.all([loadFriends(),loadConversations(),loadHubCounts()]);
  const target=new URLSearchParams(location.search).get("conversation");
  if(target&&conversationRows.some(c=>c.id===target))await openConversation(target);
 })();
-window.addEventListener("beforeunload",()=>{if(channel)supabase.removeChannel(channel);if(visitorChannel)supabase.removeChannel(visitorChannel)});
+window.addEventListener("beforeunload",()=>{if(channel)supabase.removeChannel(channel);if(visitorChannel)supabase.removeChannel(visitorChannel);if(notificationChannel)supabase.removeChannel(notificationChannel)});
 
 function hubEmpty(text){$("conversationList").innerHTML='<div class="hub-empty">'+text+'</div>'}
+function subscribeNotifications(){
+ if(notificationChannel||!user)return;
+ notificationChannel=supabase.channel("user-notifications-"+user.id)
+  .on("postgres_changes",{event:"*",schema:"public",table:"notifications",filter:"user_id=eq."+user.id},()=>{
+   loadHubCounts();
+   if(document.querySelector('[data-hub="notifications"].active'))showNotifications();
+  })
+  .subscribe();
+}
 async function loadHubCounts(){
  const [{count:requests,error:re},{count:unread,error:ne},{count:visitors,error:ve}]=await Promise.all([
   supabase.from("friendships").select("user_low",{count:"exact",head:true}).or("user_low.eq."+user.id+",user_high.eq."+user.id).is("accepted_at",null).neq("requested_by",user.id),
