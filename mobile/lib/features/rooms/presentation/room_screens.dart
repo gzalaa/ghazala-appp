@@ -735,7 +735,10 @@ class _RoomManagementPanelState extends State<RoomManagementPanel> {
 
   Future<void> _kickMember() async {
     await _run(() async {
-      final seats = await _repository.fetchOccupiedRoomSeats(widget.roomId);
+      final currentUserId = _repository.currentUserId;
+      final seats = (await _repository.fetchOccupiedRoomSeats(widget.roomId))
+          .where((seat) => seat['user_id']?.toString() != currentUserId)
+          .toList();
       if (seats.isEmpty) {
         _notice('لا يوجد أعضاء على المقاعد حاليًا.');
         return;
@@ -777,7 +780,6 @@ class _RoomManagementPanelState extends State<RoomManagementPanel> {
 
   Future<void> _controlSeat() async {
     await _run(() async {
-      final seats = await _repository.fetchOccupiedRoomSeats(widget.roomId);
       final allSeats = await _repository.fetchRoomSeatStates(widget.roomId);
       if (allSeats.isEmpty) throw StateError('room_seats_not_found');
       var selectedSeat = (allSeats.first['seat_no'] as num).toInt();
