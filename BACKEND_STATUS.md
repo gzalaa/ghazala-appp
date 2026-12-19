@@ -403,3 +403,16 @@ The Supabase critical-severity security check returned no findings after the mig
 - Existing equip/unequip RPCs remain the authority for activation. The current equip RPC explicitly permits only `frame` and `entrance_effect`; other categories are displayed but are not given an unsafe generic equip action. Vehicle/entrance assets are entrance-only, consistent with the product rule that vehicles appear on room entry, not beside the member name.
 - The repository is a static HTML + Supabase client project; it has no Express server/package structure. Therefore the supplied Express router was not inserted as a fake server endpoint. The bag uses the existing authenticated Supabase RPC pattern instead.
 - Verified the profile file calls inventory v3 and includes all configured category filters. No account inventory, balances, or payment data were modified. Full browser/account tests remain deferred until domain deployment.
+
+
+## VIP catalog and profile payload merge — 2026-12-19
+
+- Reconciled `vip_levels.rewards_json` for all 20 levels with the approved entitlement map.
+- VIP inventory reward types now use `entrance_effect` (not `entrance`); VIP titles remain in `user_vip_cosmetics`, not `user_inventory`.
+- Levels 13–16 no longer receive room/profile backgrounds or VIP titles. Room backgrounds begin at level 17; profile backgrounds begin at level 18; thrones begin at level 17. Nickname effects begin at level 5; vehicles begin at level 10.
+- Added the migration files `20261219080000_align_vip_reward_catalog_with_approved_levels.sql` and `20261219080100_expose_vip_cosmetics_in_profile_summary.sql`.
+- Extended `ghazala_public_profile_summary` to return the active VIP level, badge/nickname/title codes, VIP expiry, and host flag while preserving authentication, suspension, and block checks.
+- Updated `profile.html` to display the authoritative VIP level and host badge for profile visitors.
+- Flutter `AccountScreen` now loads the signed-in user's profile, VIP cycle, equipped frame, wallet balances, follower count, and recent received-gift records from Supabase. The Flutter Discover tab is connected to `DiscoverScreen`.
+- Fields without an approved/current data source are intentionally not fabricated: age, gender, Noble level, profile background selection, relationship state, exchange tickets, and game balances remain pending their matching schema/rules.
+- No live account-pair, audio/video, payment, or production deployment test was performed. Flutter/Dart build remains unverified in this environment.
