@@ -65,9 +65,12 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
         SizedBox(
           width: double.infinity,
           child: FilledButton.icon(
-            onPressed: () => Navigator.of(context).push(
-              MaterialPageRoute(builder: (_) => const RoomCreateScreen()),
-            ),
+            onPressed: () async {
+              await Navigator.of(context).push(
+                MaterialPageRoute(builder: (_) => const RoomCreateScreen()),
+              );
+              if (mounted) await loadRooms();
+            },
             icon: const Icon(Icons.add),
             label: const Text('إنشاء غرفة صوتية'),
           ),
