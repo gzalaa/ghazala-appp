@@ -738,6 +738,239 @@ class _RoomSeatBoardState extends State<RoomSeatBoard> {
   }
 }
 
+
+class GiftBannerOverlay extends StatelessWidget {
+  final String senderName;
+  final String receiverName;
+  final String giftText;
+  final String vipLabel;
+  final String avatarUrl;
+  final String giftUrl;
+
+  const GiftBannerOverlay({
+    super.key,
+    required this.senderName,
+    required this.receiverName,
+    required this.giftText,
+    required this.vipLabel,
+    required this.avatarUrl,
+    required this.giftUrl,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(
+          colors: [Color(0xFF6D28D9), Color(0xFFEC4899), Color(0xFFF59E0B)],
+        ),
+        borderRadius: BorderRadius.circular(32),
+        border: Border.all(color: const Color(0xFFFDE68A), width: 1.5),
+      ),
+      child: Row(children: [
+        CircleAvatar(
+          radius: 18,
+          backgroundColor: const Color(0xFF352A42),
+          backgroundImage: avatarUrl.isEmpty ? null : NetworkImage(avatarUrl),
+          child: avatarUrl.isEmpty ? const Icon(Icons.person, size: 18) : null,
+        ),
+        const SizedBox(width: 8),
+        Expanded(child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              '${vipLabel.isEmpty ? '' : '$vipLabel  '}$senderName  ←  $receiverName',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 12),
+            ),
+            Text(giftText, maxLines: 1, overflow: TextOverflow.ellipsis,
+              style: const TextStyle(color: Color(0xFFFEF08A), fontSize: 11)),
+          ],
+        )),
+        const SizedBox(width: 8),
+        if (giftUrl.isEmpty)
+          const Icon(Icons.card_giftcard, size: 34, color: Color(0xFFFEF08A))
+        else
+          Image.network(giftUrl, width: 34, height: 34, fit: BoxFit.contain,
+            errorBuilder: (_, __, ___) => const Icon(Icons.card_giftcard, size: 30, color: Color(0xFFFEF08A))),
+      ]),
+    );
+  }
+}
+
+class RoomToolsBottomSheet extends StatelessWidget {
+  final void Function(String action) onAction;
+
+  const RoomToolsBottomSheet({super.key, required this.onAction});
+
+  static Future<void> show(
+    BuildContext context, {
+    required void Function(String action) onAction,
+  }) {
+    return showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (_) => RoomToolsBottomSheet(onAction: onAction),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return SafeArea(
+      child: Container(
+        constraints: BoxConstraints(
+          maxHeight: MediaQuery.of(context).size.height * 0.78,
+        ),
+        decoration: const BoxDecoration(
+          color: Color(0xFF1F1633),
+          borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+        ),
+        child: ListView(
+          padding: const EdgeInsets.all(16),
+          children: [
+            Center(child: Container(
+              width: 42, height: 4,
+              decoration: BoxDecoration(color: Colors.white24, borderRadius: BorderRadius.circular(8)),
+            )),
+            _sectionTitle('الترفيهية'),
+            _grid([
+              ('red_envelope', 'ظرف أحمر', Icons.card_giftcard, false),
+              ('salute', 'تحية', Icons.celebration, false),
+              ('pk', 'PK', Icons.sports_kabaddi, false),
+              ('counter', 'عداد', Icons.shield, false),
+              ('lottery', 'Lottery', Icons.grid_view, false),
+              ('game_center', 'مركز الألعاب', Icons.sports_esports, false),
+            ]),
+            _sectionTitle('أدوات الإدارة'),
+            _grid([
+              ('sound_effect', 'مؤثر صوتي', Icons.graphic_eq, false),
+              ('music', 'موسيقى', Icons.music_note, false),
+              ('room_settings', 'إعدادات', Icons.tune, false),
+              ('clear_chat', 'مسح الكتابة', Icons.cleaning_services, false),
+              ('kick_logs', 'سجل الطرد', Icons.person_off, false),
+              ('room_bg', 'خلفية', Icons.wallpaper, false),
+              ('seat_count', 'عدد المقاعد', Icons.event_seat, true),
+              ('lock_room', 'قفل الغرفة', Icons.lock, false),
+            ]),
+            _sectionTitle('أدوات أخرى'),
+            _grid([
+              ('mic_toggle', 'المايك', Icons.volume_up, false),
+              ('share_room', 'مشاركة', Icons.share, false),
+              ('visual_effect', 'مؤثر بصري', Icons.auto_awesome, false),
+              ('more_tools', 'المزيد', Icons.more_horiz, false),
+            ]),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _sectionTitle(String text) => Padding(
+    padding: const EdgeInsets.only(top: 10, bottom: 10),
+    child: Text(text, style: const TextStyle(color: Colors.white70, fontWeight: FontWeight.bold)),
+  );
+
+  Widget _grid(List<(String, String, IconData, bool)> items) => Wrap(
+    spacing: 14,
+    runSpacing: 14,
+    children: items.map((item) {
+      final (action, label, icon, isNew) = item;
+      return SizedBox(
+        width: 72,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(16),
+          onTap: () {
+            Navigator.of(context).pop();
+            onAction(action);
+          },
+          child: Column(children: [
+            Stack(clipBehavior: Clip.none, children: [
+              Container(
+                width: 52, height: 52,
+                decoration: BoxDecoration(color: const Color(0xFF2E224A), borderRadius: BorderRadius.circular(16)),
+                child: Icon(icon, color: Colors.white),
+              ),
+              if (isNew) Positioned(
+                top: -6, right: -6,
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                  decoration: BoxDecoration(color: const Color(0xFFE11D48), borderRadius: BorderRadius.circular(10)),
+                  child: const Text('جديد', style: TextStyle(color: Colors.white, fontSize: 10)),
+                ),
+              ),
+            ]),
+            const SizedBox(height: 6),
+            Text(label, textAlign: TextAlign.center, style: const TextStyle(color: Colors.white, fontSize: 11)),
+          ]),
+        ),
+      );
+    }).toList(),
+  );
+}
+
+class RoomMicControlBar extends StatelessWidget {
+  final bool isMuted;
+  final bool isSeatLocked;
+  final VoidCallback onLockSeat;
+  final VoidCallback onMuteToggle;
+  final VoidCallback onInvite;
+  final VoidCallback onLeaveSeat;
+
+  const RoomMicControlBar({
+    super.key,
+    required this.isMuted,
+    required this.isSeatLocked,
+    required this.onLockSeat,
+    required this.onMuteToggle,
+    required this.onInvite,
+    required this.onLeaveSeat,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 8),
+      decoration: const BoxDecoration(
+        color: Color(0xFF241A3B),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
+      ),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceAround,
+        children: [
+          _button(isSeatLocked ? 'فتح المقعد' : 'قفل المقعد',
+            isSeatLocked ? Icons.lock_open : Icons.lock, onLockSeat),
+          _button(isMuted ? 'إلغاء الميوت' : 'ميوت',
+            isMuted ? Icons.mic : Icons.mic_off, onMuteToggle),
+          _button('دعوة', Icons.mail_outline, onInvite),
+          _button('مغادرة المقعد', Icons.chair_alt, onLeaveSeat),
+        ],
+      ),
+    );
+  }
+
+  Widget _button(String label, IconData icon, VoidCallback onTap) => InkWell(
+    borderRadius: BorderRadius.circular(14),
+    onTap: onTap,
+    child: Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 3),
+      child: Column(mainAxisSize: MainAxisSize.min, children: [
+        Container(
+          width: 48, height: 48,
+          decoration: BoxDecoration(color: const Color(0xFF362857), borderRadius: BorderRadius.circular(16)),
+          child: Icon(icon, color: Colors.white),
+        ),
+        const SizedBox(height: 6),
+        Text(label, style: const TextStyle(color: Colors.white70, fontSize: 10)),
+      ]),
+    ),
+  );
+}
+
 class ProfileCosmeticsPayload {
   final String userId;
   final String displayName;
