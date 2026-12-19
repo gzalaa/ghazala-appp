@@ -9,6 +9,9 @@ for spec in "mdpi 48" "hdpi 72" "xhdpi 96" "xxhdpi 144" "xxxhdpi 192"; do
   mkdir -p "android/app/src/main/res/mipmap-$density"
   rsvg-convert -w "$size" -h "$size" assets/brand/ghazala-icon.svg -o "android/app/src/main/res/mipmap-$density/ic_launcher.png"
 done
+# Remove Flutter's generated adaptive XML so the density-specific branded PNGs are used.
+rm -f android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml
+rm -f android/app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml
 # iOS app icon catalog (all required square sizes, including App Store 1024).
 mkdir -p ios/Runner/Assets.xcassets/AppIcon.appiconset
 python3 - <<'PY'
