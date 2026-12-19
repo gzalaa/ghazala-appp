@@ -54,8 +54,8 @@ jobs:
       - name: Build Android debug APK
         working-directory: mobile
         env:
-          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
-          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+          SUPABASE_URL: https://febcaompqtklccrkfmrp.supabase.co
+          SUPABASE_ANON_KEY: sb_publishable_b4fJPGrx3S1Z0ep-GCZtpA_TyLd5eAn
         run: |
           flutter build apk --debug \
             --dart-define=SUPABASE_URL="$SUPABASE_URL" \
@@ -94,8 +94,8 @@ jobs:
       - name: Build iOS Simulator app
         working-directory: mobile
         env:
-          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
-          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+          SUPABASE_URL: https://febcaompqtklccrkfmrp.supabase.co
+          SUPABASE_ANON_KEY: sb_publishable_b4fJPGrx3S1Z0ep-GCZtpA_TyLd5eAn
         run: |
           flutter build ios --simulator --no-codesign \
             --dart-define=SUPABASE_URL="$SUPABASE_URL" \
