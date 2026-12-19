@@ -1,6 +1,6 @@
 # Flutter application structure
 
-The current app bootstrap and screens are still in `main.dart`. The shared dark theme has been extracted to `app/app_theme.dart`. Continue refactoring incrementally into this feature-first layout while preserving behavior:
+The Flutter app root remains in `main.dart`; the shared theme, sign-in, wallet, profile, discovery, inventory bag, and room presentation code have been extracted into feature-focused files. Continue refactoring incrementally while preserving behavior:
 
 ```text
 lib/
@@ -10,12 +10,13 @@ lib/
     widgets/       # reusable visual components
     models/        # cross-feature immutable models only
   features/
-    auth/
-    discovery/
-    profile/
-    inventory/
-    wallet/
-    rooms/
+    auth/presentation/sign_in_screen.dart
+    discovery/presentation/discover_screen.dart
+    profile/presentation/account_screen.dart
+    profile/presentation/profile_header_card.dart
+    inventory/presentation/bag_screen.dart
+    wallet/presentation/wallet_screen.dart
+    rooms/presentation/room_screens.dart
     live/
     notifications/
 ```
