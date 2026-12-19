@@ -392,7 +392,7 @@ class _RoomChatPanelState extends State<RoomChatPanel> {
             ? 'تم منعك من الكتابة في هذه الغرفة.'
             : detail.contains('room_membership_required')
                 ? 'يجب أن تكون مشاركًا في الغرفة لإرسال رسالة.'
-                : 'تعذر إرسال الرسالة. ${detail.split('\\n').first}';
+                : 'تعذر إرسال الرسالة. ${detail.split('\n').first}';
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text(message)),
         );
@@ -610,7 +610,7 @@ class _RoomManagementPanelState extends State<RoomManagementPanel> {
       await action();
       if (mounted) _refresh();
     } catch (error) {
-      _notice('تعذر تنفيذ الإجراء: ${error.toString().split('\\n').first}');
+      _notice('تعذر تنفيذ الإجراء: ${error.toString().split('\n').first}');
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -1102,7 +1102,7 @@ class _RoomModeratorsPanelState extends State<RoomModeratorsPanel> {
       _notice('تم تعيين المشرف وتحديث صلاحياته.');
       _refresh();
     } catch (error) {
-      _notice('تعذر تعيين المشرف: ${error.toString().split('\\n').first}');
+      _notice('تعذر تعيين المشرف: ${error.toString().split('\n').first}');
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -1126,7 +1126,7 @@ class _RoomModeratorsPanelState extends State<RoomModeratorsPanel> {
       _notice('تم تحديث صلاحيات المشرف.');
       _refresh();
     } catch (error) {
-      _notice('تعذر تحديث الصلاحيات: ${error.toString().split('\\n').first}');
+      _notice('تعذر تحديث الصلاحيات: ${error.toString().split('\n').first}');
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -1161,7 +1161,7 @@ class _RoomModeratorsPanelState extends State<RoomModeratorsPanel> {
       _notice('تمت إزالة المشرف.');
       _refresh();
     } catch (error) {
-      _notice('تعذر إزالة المشرف: ${error.toString().split('\\n').first}');
+      _notice('تعذر إزالة المشرف: ${error.toString().split('\n').first}');
     } finally {
       if (mounted) setState(() => _busy = false);
     }
