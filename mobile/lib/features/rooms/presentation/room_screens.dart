@@ -1219,12 +1219,16 @@ class _RoomModeratorsPanelState extends State<RoomModeratorsPanel> {
                     ),
                   ...moderators.map((moderator) {
                     final id = moderator['user_id'].toString();
+                    final avatar = moderator['avatar_url']?.toString() ?? '';
                     return ListTile(
                       contentPadding: EdgeInsets.zero,
-                      leading: const CircleAvatar(
-                        child: Icon(Icons.shield_outlined),
+                      leading: CircleAvatar(
+                        backgroundImage: avatar.isEmpty ? null : NetworkImage(avatar),
+                        child: avatar.isEmpty
+                            ? const Icon(Icons.shield_outlined)
+                            : null,
                       ),
-                      title: Text('مشرف ${id.substring(0, id.length < 6 ? id.length : 6)}'),
+                      title: Text(moderator['display_name']?.toString() ?? 'مشرف'),
                       subtitle: Text([
                         if (moderator['can_kick_users'] == true) 'إخراج',
                         if (moderator['can_lock_room'] == true) 'كلمة المرور',
