@@ -20,7 +20,7 @@ main{max-width:980px;margin:28px auto 70px;padding:0 16px}
 .avatar{width:100%;height:100%;border-radius:50%;display:grid;place-items:center;background:linear-gradient(145deg,#5c426d,#251b3b);font-size:46px;border:4px solid #211932}
 .equipped-frame-overlay{display:block;position:absolute;inset:-13%;width:126%;height:126%;object-fit:contain;z-index:3;pointer-events:none;animation:equippedFrameMotion 3.2s ease-in-out infinite;filter:drop-shadow(0 0 7px #e9bd6980)}.equipped-frame-overlay[hidden]{display:none!important}.avatar-wrap.has-equipped-frame{background:transparent;box-shadow:none;padding:0}.avatar-wrap.has-equipped-frame .avatar{border:0;background:transparent;overflow:visible}.avatar-wrap.has-equipped-frame .online{z-index:4}@keyframes equippedFrameMotion{0%,100%{transform:scale(1) rotate(-1deg);filter:drop-shadow(0 0 6px #e9bd6970) brightness(1)}50%{transform:scale(1.035) rotate(1deg);filter:drop-shadow(0 0 13px #e9bd69d0) brightness(1.13)}}
 .online{position:absolute;bottom:7px;right:7px;width:17px;height:17px;border:3px solid #211932;border-radius:50%;background:#59d69a}
-.name-area{padding:8px 0 4px;flex:1;min-width:180px}.name-line{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.name-line h1{font-size:24px;margin:0}.vip{font-size:10px;font-weight:bold;color:#281b0a;background:linear-gradient(120deg,#f5d99b,var(--gold));padding:5px 9px;border-radius:20px}.verified{color:#75caff;font-size:15px}
+.name-area{padding:8px 0 4px;flex:1;min-width:180px}.name-line{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.name-line h1{font-size:24px;margin:0}.vip{font-size:10px;font-weight:bold;color:#281b0a;background:linear-gradient(120deg,#f5d99b,var(--gold));padding:5px 9px;border-radius:20px}.host-badge{font-size:10px;font-weight:800;letter-spacing:.6px;color:#e9f7ff;background:linear-gradient(120deg,#277c9c,#164b75);border:1px solid #75caff77;padding:5px 9px;border-radius:20px}.verified{color:#75caff;font-size:15px}
 .verified.super-admin-verified{display:inline-flex;align-items:center;justify-content:center;width:21px;height:21px;border-radius:50%;font-size:13px;font-weight:1000;color:#fff7d9;background:linear-gradient(145deg,#fff0b2 0%,#d49b38 42%,#8d5ad2 100%);border:1px solid #ffe9a5;box-shadow:0 0 0 2px #8d5ad255,0 0 15px #e9bd69aa;text-shadow:0 1px 2px #56320c;vertical-align:middle}
 .verified.super-admin-verified:after{content:"";position:absolute;inset:-4px;border:1px solid #e9bd69;border-radius:50%;opacity:.65}.handle{color:var(--muted);font-size:12px;margin-top:8px}.edit{border:1px solid #e9bd6977;background:#e9bd6918;color:var(--gold);padding:11px 18px;border-radius:13px;font-weight:bold;cursor:pointer;text-align:center;display:inline-flex;align-items:center;justify-content:center}.edit:hover{background:#e9bd6930;border-color:var(--gold)}
 .bio{padding:0 25px 20px;color:#ded6e9;line-height:1.8;font-size:13px}
@@ -65,7 +65,7 @@ main{max-width:980px;margin:28px auto 70px;padding:0 16px}
 <section class="profile">
 <div class="cover" id="cover"><span class="cover-label">GHAZALA • YOUR SPACE</span></div>
 <div class="identity"><div class="avatar-wrap"><div class="avatar" id="avatar">🦋</div><img id="equippedFrameOverlay" class="equipped-frame-overlay" alt="" aria-hidden="true" hidden><i class="online"></i></div>
-<div class="name-area"><div class="name-line"><h1 id="displayName">جارٍ تحميل الملف...</h1><span class="vip" id="vipBadge" hidden></span><span class="verified" id="verifiedBadge" hidden>✦</span></div><div class="handle" id="userHandle">معرّف الحساب</div><div class="profile-title-badge" id="profileTitleBadge" hidden></div></div>
+<div class="name-area"><div class="name-line"><h1 id="displayName">جارٍ تحميل الملف...</h1><span class="vip" id="vipBadge" hidden></span><span class="host-badge" id="hostBadge" hidden>HOST</span><span class="verified" id="verifiedBadge" hidden>✦</span></div><div class="handle" id="userHandle">معرّف الحساب</div><div class="profile-title-badge" id="profileTitleBadge" hidden></div></div>
 <button class="edit" id="followButton" hidden>متابعة</button><a class="edit" id="partnerDashboardLink" href="partner.html" hidden>لوحة الشريك</a><a class="edit" id="staffDashboardLink" href="admin.html" hidden>⚙ لوحة التحكم</a><button class="edit" id="editButton" onclick="openEditor()">✎ تعديل الملف الشخصي</button></div>
 <div class="bio" id="displayBio">أهلاً بك في غزالة.</div>
 <div class="stats"><div class="stat"><b id="followersCount">—</b><span>متابعون</span></div><div class="stat"><b id="followingCount">—</b><span>أتابع</span></div><div class="stat"><b id="giftsCount">—</b><span>هدايا مستلمة</span></div><div class="stat"><b id="levelCount">—</b><span>المستوى</span></div><div class="stat"><b id="expCount">—</b><span>نقاط EXP</span></div></div>
@@ -160,9 +160,16 @@ async function loadStats(){
  const {data,error}=await supabase.rpc("ghazala_public_profile_summary",{p_target_user_id:currentProfile.id});
  if(error){setText("followersCount","—");setText("followingCount","—");setText("giftsCount","—");return}
  profileSummary=data||{};
+ const publicVipLevel=Number(profileSummary.vip_level||0);
+ $("vipBadge").hidden=publicVipLevel<=0;
+ setText("vipBadge",publicVipLevel>0?"VIP "+publicVipLevel:"");
+ $("vipBadge").dataset.badgeCode=profileSummary.vip_badge_code||"";
+ $("vipBadge").dataset.nicknameEffect=profileSummary.vip_nickname_effect_code||"";
+ $("hostBadge").hidden=!profileSummary.is_host;
  const latestTitle=(profileSummary.achievements||[]).find(x=>x.title_ar);
  const titleBadge=$("profileTitleBadge");
- if(titleBadge){titleBadge.hidden=!latestTitle;titleBadge.textContent=latestTitle?"🏆 "+latestTitle.title_ar:"";}
+ const vipTitle=profileSummary.vip_title_code?("👑 لقب VIP "+publicVipLevel):"";
+ if(titleBadge){titleBadge.hidden=!vipTitle&&!latestTitle;titleBadge.textContent=vipTitle|| (latestTitle?"🏆 "+latestTitle.title_ar:"");}
  setText("followersCount",fmt(profileSummary.followers_count));
  setText("followingCount",fmt(profileSummary.following_count));
  setText("giftsCount",fmt(profileSummary.gifts_received_count));
