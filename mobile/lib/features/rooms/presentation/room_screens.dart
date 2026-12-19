@@ -296,7 +296,7 @@ class _RoomSeatBoardState extends State<RoomSeatBoard> {
                         borderRadius: BorderRadius.circular(14),
                         border: Border.all(
                           color: occupied
-                              ? const Color(0xFFB78BFF)
+                              ? const Color(0xFFD6AD62)
                               : Colors.white12,
                         ),
                       ),
@@ -550,7 +550,7 @@ class _RoomGiftPanelState extends State<RoomGiftPanel> {
                       children: [
                         const Icon(
                           Icons.card_giftcard,
-                          color: Color(0xFFF9A8D4),
+                          color: Color(0xFFF1D9A7),
                           size: 26,
                         ),
                         const SizedBox(height: 6),
@@ -1006,7 +1006,7 @@ class _RoomChatPanelState extends State<RoomChatPanel> {
                               Text(
                                 mine ? 'أنت' : 'عضو',
                                 style: const TextStyle(
-                                  color: Color(0xFFD7B8FF),
+                                  color: Color(0xFFF1D9A7),
                                   fontSize: 10,
                                 ),
                               ),
@@ -1018,8 +1018,8 @@ class _RoomChatPanelState extends State<RoomChatPanel> {
                                 ),
                                 decoration: BoxDecoration(
                                   color: mine
-                                      ? const Color(0xFF513477)
-                                      : const Color(0xFF352B40),
+                                      ? const Color(0xFF705536)
+                                      : const Color(0xFF30251C),
                                   borderRadius: BorderRadius.circular(12),
                                 ),
                                 child: Text(body),
@@ -1814,7 +1814,7 @@ class GiftBannerOverlay extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       decoration: BoxDecoration(
         gradient: const LinearGradient(
-          colors: [Color(0xFF6D28D9), Color(0xFFEC4899), Color(0xFFF59E0B)],
+          colors: [Color(0xFF8A6847), Color(0xFFD6AD62), Color(0xFFF1D9A7)],
         ),
         borderRadius: BorderRadius.circular(32),
         border: Border.all(color: const Color(0xFFE7C58C), width: 1.5),
