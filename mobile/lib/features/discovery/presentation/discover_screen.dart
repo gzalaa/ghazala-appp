@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
+import '../rooms/data/room_repository.dart';
 import '../../rooms/presentation/room_screens.dart';
 
 class DiscoverScreen extends StatefulWidget {
@@ -10,6 +10,7 @@ class DiscoverScreen extends StatefulWidget {
 
 class _DiscoverScreenState extends State<DiscoverScreen> {
   final search = TextEditingController();
+  final RoomRepository _repository = RoomRepository();
   List<Map<String, dynamic>> rooms = [];
   bool loading = true;
   String? error;
@@ -22,11 +23,7 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
   Future<void> loadRooms() async {
     setState(() { loading = true; error = null; });
     try {
-      final result = await Supabase.instance.client.from('rooms')
-        .select('id,room_code,title,description,room_image_url,room_mode,max_seats,created_at')
-        .eq('status', 'live').eq('visibility', 'public').eq('room_mode', 'voice')
-        .order('created_at', ascending: false).limit(50);
-      rooms = (result as List).map((e) => Map<String, dynamic>.from(e as Map)).toList();
+      rooms = await _repository.fetchPublicVoiceRooms();
     } catch (_) { error = 'تعذر تحميل الغرف الصوتية حاليًا.'; }
     finally { if (mounted) setState(() => loading = false); }
   }
