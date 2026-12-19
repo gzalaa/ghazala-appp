@@ -1,0 +1,170 @@
+import 'package:livekit_client/livekit_client.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+
+/// Native Flutter audio transport for GHAZALA rooms.
+/// The signed-in user's short-lived LiveKit token is issued by the existing
+/// ghazala-media-token Edge Function. No LiveKit API secret is shipped here.
+class GhazalaLiveKitRoomService {
+  GhazalaLiveKitRoomService({SupabaseClient? client})
+      : _client = client ?? Supabase.instance.client;
+
+  final SupabaseClient _client;
+  Room? _room;
+  EventsListener<RoomEvent>? _listener;
+  bool _canPublish = false;
+  bool _microphoneEnabled = false;
+  bool _connected = false;
+
+  bool get isConnected => _connected;
+  bool get canPublish => _canPublish;
+  bool get microphoneEnabled => _microphoneEnabled;
+
+  Future<bool> connect({
+    required String roomId,
+    void Function(String status)? onStatus,
+    void Function()? onDisconnected,
+  }) async {
+    if (_connected) return _canPublish;
+    if (_client.auth.currentSession == null) {
+      throw StateError('authentication_required');
+    }
+
+    final response = await _client.functions.invoke(
+      'ghazala-media-token',
+      body: {'roomId': roomId, 'mode': 'audio'},
+    );
+    final payload = response.data;
+    if (response.status < 200 ||
+        response.status >= 300 ||
+        payload is! Map) {
+      final message = payload is Map
+          ? (payload['message'] ?? payload['error'])
+          : null;
+      throw StateError(message?.toString() ?? 'media_token_request_failed');
+    }
+
+    final token = payload['token']?.toString() ?? '';
+    final serverUrl = payload['serverUrl']?.toString() ?? '';
+    if (token.isEmpty || serverUrl.isEmpty) {
+      throw StateError('livekit_token_response_incomplete');
+    }
+
+    _canPublish = payload['canPublish'] == true;
+    final room = Room();
+    _room = room;
+    _listener = room.createListener()
+      ..on<RoomReconnectingEvent>((_) => onStatus?.call('reconnecting'))
+      ..on<RoomReconnectedEvent>((_) => onStatus?.call('connected'))
+      ..on<RoomDisconnectedEvent>((_) {
+        _connected = false;
+        _canPublish = false;
+        _microphoneEnabled = false;
+        onDisconnected?.call();
+      });
+
+    try {
+      await room.connect(
+        serverUrl,
+        token,
+        roomOptions: const RoomOptions(
+          adaptiveStream: true,
+          dynacast: true,
+        ),
+      );
+      _connected = true;
+
+      if (_canPublish) {
+        await _client.rpc(
+          'ghazala_set_my_room_mic_state',
+          params: {'p_room_id': roomId, 'p_muted': false},
+        );
+        try {
+          await room.localParticipant.setMicrophoneEnabled(true);
+          _microphoneEnabled = true;
+        } catch (_) {
+          await _client.rpc(
+            'ghazala_set_my_room_mic_state',
+            params: {'p_room_id': roomId, 'p_muted': true},
+          );
+          rethrow;
+        }
+      } else {
+        _microphoneEnabled = false;
+      }
+      onStatus?.call('connected');
+      return _canPublish;
+    } catch (_) {
+      await _disposeRoom();
+      rethrow;
+    }
+  }
+
+  Future<void> setMicrophoneEnabled({
+    required String roomId,
+    required bool enabled,
+  }) async {
+    final room = _room;
+    if (!_connected || room == null) {
+      throw StateError('audio_not_connected');
+    }
+    if (!_canPublish) throw StateError('room_seat_required');
+
+    await _client.rpc(
+      'ghazala_set_my_room_mic_state',
+      params: {'p_room_id': roomId, 'p_muted': !enabled},
+    );
+    try {
+      await room.localParticipant.setMicrophoneEnabled(enabled);
+      _microphoneEnabled = enabled;
+    } catch (_) {
+      if (enabled) {
+        await _client.rpc(
+          'ghazala_set_my_room_mic_state',
+          params: {'p_room_id': roomId, 'p_muted': true},
+        );
+      }
+      rethrow;
+    }
+  }
+
+  Future<void> disconnect({String? roomId}) async {
+    if (_canPublish && roomId != null) {
+      try {
+        await _client.rpc(
+          'ghazala_set_my_room_mic_state',
+          params: {'p_room_id': roomId, 'p_muted': true},
+        );
+      } catch (_) {
+        // Always tear down the media connection even if state sync fails.
+      }
+    }
+    await _disposeRoom();
+  }
+
+  Future<void> _disposeRoom() async {
+    final room = _room;
+    final listener = _listener;
+    _room = null;
+    _listener = null;
+    _connected = false;
+    _canPublish = false;
+    _microphoneEnabled = false;
+
+    if (room != null) {
+      try {
+        await room.localParticipant.setMicrophoneEnabled(false);
+      } catch (_) {}
+      try {
+        await room.disconnect();
+      } catch (_) {}
+      try {
+        await room.dispose();
+      } catch (_) {}
+    }
+    if (listener != null) {
+      try {
+        await listener.dispose();
+      } catch (_) {}
+    }
+  }
+}
