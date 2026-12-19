@@ -416,3 +416,16 @@ The Supabase critical-severity security check returned no findings after the mig
 - Flutter `AccountScreen` now loads the signed-in user's profile, VIP cycle, equipped frame, wallet balances, follower count, and recent received-gift records from Supabase. The Flutter Discover tab is connected to `DiscoverScreen`.
 - Fields without an approved/current data source are intentionally not fabricated: age, gender, Noble level, profile background selection, relationship state, exchange tickets, and game balances remain pending their matching schema/rules.
 - No live account-pair, audio/video, payment, or production deployment test was performed. Flutter/Dart build remains unverified in this environment.
+
+
+## Wallet menu and account balance merge — 2026-12-19
+
+- Added Flutter `WalletMenuPayload` and `WalletScreen`.
+- Wallet screen reads the authenticated user's `wallets.coin_balance`, `wallets.earnings_balance_egp`, VIP state, and latest 10 `wallet_ledger` entries using existing owner-scoped RLS.
+- Added wallet/menu entry point in the Flutter app bar; bag shortcut returns to the existing Bag tab.
+- Did not map unconfirmed `diamonds` or `xcoins` aliases onto database balances. The existing schema only establishes coin balance and EGP host earnings.
+- VIP data is shown as a read-only summary; the full VIP center and VIP policy UI remain in the deferred VIP phase.
+- Recharge packages and payment initiation are intentionally not exposed here because the recharge gateway was deferred to the final phase.
+- Currency exchange, Noble, relationship, group, and user level shortcuts remain unavailable until their tables and business rules are confirmed.
+- Regulated game catalog currently lists games as disabled and license-required; Flutter does not expose a playable game or wagering action.
+- No payment was created and no balance was changed.
