@@ -46,7 +46,7 @@ class _RoomCreateScreenState extends State<RoomCreateScreen> {
             ? 'لديك غرفة مباشرة بالفعل. أنهِ الغرفة الحالية أولًا.'
             : detail.contains('authentication_required')
                 ? 'سجّل الدخول أولًا لإنشاء غرفة.'
-                : 'تعذر إنشاء الغرفة. ${detail.split('\\n').first}';
+                : 'تعذر إنشاء الغرفة. ${detail.split('\n').first}';
       });
     } finally {
       if (mounted) setState(() => _saving = false);
