@@ -67,3 +67,13 @@ Rules:
 - Wallet deductions, gift event insertion, recipient notifications, revenue allocation, sender EXP, and PK support are handled by existing database functions/triggers. The client does not directly mutate wallet or gift-event tables.
 - The realtime room history is read through existing `gift_events` RLS and publication. It is limited to the latest 30 entries in the UI.
 - Animation playback is not wired; only the catalog name and price are shown until a supported asset source is confirmed.
+
+
+### PK battle flow
+- The room PK panel reads the room's existing pk_battles stream (the table is already in supabase_realtime) and displays the two hosts, gift-support totals, and the five-minute countdown.
+- The room owner can start a PK only against another active, seated, unlocked member; the existing ghazala_create_pk_battle RPC revalidates room ownership, both active accounts, block relationships, opponent seat, and the exact five-minute duration.
+- Gift support is accumulated by the existing private.apply_pk_gift_support() trigger only when a gift is sent to one of the two hosts inside the active battle window. The winner is determined by the higher gift support total; equal totals produce no winner.
+- Expired battles are finalized by the existing minute-scheduled private.finalize_expired_pk_battles() job. Participants can also request finalization through ghazala_finalize_pk_battle; both paths award the winner an inventory frame and the active pk_champion_monthly achievement for one month.
+- The profile summary already filters expired achievements. The Flutter profile now prioritizes the active “بطل PK” title over the VIP title label while that PK achievement is valid.
+- No new tables, RPCs, triggers, cron jobs, RLS policies, grants, or Realtime publication changes were made. This integration only uses the existing secured database paths.
+- Source-level read-back checks are required. Flutter/Dart compilation and practical account-pair testing remain deferred until after domain deployment.
