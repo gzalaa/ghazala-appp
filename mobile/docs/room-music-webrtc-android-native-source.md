@@ -1,0 +1,55 @@
+# Android room music: native WebRTC source decision
+
+Status: implementation boundary verified; native PCM-to-WebRTC source not yet implemented.
+
+## Existing integration points verified against pinned dependencies
+
+- `livekit_client 2.15.0` publishes a `LocalAudioTrack` by passing its underlying `flutter_webrtc` media track into the room's existing publisher PeerConnection.
+- `flutter_webrtc 1.7.0` Android plugin creates and owns the `PeerConnectionFactory` used by its PeerConnections.
+- The plugin exposes that exact factory through `FlutterWebRTCPlugin.sharedSingleton.getPeerConnectionFactory()`.
+- The plugin also exposes `putLocalTrack` / `getLocalTrack` internally and wraps local audio tracks in its `LocalAudioTrack` adapter. LiveKit's Android bridge wraps that adapter in `LKLocalAudioTrack`.
+- The pinned Flutter WebRTC Android artifact is `io.github.webrtc-sdk:android:150.7871.09`.
+
+These points mean an Android implementation can be integrated into the same Flutter WebRTC factory and surfaced to LiveKit's existing track wrapper. A second PeerConnection or a second LiveKit room is not needed.
+
+## Why PCM cannot be published by simply creating an AudioSource
+
+The public Java `PeerConnectionFactory.createAudioSource(MediaConstraints)` path creates a normal WebRTC audio source backed by the factory's configured audio device module. In this application that module is the microphone capture path. It does not provide a public API to submit arbitrary PCM frames to an independent source.
+
+The existing `ExternalAudioProcessingFactory` and JavaAudioDeviceModule sample callbacks are processing/observation hooks on the audio-device path. Reusing them would inject or mix music into microphone audio, which is explicitly not the product behavior.
+
+The Android screen-audio capturer path in the current WebRTC SDK similarly routes captured samples through its audio buffer integration; it is not evidence of a second independent, arbitrary-PCM audio source.
+
+## Required implementation
+
+A supported implementation must add a native WebRTC audio source whose samples are fed by the existing MediaProjection capture service:
+
+1. Keep the current Android MediaProjection permission flow and 48 kHz mono PCM16 capture.
+2. Feed fixed 10 ms frames (960 bytes) into a bounded, timestamped native queue. Define overflow/backpressure behavior; never allow unbounded buffering.
+3. Create an independent WebRTC audio track from a custom native audio source inside the same `PeerConnectionFactory` used by LiveKit.
+4. Register the resulting native-backed `MediaStreamTrack` with flutter_webrtc's local-track registry so the LiveKit Android bridge can resolve and wrap it.
+5. Publish it with LiveKit `TrackSource.screenShareAudio` (audio-only). Do not create a video track, invoke screen-share video APIs, or mix it into the microphone.
+6. Enforce the server-issued `canPlayMusic` capability and LiveKit publish-source grant. Client checks are supplementary only.
+7. On stop, permission revocation, room disconnect, or publication failure, stop capture, unpublish the music track, drain and release the native queue/source, and leave the microphone state unchanged.
+
+## Build strategy and current blocker
+
+The current app does not vendor the pinned libwebrtc source or a custom native audio-source JNI API. The WebRTC SDK dependency is a prebuilt AAR. A Kotlin-only wrapper around `createAudioSource` cannot supply arbitrary PCM without falling back to the microphone device module.
+
+Therefore the next implementation unit is a controlled WebRTC SDK fork/native build that exposes a custom PCM-fed `AudioSourceInterface` and a Java/JNI factory method, followed by a small flutter_webrtc plugin bridge. This must be built against the exact pinned WebRTC revision and validated with Android compile/device tests before connecting it to LiveKit publication.
+
+Do not:
+- create a second PeerConnectionFactory and assume its tracks can safely be attached to LiveKit's factory;
+- use internal Flutter constructors with fabricated or null tracks;
+- mix PCM through `ExternalAudioProcessingFactory` or microphone callbacks;
+- use screen-share video as a workaround;
+- claim that PCM capture is a published room track.
+
+## Current status
+
+- Android capture and 10 ms PCM framing are source-controlled.
+- Dart EventChannel subscription is established before native capture starts.
+- Same-factory LiveKit/flutter_webrtc track ownership boundary is identified.
+- Custom PCM-fed native WebRTC source and JNI are not implemented.
+- Android/iOS scaffolds are partial; Flutter/Dart SDK is not installed in the current build environment.
+- No build, device test, Supabase deployment, domain deployment, or branch merge has been performed.
