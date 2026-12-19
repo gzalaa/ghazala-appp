@@ -92,21 +92,29 @@ function attachTrack(track,participant,local=false){
  const tile=document.createElement("div");tile.append(el);const label=document.createElement("small");label.textContent=participant.name||"مضيف غزالة";label.style.cssText="display:block;padding:7px;color:#f5d99b";tile.append(label);$("stageGrid").append(tile);
 }
 async function joinPresence(id){
+ const {data:count,error:countError}=await supabase.rpc("ghazala_live_join_viewer",{p_session_id:id});
+ if(countError)throw countError;
+ $("viewerCount").textContent="المتصلون: "+count;
  presenceChannel=supabase.channel("ghazala-live-presence-"+id,{config:{presence:{key:user.id}}});
  presenceChannel.on("presence",{event:"sync"},()=>{$("viewerCount").textContent="المتصلون: "+Object.keys(presenceChannel.presenceState()).length});
  await presenceChannel.subscribe(async status=>{if(status==="SUBSCRIBED"){await presenceChannel.track({user_id:user.id,name:profileName,host:isHost,joined_at:new Date().toISOString()})}});
 }
-async function leaveLive(){
+async function disconnectLive(){
+ if(activeSession&&user)await supabase.rpc("ghazala_live_leave_viewer",{p_session_id:activeSession});
  if(activeRoom){await activeRoom.disconnect();activeRoom=null}
  if(presenceChannel){await supabase.removeChannel(presenceChannel);presenceChannel=null}
  cleanupStage();await loadSessions();
+}
+async function leaveLive(){
+ if(isHost&&activeSession){await endSession(activeSession);return}
+ await disconnectLive();
 }
 function cleanupStage(){activeRoom=null;activeSession=null;isHost=false;$("stageWrap").classList.add("hidden");$("stageGrid").replaceChildren();$("micToggle").disabled=true;$("camToggle").disabled=true;$("endLive").classList.add("hidden")}
 async function endSession(id){
  if(!confirm("هل تريد إنهاء البث نهائيًا لكل المشاهدين؟"))return;
  const {error}=await supabase.rpc("ghazala_live_set_status",{p_session_id:id,p_status:"ended"});
  if(error){message(error.message,true);return}
- if(activeSession===id)await leaveLive();
+ if(activeSession===id)await disconnectLive();
  await loadSessions();
 }
 $("createLiveForm").addEventListener("submit",async e=>{
