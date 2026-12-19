@@ -669,6 +669,7 @@ class _RoomPkPanelState extends State<RoomPkPanel> {
   DateTime _now = DateTime.now();
   bool _starting = false;
   bool _finalizing = false;
+  final Map<String, Future<Map<String, Map<String, dynamic>>>> _profileFutures = {};
 
   @override
   void initState() {
@@ -746,7 +747,6 @@ class _RoomPkPanelState extends State<RoomPkPanel> {
           for (final battle in battles) {
             if (battle['status'] == 'live') { latest = battle; break; }
           }
-          latest ??= battles.isEmpty ? null : battles.first;
           if (latest == null) {
             return FutureBuilder<Map<String, dynamic>>(
               future: _managementFuture,
@@ -781,10 +781,14 @@ class _RoomPkPanelState extends State<RoomPkPanel> {
             );
           }
           final battle = latest!;
-          return FutureBuilder<Map<String, Map<String, dynamic>>>(
-            future: _repository.fetchSeatProfiles([
+          final profileFuture = _profileFutures.putIfAbsent(
+            battle['id'].toString(),
+            () => _repository.fetchSeatProfiles([
               {'user_id': battle['host_a']}, {'user_id': battle['host_b']},
             ]),
+          );
+          return FutureBuilder<Map<String, Map<String, dynamic>>>(
+            future: profileFuture,
             builder: (context, profiles) {
               final hostA = profiles.data?[battle['host_a']?.toString()] ?? {};
               final hostB = profiles.data?[battle['host_b']?.toString()] ?? {};
@@ -818,6 +822,25 @@ class _RoomPkPanelState extends State<RoomPkPanel> {
                         child: Text(_finalizing ? 'جارٍ الحسم...' : 'حسم الجولة')),
                     if (!isLive && winner != null)
                       const Text('جائزة الفوز: إطار ولقب لمدة شهر.', style: TextStyle(color: Colors.white60, fontSize: 12)),
+                    if (!isLive)
+                      FutureBuilder<Map<String, dynamic>>(
+                        future: _managementFuture,
+                        builder: (context, management) {
+                          if (management.data?['is_owner'] != true) return const SizedBox.shrink();
+                          return FutureBuilder<List<Map<String, dynamic>>>(
+                            future: _candidatesFuture,
+                            builder: (context, candidates) => Padding(
+                              padding: const EdgeInsets.only(top: 8),
+                              child: OutlinedButton.icon(
+                                onPressed: _starting || !candidates.hasData || candidates.data!.isEmpty
+                                  ? null : () => _startBattle(candidates.data!),
+                                icon: const Icon(Icons.sports_kabaddi),
+                                label: Text(_starting ? 'جارٍ البدء...' : 'بدء جولة جديدة'),
+                              ),
+                            ),
+                          );
+                        },
+                      ),
                   ]),
                 ),
               );
