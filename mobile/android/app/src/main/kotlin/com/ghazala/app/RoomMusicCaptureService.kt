@@ -117,6 +117,9 @@ class RoomMusicCaptureService : Service() {
         capturing = true
         captureThread = Thread({
             val buffer = ByteArray(bufferSize.coerceAtMost(SAMPLE_RATE / 2))
+            val frameAssembler = PcmFrameAssembler { frame ->
+                CaptureEvents.emitPcm(frame)
+            }
             while (capturing) {
                 val count = try {
                     audioRecord.read(buffer, 0, buffer.size, AudioRecord.READ_BLOCKING)
@@ -125,7 +128,7 @@ class RoomMusicCaptureService : Service() {
                     -1
                 }
                 if (count > 0 && capturing) {
-                    CaptureEvents.emitPcm(if (count == buffer.size) buffer.copyOf() else buffer.copyOf(count))
+                    frameAssembler.push(buffer, count)
                 } else if (count < 0) {
                     CaptureEvents.emitError("توقف التقاط صوت الهاتف")
                     break
