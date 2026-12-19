@@ -26,7 +26,7 @@ Room audio uses the existing authenticated `ghazala-media-token` Edge Function a
 
 ## Native permissions: microphone, camera, photos, videos and audio files
 
-The app should request sensitive permissions only when the user opens the feature that needs them. Use the system Photo Picker / document picker for selecting photos, videos, songs and other files. This avoids requesting broad access to the entire device library or Android's all-files permission.
+The app should request sensitive permissions only when the user opens the feature that needs them. Use the system Photo Picker for selecting photos and videos. Do not add a document manager, document upload, or song-file upload feature. Room music is intended to be shared live from the room owner's or an authorized moderator's phone, not uploaded into GHAZALA.
 
 ### Android
 
@@ -44,7 +44,7 @@ Add the following permissions as direct children of the generated `<manifest>` i
 <uses-permission android:name="android.permission.BLUETOOTH_ADMIN" android:maxSdkVersion="30" />
 ```
 
-For media selection, use Android Photo Picker for images/videos and Storage Access Framework (system document picker) for songs/audio and other files. These user-selected picker flows do not require `READ_MEDIA_IMAGES`, `READ_MEDIA_VIDEO`, `READ_MEDIA_AUDIO`, or `MANAGE_EXTERNAL_STORAGE`. Do not add all-files access just to upload a file. If a future feature genuinely needs direct, continuous access to the whole media library, review the current Android version-specific permission rules before adding those permissions.
+For images/videos, use Android Photo Picker. Do not add Storage Access Framework, document upload, `READ_MEDIA_AUDIO`, or `MANAGE_EXTERNAL_STORAGE` for a file-upload workflow. Live room music capture on Android requires a separate, explicit system playback-capture consent flow (MediaProjection) and is subject to Android's playback-capture policy; some apps/audio streams cannot be captured. Do not start capture without the user's explicit OS consent.
 
 ### iOS
 
@@ -61,12 +61,13 @@ Add these keys inside the generated `<dict>` in `mobile/ios/Runner/Info.plist`:
 <string>تحتاج غزالة إلى حفظ الصور أو الفيديوهات على جهازك عندما تطلب ذلك.</string>
 ```
 
-The add-to-library key is needed only for a feature that saves media into Photos; remove it if the app will never save media there. Use the iOS document picker for songs/audio and other files rather than requesting full Apple Music library access. Do not add `NSAppleMusicUsageDescription` unless a dedicated Apple Music library integration is actually implemented.
+The add-to-library key is needed only for a feature that saves media into Photos; remove it if the app will never save media there. Do not add a document picker, song-file upload, or Apple Music library integration. Live room music capture on iOS requires a ReplayKit broadcast extension and explicit user action; capture availability and other-app audio restrictions must be verified before implementation.
 
 ### Permission behavior
 - Ask for camera and microphone permission only when starting capture or joining a publish-enabled audio/video experience.
 - Ask for photo access only when the user chooses to select media; prefer the operating system's limited-selection picker.
-- Open the system file picker for songs, audio recordings and documents.
+- Do not provide a document or song-file picker.
+- Live room music is shared only by the room owner or an authorized moderator, using a platform-approved live audio-capture flow with explicit operating-system consent.
 - Handle denied/restricted permissions gracefully and let the user continue using unrelated app features.
 - Do not request camera, microphone or media permissions at first app launch.
 
@@ -77,5 +78,6 @@ The add-to-library key is needed only for a feature that saves media into Photos
 - Public listeners connect with subscribe-only grants. The Edge Function grants publishing only to the room owner or an eligible, non-moderation-muted seated member.
 - Before enabling the local microphone, Flutter calls `ghazala_set_my_room_mic_state`; mute/unmute and disconnect synchronize the existing room-seat mic state.
 - Remote audio is handled by the LiveKit Flutter SDK after connection/subscription.
+- Live room music sharing is a separate, not-yet-implemented capability: the owner/moderator starts an OS-approved live playback-capture session, and the captured audio must be published as a separate LiveKit audio source. Do not promise capture of protected or non-capturable third-party audio. Other room members are listeners only.
 - Native platform folders are not yet generated. After `flutter create --platforms=android,ios .`, apply the Android and iOS entries above. Background audio mode is not enabled yet.
 - Do not run a practical multi-device audio, camera or media-upload test before domain deployment.
