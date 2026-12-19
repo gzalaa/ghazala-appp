@@ -392,3 +392,14 @@ The Supabase critical-severity security check returned no findings after the mig
 - The profile VIP badge now prefers the authoritative `user_vip_state.current_level` for the account owner and falls back to the public profile's existing `vip_level` field for visitors.
 - Verified the committed file contains the new panel, loader, owner-scoped query, and authoritative badge binding. No user state or balances were modified.
 - Browser rendering and signed-in account testing remain deferred until after domain deployment, as requested.
+
+
+
+## Inventory and VIP bag integration — 2026-12-19
+
+- Added `ghazala_get_my_inventory_v3()`, an authenticated owner-scoped inventory RPC that returns inventory item source (`vip`, `store`, or `event`) alongside the existing item metadata. It expires stale active rows and clears their equipped state before returning the signed-in user's inventory.
+- Execution is granted to `authenticated` only; `anon` and `PUBLIC` are revoked. Verified the function return schema and grants after migration `ghazala_inventory_v3_source_aware`.
+- Expanded the profile's Bag tab with category filters and live per-category counts for frames, bubbles, entrance effects/vehicles, room backgrounds, profile backgrounds, titles, and thrones. Cards identify VIP versus store source and show expiry.
+- Existing equip/unequip RPCs remain the authority for activation. The current equip RPC explicitly permits only `frame` and `entrance_effect`; other categories are displayed but are not given an unsafe generic equip action. Vehicle/entrance assets are entrance-only, consistent with the product rule that vehicles appear on room entry, not beside the member name.
+- The repository is a static HTML + Supabase client project; it has no Express server/package structure. Therefore the supplied Express router was not inserted as a fake server endpoint. The bag uses the existing authenticated Supabase RPC pattern instead.
+- Verified the profile file calls inventory v3 and includes all configured category filters. No account inventory, balances, or payment data were modified. Full browser/account tests remain deferred until domain deployment.
