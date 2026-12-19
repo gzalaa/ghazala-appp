@@ -72,6 +72,8 @@ class RoomInfoScreen extends StatelessWidget {
             ),
             const SizedBox(height: 10),
             RoomChatPanel(roomId: roomId),
+            const SizedBox(height: 20),
+            RoomManagementPanel(roomId: roomId),
           ],
           const Padding(
             padding: EdgeInsets.only(top: 16),
@@ -561,6 +563,379 @@ class _RoomChatPanelState extends State<RoomChatPanel> {
           ],
         ),
       ],
+    );
+  }
+}
+
+
+class RoomManagementPanel extends StatefulWidget {
+  final String roomId;
+
+  const RoomManagementPanel({super.key, required this.roomId});
+
+  @override
+  State<RoomManagementPanel> createState() => _RoomManagementPanelState();
+}
+
+class _RoomManagementPanelState extends State<RoomManagementPanel> {
+  final RoomRepository _repository = RoomRepository();
+  late Future<Map<String, dynamic>> _contextFuture;
+  bool _busy = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _contextFuture = _repository.fetchRoomManagementContext(widget.roomId);
+  }
+
+  void _refresh() {
+    setState(() {
+      _contextFuture = _repository.fetchRoomManagementContext(widget.roomId);
+    });
+  }
+
+  void _notice(String message) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(message)),
+    );
+  }
+
+  Future<void> _run(Future<void> Function() action) async {
+    if (_busy) return;
+    setState(() => _busy = true);
+    try {
+      await action();
+      if (mounted) _refresh();
+    } catch (error) {
+      _notice('تعذر تنفيذ الإجراء: ${error.toString().split('\\n').first}');
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _toggleMyMic() async {
+    final userId = _repository.currentUserId;
+    if (userId == null) {
+      _notice('سجّل الدخول أولًا.');
+      return;
+    }
+    await _run(() async {
+      final seats = await _repository.fetchOccupiedRoomSeats(widget.roomId);
+      final own = seats.where((seat) => seat['user_id']?.toString() == userId);
+      if (own.isEmpty) throw StateError('room_seat_required');
+      final muted = own.first['is_muted'] == true;
+      await _repository.setMyRoomMicState(widget.roomId, muted: !muted);
+      _notice(muted ? 'تم إلغاء كتم حالة المايك.' : 'تم كتم حالة المايك.');
+    });
+  }
+
+  Future<void> _changeCapacity(int current) async {
+    var selected = current;
+    final result = await showDialog<int>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('تغيير عدد المقاعد'),
+        content: StatefulBuilder(
+          builder: (context, setDialogState) => DropdownButtonFormField<int>(
+            value: selected,
+            items: [2, 4, 6, 10, 20, 30]
+                .map((value) => DropdownMenuItem(
+                      value: value,
+                      child: Text('$value مقعد'),
+                    ))
+                .toList(),
+            onChanged: (value) {
+              if (value != null) setDialogState(() => selected = value);
+            },
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext),
+            child: const Text('إلغاء'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(dialogContext, selected),
+            child: const Text('حفظ'),
+          ),
+        ],
+      ),
+    );
+    if (result == null || result == current) return;
+    await _run(() async {
+      await _repository.setRoomSeatCapacity(widget.roomId, result);
+      _notice('تم تحديث سعة الغرفة إلى $result مقعد.');
+    });
+  }
+
+  Future<void> _changePassword() async {
+    final controller = TextEditingController();
+    final result = await showDialog<String?>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('كلمة مرور الغرفة'),
+        content: TextField(
+          controller: controller,
+          obscureText: true,
+          maxLength: 64,
+          decoration: const InputDecoration(
+            hintText: '4 إلى 64 حرفًا، أو اتركها فارغة لإزالة القفل',
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext),
+            child: const Text('إلغاء'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(dialogContext, controller.text),
+            child: const Text('حفظ'),
+          ),
+        ],
+      ),
+    );
+    controller.dispose();
+    if (result == null) return;
+    await _run(() async {
+      await _repository.setRoomPassword(
+        widget.roomId,
+        result.trim().isEmpty ? null : result,
+      );
+      _notice(result.trim().isEmpty
+          ? 'تمت إزالة كلمة مرور الغرفة.'
+          : 'تم تحديث كلمة مرور الغرفة.');
+    });
+  }
+
+  Future<void> _clearChat() async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('مسح دردشة الغرفة؟'),
+        content: const Text('سيتم إخفاء الرسائل الحالية من الدردشة.'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: const Text('إلغاء'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: const Text('مسح'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true) return;
+    await _run(() async {
+      final count = await _repository.clearRoomChat(widget.roomId);
+      _notice('تم إخفاء $count رسالة.');
+    });
+  }
+
+  Future<void> _kickMember() async {
+    await _run(() async {
+      final seats = await _repository.fetchOccupiedRoomSeats(widget.roomId);
+      if (seats.isEmpty) {
+        _notice('لا يوجد أعضاء على المقاعد حاليًا.');
+        return;
+      }
+      final target = await showDialog<Map<String, dynamic>>(
+        context: context,
+        builder: (dialogContext) => AlertDialog(
+          title: const Text('إخراج عضو من الغرفة'),
+          content: SizedBox(
+            width: double.maxFinite,
+            child: ListView(
+              shrinkWrap: true,
+              children: seats.map((seat) {
+                final userId = seat['user_id'].toString();
+                return ListTile(
+                  title: Text('المقعد ${seat['seat_no']}'),
+                  subtitle: Text('عضو ${userId.substring(0, userId.length < 6 ? userId.length : 6)}'),
+                  onTap: () => Navigator.pop(dialogContext, seat),
+                );
+              }).toList(),
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext),
+              child: const Text('إلغاء'),
+            ),
+          ],
+        ),
+      );
+      if (target == null) return;
+      await _repository.kickRoomMember(
+        widget.roomId,
+        target['user_id'].toString(),
+      );
+      _notice('تم إخراج العضو من الغرفة.');
+    });
+  }
+
+  Future<void> _controlSeat() async {
+    await _run(() async {
+      final seats = await _repository.fetchOccupiedRoomSeats(widget.roomId);
+      final allSeats = await _repository.fetchRoomSeatStates(widget.roomId);
+      if (allSeats.isEmpty) throw StateError('room_seats_not_found');
+      var selectedSeat = (allSeats.first['seat_no'] as num).toInt();
+      var muted = allSeats.first['is_muted'] == true;
+      var locked = allSeats.first['is_locked'] == true;
+      final result = await showDialog<Map<String, dynamic>>(
+        context: context,
+        builder: (dialogContext) => StatefulBuilder(
+          builder: (context, setDialogState) => AlertDialog(
+            title: const Text('إدارة المقاعد'),
+            content: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                DropdownButtonFormField<int>(
+                  value: selectedSeat,
+                  items: allSeats.map((seat) {
+                    final number = (seat['seat_no'] as num).toInt();
+                    final occupied = seat['user_id'] != null;
+                    return DropdownMenuItem(
+                      value: number,
+                      child: Text('المقعد $number${occupied ? ' (مشغول)' : ''}'),
+                    );
+                  }).toList(),
+                  onChanged: (value) {
+                    if (value == null) return;
+                    final seat = allSeats.firstWhere(
+                      (item) => (item['seat_no'] as num).toInt() == value,
+                    );
+                    setDialogState(() {
+                      selectedSeat = value;
+                      muted = seat['is_muted'] == true;
+                      locked = seat['is_locked'] == true;
+                    });
+                  },
+                ),
+                SwitchListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: const Text('كتم المقعد'),
+                  value: muted,
+                  onChanged: (value) => setDialogState(() => muted = value),
+                ),
+                SwitchListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: const Text('قفل المقعد'),
+                  value: locked,
+                  onChanged: (value) => setDialogState(() => locked = value),
+                ),
+              ],
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(dialogContext),
+                child: const Text('إلغاء'),
+              ),
+              FilledButton(
+                onPressed: () => Navigator.pop(dialogContext, {
+                  'seat_no': selectedSeat,
+                  'muted': muted,
+                  'locked': locked,
+                }),
+                child: const Text('حفظ'),
+              ),
+            ],
+          ),
+        ),
+      );
+      if (result == null) return;
+      await _repository.setRoomSeatControls(
+        widget.roomId,
+        result['seat_no'] as int,
+        muted: result['muted'] as bool,
+        locked: result['locked'] as bool,
+      );
+      _notice('تم تحديث إعدادات المقعد.');
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return FutureBuilder<Map<String, dynamic>>(
+      future: _contextFuture,
+      builder: (context, snapshot) {
+        if (snapshot.hasError) {
+          return const Text(
+            'تعذر تحميل صلاحيات إدارة الغرفة.',
+            style: TextStyle(color: Colors.white60),
+          );
+        }
+        if (!snapshot.hasData) {
+          return const Center(child: CircularProgressIndicator());
+        }
+        final data = snapshot.data!;
+        final isOwner = data['is_owner'] == true;
+        final canKick = data['can_kick_users'] == true;
+        final canLock = data['can_lock_room'] == true;
+        final canClear = data['can_clear_chat'] == true;
+        if (!isOwner && !canKick && !canLock && !canClear) {
+          return const SizedBox.shrink();
+        }
+        return Container(
+          padding: const EdgeInsets.all(14),
+          decoration: BoxDecoration(
+            color: const Color(0xFF211A2B),
+            borderRadius: BorderRadius.circular(16),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text(
+                'أدوات المضيف والمشرف',
+                style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold),
+              ),
+              const SizedBox(height: 10),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  if (isOwner)
+                    _actionButton('إدارة المقاعد', Icons.event_seat, _controlSeat),
+                  if (isOwner)
+                    _actionButton(
+                      'سعة الغرفة',
+                      Icons.grid_view,
+                      () => _changeCapacity(data['max_seats'] as int),
+                    ),
+                  if (canLock)
+                    _actionButton('كلمة المرور', Icons.lock, _changePassword),
+                  if (canClear)
+                    _actionButton('مسح الدردشة', Icons.cleaning_services, _clearChat),
+                  if (canKick)
+                    _actionButton('إخراج عضو', Icons.person_remove, _kickMember),
+                ],
+              ),
+              if (isOwner)
+                const Padding(
+                  padding: EdgeInsets.only(top: 8),
+                  child: Text(
+                    'إدارة المقاعد وتغيير السعة للمضيف فقط. المشرف تظهر له الأدوات حسب صلاحياته المحددة.',
+                    style: TextStyle(color: Colors.white54, fontSize: 11),
+                  ),
+                ),
+              if (_busy)
+                const Padding(
+                  padding: EdgeInsets.only(top: 8),
+                  child: LinearProgressIndicator(),
+                ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _actionButton(String label, IconData icon, VoidCallback action) {
+    return OutlinedButton.icon(
+      onPressed: _busy ? null : action,
+      icon: Icon(icon, size: 17),
+      label: Text(label),
     );
   }
 }
