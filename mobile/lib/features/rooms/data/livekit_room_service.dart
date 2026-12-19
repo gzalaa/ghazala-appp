@@ -14,6 +14,8 @@ class GhazalaLiveKitRoomService {
   bool _canPublish = false;
   bool _microphoneEnabled = false;
   bool _connected = false;
+  String? _activeRoomId;
+  bool _hadPublishPermission = false;
 
   bool get isConnected => _connected;
   bool get canPublish => _canPublish;
@@ -25,6 +27,7 @@ class GhazalaLiveKitRoomService {
     void Function()? onDisconnected,
   }) async {
     if (_connected) return _canPublish;
+    if (_room != null || _listener != null) await _disposeRoom();
     if (_client.auth.currentSession == null) {
       throw StateError('authentication_required');
     }
@@ -50,7 +53,11 @@ class GhazalaLiveKitRoomService {
     }
 
     _canPublish = payload['canPublish'] == true;
-    final room = Room();
+    _hadPublishPermission = _canPublish;
+    _activeRoomId = roomId;
+    final room = Room(
+      roomOptions: const RoomOptions(adaptiveStream: true, dynacast: true),
+    );
     _room = room;
     _listener = room.createListener()
       ..on<RoomReconnectingEvent>((_) => onStatus?.call('reconnecting'))
@@ -63,14 +70,7 @@ class GhazalaLiveKitRoomService {
       });
 
     try {
-      await room.connect(
-        serverUrl,
-        token,
-        roomOptions: const RoomOptions(
-          adaptiveStream: true,
-          dynacast: true,
-        ),
-      );
+      await room.connect(serverUrl, token);
       _connected = true;
 
       if (_canPublish) {
@@ -79,7 +79,11 @@ class GhazalaLiveKitRoomService {
           params: {'p_room_id': roomId, 'p_muted': false},
         );
         try {
-          await room.localParticipant.setMicrophoneEnabled(true);
+          final localParticipant = room.localParticipant;
+          if (localParticipant == null) {
+            throw StateError('local_participant_unavailable');
+          }
+          await localParticipant.setMicrophoneEnabled(true);
           _microphoneEnabled = true;
         } catch (_) {
           await _client.rpc(
@@ -94,7 +98,7 @@ class GhazalaLiveKitRoomService {
       onStatus?.call('connected');
       return _canPublish;
     } catch (_) {
-      await _disposeRoom();
+      await disconnect(roomId: roomId);
       rethrow;
     }
   }
@@ -114,7 +118,11 @@ class GhazalaLiveKitRoomService {
       params: {'p_room_id': roomId, 'p_muted': !enabled},
     );
     try {
-      await room.localParticipant.setMicrophoneEnabled(enabled);
+      final localParticipant = room.localParticipant;
+      if (localParticipant == null) {
+        throw StateError('local_participant_unavailable');
+      }
+      await localParticipant.setMicrophoneEnabled(enabled);
       _microphoneEnabled = enabled;
     } catch (_) {
       if (enabled) {
@@ -128,11 +136,12 @@ class GhazalaLiveKitRoomService {
   }
 
   Future<void> disconnect({String? roomId}) async {
-    if (_canPublish && roomId != null) {
+    final activeRoomId = roomId ?? _activeRoomId;
+    if (_hadPublishPermission && activeRoomId != null) {
       try {
         await _client.rpc(
           'ghazala_set_my_room_mic_state',
-          params: {'p_room_id': roomId, 'p_muted': true},
+          params: {'p_room_id': activeRoomId, 'p_muted': true},
         );
       } catch (_) {
         // Always tear down the media connection even if state sync fails.
@@ -149,21 +158,26 @@ class GhazalaLiveKitRoomService {
     _connected = false;
     _canPublish = false;
     _microphoneEnabled = false;
+    _hadPublishPermission = false;
+    _activeRoomId = null;
 
-    if (room != null) {
+    if (listener != null) {
       try {
-        await room.localParticipant.setMicrophoneEnabled(false);
+        await listener.dispose();
       } catch (_) {}
+    }
+    if (room != null) {
+      final localParticipant = room.localParticipant;
+      if (localParticipant != null) {
+        try {
+          await localParticipant.setMicrophoneEnabled(false);
+        } catch (_) {}
+      }
       try {
         await room.disconnect();
       } catch (_) {}
       try {
         await room.dispose();
-      } catch (_) {}
-    }
-    if (listener != null) {
-      try {
-        await listener.dispose();
       } catch (_) {}
     }
   }
