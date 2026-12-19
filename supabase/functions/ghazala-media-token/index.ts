@@ -74,14 +74,14 @@ Deno.serve(async (req: Request) => {
 
   const canPublishMic = isOwner || (!!seat && !seat.is_moderation_muted);
   const canPlayMusic = isOwner || !!moderator;
-  const canPublish = canPublishMic || canPlayMusic;
+  const canPublish = mode === "audio" ? (canPublishMic || canPlayMusic) : canPublishMic;
   const requiresSeat = room.visibility !== "public" || !!room.password_hash;
   if (requiresSeat && !canPublish) return reply(403, { error: "room_membership_required" });
 
   // Screen-share audio is the dedicated LiveKit source for live music capture.
   // Only the owner and appointed room moderators receive this source grant.
   const canPublishSources = mode === "audio"
-    ? (canPlayMusic ? ["microphone", "screen_share_audio"] : (canPublishMic ? ["microphone"] : []))
+    ? (canPlayMusic ? (canPublishMic ? ["microphone", "screen_share_audio"] : ["screen_share_audio"]) : (canPublishMic ? ["microphone"] : []))
     : (canPublishMic ? ["camera", "microphone"] : []);
 
   const identity = uid;
