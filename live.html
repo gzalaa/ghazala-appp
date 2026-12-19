@@ -121,12 +121,12 @@ async function leaveLive(){
  await disconnectLive();
 }
 async function loadLiveChat(id){
- const {data,error}=await supabase.from("ghazala_live_messages").select("id,session_id,sender_id,body,created_at,deleted_at").eq("session_id",id).order("created_at",{ascending:true}).limit(50);
+ const {data,error}=await supabase.from("ghazala_live_messages").select("id,session_id,sender_id,body,created_at,deleted_at,profiles:profiles!ghazala_live_messages_sender_id_fkey(display_name)").eq("session_id",id).order("created_at",{ascending:true}).limit(50);
  if(error){$("liveChatList").innerHTML='<div class="hint">تعذر تحميل التعليقات.</div>';return}
  renderLiveChat(data||[]);
 }
 function renderLiveChat(rows){
- $("liveChatList").innerHTML=rows.length?rows.map(m=>'<div class="chat-line"><b>'+ (m.sender_id===user.id?'أنت':('عضو '+m.sender_id.slice(0,5))) +'</b><span>'+(m.deleted_at?'<i>تم حذف التعليق</i>':esc(m.body))+'</span>'+(isHost&&!m.deleted_at?'<button data-delete-chat="'+m.id+'">حذف</button>':'')+'</div>').join(""):'<div class="hint">كن أول من يشارك تعليقًا.</div>';
+ $("liveChatList").innerHTML=rows.length?rows.map(m=>'<div class="chat-line"><b>'+ (m.sender_id===user.id?'أنت':esc(m.profiles?.display_name||('عضو '+m.sender_id.slice(0,5)))) +'</b><span>'+(m.deleted_at?'<i>تم حذف التعليق</i>':esc(m.body))+'</span>'+(isHost&&!m.deleted_at?'<button data-delete-chat="'+m.id+'">حذف</button>':'')+'</div>').join(""):'<div class="hint">كن أول من يشارك تعليقًا.</div>';
  $("liveChatList").querySelectorAll("[data-delete-chat]").forEach(b=>b.onclick=async()=>{const {error}=await supabase.rpc("ghazala_live_moderate_message",{p_message_id:b.dataset.deleteChat});if(error)alert("تعذر حذف التعليق: "+error.message);else await loadLiveChat(activeSession)});
  $("liveChatList").scrollTop=$("liveChatList").scrollHeight;
 }
