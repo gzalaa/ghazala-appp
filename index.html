@@ -71,7 +71,7 @@ nav{gap:22px;font-size:13px;align-items:center}nav a{transition:color .2s}nav a.
 <link rel="stylesheet" href="assets/ghazala-unified.css?v=6">
 </head>
 <body class="ghz-home">
-<header><div class="brand"><img src="assets/ghazala-logo.svg" alt="شعار غزالة"><div class="logo">غزالة<small>GHAZALA</small></div></div><nav><a href="live.html">LIVE</a><a href="#rooms">الغرف الصوتية</a><a class="auth-link" id="authLink" href="auth.html">تسجيل الدخول</a></nav></header>
+<header><div class="brand"><img src="assets/ghazala-logo.svg" alt="شعار غزالة"><div class="logo">غزالة<small>GHAZALA</small></div></div><nav><a href="live.html">LIVE</a><a href="#rooms">الغرف الصوتية</a></nav></header>
 <div class="fullscreen-ad" id="fullscreenAd" hidden><div class="fullscreen-ad-inner" id="fullscreenAdInner"></div></div><main class="wrap">
 <section class="hero"><div class="eyebrow">مجتمعك • صوتك • عالمك</div><h1>أهلاً بك في عالم غزالة</h1><p>غرف صوتية للمجتمعات والأصدقاء، وقسم LIVE مستقل للبث المباشر بتجربة منفصلة.</p><div class="actions"><a class="btn" href="room-create.html" style="text-decoration:none">＋ إنشاء غرفة</a><button class="btn secondary" onclick="document.getElementById('rooms').scrollIntoView({behavior:'smooth'})">اكتشف الغرف</button></div></section>
 <section class="live-rail-section" aria-label="الغرف النشطة"><div class="section-head"><h2>على الهواء الآن</h2><span id="liveRailCount">غرف صوتية مباشرة</span></div><div class="live-rail" id="liveRail"><div class="live-rail-empty">جارٍ تحميل الغرف...</div></div></section>
@@ -112,7 +112,6 @@ document.querySelectorAll(".filter").forEach(button=>button.addEventListener("cl
 document.getElementById("roomSearch").addEventListener("input",render);
 document.getElementById("modal").addEventListener("click",e=>{if(e.target.id==="modal")e.currentTarget.classList.remove("show");});
 const {data:{session}}=await supabase.auth.getSession();
-if(session?.user){document.getElementById("authLink").textContent="حسابي";document.getElementById("authLink").href="profile.html";}
 if(!session){grid.innerHTML='<div class="state">سجّل الدخول لعرض الغرف المباشرة.<br><a href="auth.html">تسجيل الدخول أو إنشاء حساب</a></div>';count.textContent="يتطلب تسجيل الدخول";}
 else{
  const {data,error}=await supabase.from("rooms").select("id,room_code,title,description,room_image_url,room_mode,max_seats,created_at").eq("status","live").eq("visibility","public").eq("room_mode","voice").order("created_at",{ascending:false}).limit(50);
