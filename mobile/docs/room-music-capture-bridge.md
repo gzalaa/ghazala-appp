@@ -61,3 +61,6 @@ The current repository does not yet contain a complete Xcode project, so the ext
 - Flutter/Dart toolchains are not available in the current execution environment, so no `pub get`, analyzer, Android build, or iOS build can be claimed.
 - No device capture test is performed during this development phase. As requested, full practical audio tests remain deferred until after domain deployment.
 - Before claiming completion: generate runners with the approved Flutter stable toolchain; implement and compile the native capture modules; prove music is published as audio-only under the correct LiveKit source; verify owner/moderator-only authorization; then run the final practical room tests after domain deployment.
+
+
+Detailed LiveKit native publishing investigation and required audio-only adapter: [Room music LiveKit integration](room-music-livekit-integration.md).
