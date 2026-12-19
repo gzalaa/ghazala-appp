@@ -1,11 +1,15 @@
 # Flutter application structure
 
-The Flutter app root remains in `main.dart`; the shared theme, sign-in, wallet, profile, discovery, inventory bag, and room presentation code have been extracted into feature-focused files. Continue refactoring incrementally while preserving behavior:
+`main.dart` is now a small Supabase initialization entrypoint. The MaterialApp root, auth gate/setup notice, and signed-in home shell are separated under `app/`. Theme and feature screens are also extracted. Continue refactoring incrementally while preserving behavior:
 
 ```text
 lib/
-  app/             # GhazalaApp, AppGate, routing, theme, localization
-  core/            # Supabase bootstrap, result/error types, shared utilities
+  app/
+    ghazala_app.dart
+    app_gate.dart
+    home_shell.dart
+    app_theme.dart
+  core/            # Supabase client/config, result/error types, shared utilities
   shared/
     widgets/       # reusable visual components
     models/        # cross-feature immutable models only
