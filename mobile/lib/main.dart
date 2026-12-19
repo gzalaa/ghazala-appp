@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import 'app/app_theme.dart';
 
 const supabaseUrl = String.fromEnvironment('SUPABASE_URL');
 const supabaseAnonKey = String.fromEnvironment('SUPABASE_ANON_KEY');
@@ -28,21 +29,7 @@ class GhazalaApp extends StatelessWidget {
         GlobalWidgetsLocalizations.delegate,
         GlobalCupertinoLocalizations.delegate,
       ],
-      theme: ThemeData(
-        brightness: Brightness.dark,
-        scaffoldBackgroundColor: const Color(0xFF100D17),
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: const Color(0xFFB78BFF),
-          brightness: Brightness.dark,
-          surface: const Color(0xFF231D2D),
-        ),
-        useMaterial3: true,
-        fontFamily: 'Cairo',
-        appBarTheme: const AppBarTheme(
-          backgroundColor: Color(0xFF100D17),
-          centerTitle: true,
-        ),
-      ),
+      theme: GhazalaAppTheme.dark,
       home: const AppGate(),
     );
   }
