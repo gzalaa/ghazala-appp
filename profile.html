@@ -40,6 +40,20 @@ main{max-width:980px;margin:28px auto 70px;padding:0 16px}
 .super-admin-frame:before{content:"";position:absolute;inset:-11px;border-radius:50%;background:conic-gradient(#fff5c7,#d69b35,#8c5bd4,#fff0b0,#d69b35,#fff5c7);z-index:-1;animation:staffRing 4s linear infinite;box-shadow:0 0 18px #e9bd69aa}
 .super-admin-frame:after{content:"♛ SUPER ADMIN";position:absolute;z-index:4;bottom:-16px;left:50%;transform:translateX(-50%);white-space:nowrap;padding:4px 10px;border:1px solid #ffe7a3;border-radius:20px;background:linear-gradient(100deg,#4d2876,#d6a74e,#4d2876);color:#fff7dc;font-size:9px;font-weight:900;letter-spacing:.7px;box-shadow:0 0 15px #e9bd69aa}
 .profile-title-badge{display:inline-flex;align-items:center;gap:7px;margin-top:8px;padding:6px 11px;border:1px solid rgba(233,189,105,.55);border-radius:999px;background:linear-gradient(110deg,rgba(233,189,105,.16),rgba(104,65,142,.14));color:#f5d58d;font-size:12px;font-weight:800;letter-spacing:.2px;box-shadow:0 4px 18px rgba(0,0,0,.18)}
+
+/* GHAZALA PROFILE & INVENTORY PREMIUM PASS */
+.tabs .tab[data-tab="bag"]{border-color:#e9bd6955;background:linear-gradient(145deg,#302044,#1b1429);color:#f3d18a}
+#tabContent>h3{display:flex;align-items:center;gap:9px;color:#f4d89b;font-size:19px}
+#tabContent>h3:before{content:"";width:4px;height:22px;border-radius:8px;background:linear-gradient(#f5d99b,#9c64d8)}
+#tabContent .gift-grid{gap:12px}
+#tabContent .gift-grid>.gift{position:relative;min-height:112px;display:flex;align-items:center;gap:12px;padding:13px;border:1px solid #e9bd6930;border-radius:18px;background:linear-gradient(145deg,#2a203d,#171224);box-shadow:0 8px 22px #0003;text-align:right}
+#tabContent .gift-grid>.gift img{width:68px!important;height:68px!important;padding:5px;border-radius:15px;background:#ffffff0a;border:1px solid #ffffff12}
+#tabContent .gift-grid>.gift span{min-width:0;color:#e9dfef;font-size:12px;line-height:1.8}
+#tabContent .gift-grid>.gift span b{color:#f4d89b;font-size:13px}
+#tabContent .gift-grid>.gift button{font:inherit;font-size:11px;transition:background .2s,transform .2s}
+#tabContent .gift-grid>.gift button:active{transform:scale(.97)}
+#tabContent .empty-note{padding:13px 15px;border:1px dashed #e9bd6940;border-radius:15px;background:#ffffff06;line-height:1.9}
+@media(max-width:620px){main{padding:0 10px;margin-top:16px}.profile{border-radius:21px}.tabs{gap:7px;overflow-x:auto;flex-wrap:nowrap;scrollbar-width:none}.tabs::-webkit-scrollbar{display:none}.tabs .tab{white-space:nowrap;flex:0 0 auto;padding:10px 13px}#tabContent{padding:14px 11px}#tabContent .gift-grid{grid-template-columns:1fr;gap:9px}#tabContent .gift-grid>.gift{min-height:96px;padding:10px;border-radius:15px}}
 </style>
 
 <link rel="stylesheet" href="assets/ghazala-unified.css?v=6">
@@ -56,7 +70,7 @@ main{max-width:980px;margin:28px auto 70px;padding:0 16px}
 <div class="bio" id="displayBio">أهلاً بك في غزالة.</div>
 <div class="stats"><div class="stat"><b id="followersCount">—</b><span>متابعون</span></div><div class="stat"><b id="followingCount">—</b><span>أتابع</span></div><div class="stat"><b id="giftsCount">—</b><span>هدايا مستلمة</span></div><div class="stat"><b id="levelCount">—</b><span>المستوى</span></div><div class="stat"><b id="expCount">—</b><span>نقاط EXP</span></div></div>
 <div class="private" id="privateWallet"><div class="wallet"><span>رصيد الكوينز</span><b id="coinBalance">— 🪙</b></div><div class="wallet"><span>الأرباح بالجنيه</span><b id="earningsBalance">— ج.م</b></div></div>
-<div class="tabs"><button class="tab active" data-tab="gifts">🎁 الهدايا</button><button class="tab" data-tab="store">المتجر</button><button class="tab" data-tab="bag">الشنطة</button><button class="tab" data-tab="achievements">الإنجازات</button><button class="tab" data-tab="support">الدعم والترتيب</button></div>
+<div class="tabs"><button class="tab active" data-tab="gifts">🎁 الهدايا</button><button class="tab" data-tab="store">المتجر</button><button class="tab" data-tab="bag">حقيبة</button><button class="tab" data-tab="achievements">الإنجازات</button><button class="tab" data-tab="support">الدعم والترتيب</button></div>
 <div class="content" id="tabContent"><h3>الهدايا المميزة</h3><div class="gift-grid"><div class="gift">🦋<span>فراشة ملكية</span></div><div class="gift">🌹<span>وردة ذهبية</span></div><div class="gift">👑<span>تاج غزالة</span></div><div class="gift">🚘<span>سيارة فاخرة</span></div></div></div>
 </section>
 <p class="notice">غزالة GHAZALA © 2026 — بيانات الحساب من قاعدة بيانات غزالة.</p>
@@ -169,7 +183,7 @@ async function loadTab(name){
     b.disabled=true;b.textContent="جارٍ الشراء...";
     const {error:purchaseError}=await supabase.rpc("ghazala_purchase_store_item",{p_item_id:item.id,p_idempotency_key:crypto.randomUUID()});
     if(purchaseError){alert("لم تتم عملية الشراء: "+purchaseError.message);b.disabled=false;b.textContent="شراء لمدة شهر";return}
-    alert("تم الشراء بنجاح. العنصر موجود الآن في الشنطة وصلاحيته شهر من تاريخ الشراء.");
+    alert("تم الشراء بنجاح. العنصر موجود الآن في حقيبة وصلاحيته شهر من تاريخ الشراء.");
     await loadTab("bag");
    }));
   };
@@ -180,15 +194,15 @@ async function loadTab(name){
   const list=profileSummary?.achievements||[];
   $("tabContent").innerHTML="<h3>الأوسمة والإنجازات</h3>"+(list.length?'<div class="gift-grid">'+list.map(x=>'<div class="gift">🏅<span>'+String(x.title_ar||"إنجاز")+(x.expires_at?'<br>ينتهي '+new Date(x.expires_at).toLocaleDateString("ar-EG"):"")+'</span></div>').join("")+'</div>':'<p class="empty-note">لا توجد إنجازات نشطة معروضة لهذا الحساب حتى الآن.</p>');
  }else if(name==="frames"||name==="bag"){
-  if(!isOwner){$("tabContent").innerHTML="<h3>"+(name==="frames"?"الإطارات":"الشنطة")+"</h3><p class='empty-note'>محتويات الشنطة خاصة بصاحب الحساب.</p>";return}
+  if(!isOwner){$("tabContent").innerHTML="<h3>"+(name==="frames"?"الإطارات":"حقيبة")+"</h3><p class='empty-note'>محتويات حقيبة خاصة بصاحب الحساب.</p>";return}
   const {data:items,error:inventoryError}=await supabase.rpc("ghazala_get_my_inventory_v2");
-  if(inventoryError){showError("تعذر تحميل الشنطة: "+inventoryError.message);return}
+  if(inventoryError){showError("تعذر تحميل حقيبة: "+inventoryError.message);return}
   const rows=(items||[]).filter(x=>name!=="frames"||x.item_type==="frame");
   const active=rows.filter(x=>x.status==="active"&&new Date(x.expires_at)>new Date());
   const expired=rows.filter(x=>x.status!=="active"||new Date(x.expires_at)<=new Date());
   const dateLabel=value=>new Date(value).toLocaleDateString("ar-EG",{year:"numeric",month:"long",day:"numeric"});
   const cards=list=>list.map(x=>'<div class="gift">'+(x.asset_url?'<img src="'+String(x.asset_url).replace(/&/g,"&amp;").replace(/"/g,"&quot;")+'" alt="" style="width:66px;height:66px;object-fit:contain;flex-shrink:0">':(x.item_type==="frame"?"🖼️":x.item_type==="entrance_effect"?"🚘":"🎁"))+'<span><b>'+String(x.name_ar||x.item_code)+'</b><br>تاريخ الشراء: '+dateLabel(x.purchased_at)+'<br>ينتهي: '+dateLabel(x.expires_at)+(x.is_equipped?'<br><b style="color:#e9bd69">مفعّل حاليًا</b><br><button type="button" data-unequip="'+String(x.item_type)+'" style="margin-top:8px;padding:7px 10px;border:1px solid #ffffff55;background:#ffffff10;color:#fff;border-radius:9px;cursor:pointer">إلغاء التفعيل</button>':(x.status==="active"&&(x.item_type==="frame"||x.item_type==="entrance_effect")?'<br><button type="button" data-equip="'+String(x.inventory_id)+'" style="margin-top:8px;padding:7px 10px;border:1px solid #e9bd69;background:#e9bd6918;color:#e9bd69;border-radius:9px;cursor:pointer">تفعيل</button>':''))+'</span></div>').join("");
-  $("tabContent").innerHTML="<h3>"+(name==="frames"?"إطاراتك":"شنطتك")+"</h3>"+(active.length?'<p class="empty-note">العناصر المتاحة حاليًا</p><div class="gift-grid">'+cards(active)+'</div>':'<p class="empty-note">لا توجد عناصر سارية في الشنطة حاليًا.</p>')+(expired.length?'<h3 style="margin-top:20px">عناصر منتهية</h3><div class="gift-grid">'+cards(expired)+'</div>':"")+'<p class="empty-note" style="margin-top:14px">كل عنصر يتم شراؤه من المتجر تنتهي صلاحيته بعد شهر من تاريخ الشراء.</p>';
+  $("tabContent").innerHTML="<h3>"+(name==="frames"?"إطاراتك":"حقيبتك")+"</h3>"+(active.length?'<p class="empty-note">العناصر المتاحة حاليًا</p><div class="gift-grid">'+cards(active)+'</div>':'<p class="empty-note">لا توجد عناصر سارية في حقيبة حاليًا.</p>')+(expired.length?'<h3 style="margin-top:20px">عناصر منتهية</h3><div class="gift-grid">'+cards(expired)+'</div>':"")+'<p class="empty-note" style="margin-top:14px">كل عنصر يتم شراؤه من المتجر تنتهي صلاحيته بعد شهر من تاريخ الشراء.</p>';
   $("tabContent").querySelectorAll("button[data-unequip]").forEach(b=>b.addEventListener("click",async()=>{
    b.disabled=true;
    const {error:e}=await supabase.rpc("ghazala_unequip_cosmetic",{p_item_type:b.dataset.unequip});
