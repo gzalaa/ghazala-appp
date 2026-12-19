@@ -1898,7 +1898,7 @@ class RoomToolsBottomSheet extends StatelessWidget {
               ('game_center', 'مركز الألعاب', Icons.sports_esports, false),
             ]),
             _sectionTitle('أدوات الإدارة'),
-            _grid([
+            _grid(context, [
               ('sound_effect', 'مؤثر صوتي', Icons.graphic_eq, false),
               ('music', 'موسيقى', Icons.music_note, false),
               ('room_settings', 'إعدادات', Icons.tune, false),
@@ -1909,7 +1909,7 @@ class RoomToolsBottomSheet extends StatelessWidget {
               ('lock_room', 'قفل الغرفة', Icons.lock, false),
             ]),
             _sectionTitle('أدوات أخرى'),
-            _grid([
+            _grid(context, [
               ('mic_toggle', 'المايك', Icons.volume_up, false),
               ('share_room', 'مشاركة', Icons.share, false),
               ('visual_effect', 'مؤثر بصري', Icons.auto_awesome, false),
