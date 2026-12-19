@@ -453,3 +453,15 @@ The Supabase critical-severity security check returned no findings after the mig
 - Flutter/Dart toolchain is unavailable in this environment; no Flutter build or runtime test is claimed. Full live room testing remains deferred until domain deployment.
 - GitHub commit: `6d2976d080453e5242adb73f3c05896f81b5f6d1`.
 
+
+## Modular architecture foundation — 2026-12-19
+
+- Started a dedicated branch `architecture/modular-foundation`; existing `main` was not changed.
+- Added `ARCHITECTURE.md` defining the target modular architecture and incremental migration rules.
+- Added backend module boundaries and documentation under `backend/` for trusted services, shared infrastructure, realtime and background jobs.
+- Added a Flutter feature-first target layout in `mobile/lib/README.md`; the existing `main.dart` remains intact for now.
+- Added `docs/DATABASE_MODULE_MAP.md` mapping the live Supabase public tables to product domains.
+- Live catalog verification found all 64 public base tables have RLS enabled. Ten tables with zero policies are granted only to `postgres` and `service_role`, consistent with intentional service-only access. Other policy correctness still needs domain-by-domain review.
+- No database schema, user balance, inventory, payment, VIP rule, or production deployment was changed.
+- Next implementation step: inspect and extract Flutter app bootstrap/shared theme, then split one existing feature at a time without changing runtime behavior.
+- Flutter/Dart toolchain remains unavailable here; no build or runtime test is claimed. Full live testing remains deferred until domain deployment.
