@@ -55,3 +55,8 @@ Rules:
 - Owners can appoint, update, and remove up to 10 moderators from current room participants using the existing database RPCs.
 - The panel exposes only the supported permissions for kick, room password, and chat clearing. Do not expose mute-chat or background permissions until their corresponding user-facing actions are implemented and verified.
 - There is no room-specific kick audit log in the current schema/function behavior; do not present `admin_audit_events` as one.
+
+
+### Live audio boundary
+- The Flutter mobile client currently has no LiveKit dependency, token acquisition flow, or audio publishing/subscription implementation. Room seats and their mute flags are room-state data only; they do not provide live audio.
+- Do not add a paid media provider or server credentials without explicit provider/setup approval. Keep the final multi-device audio test for after domain deployment.
