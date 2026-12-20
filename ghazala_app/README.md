@@ -21,7 +21,7 @@ Never use a Supabase service-role or secret key in the ghazala_app application.
 
 ## Current implementation
 - Arabic RTL app shell and dark GHAZALA theme
-- Supabase email/password sign-in and sign-out
+- Passwordless Supabase OTP sign-in/registration by email or phone; the optional display name and Arabic language are passed as Auth user metadata for the existing profile bootstrap trigger.
 - Bottom navigation shell
 - Bag screen reads the signed-in user's inventory through `ghazala_get_my_inventory_v3`
 - Equip/unequip actions call the existing inventory RPC contracts
@@ -68,7 +68,7 @@ Detailed native music-capture integration boundary and implementation gates: [Ro
 
 
 ## Additional ghazala_app integrations — 2026-12-19
-- Auth screen supports email/password sign-in and Supabase account registration. Registration submits the display name and preferred language expected by the existing Auth profile-bootstrap trigger.
+- Auth screen uses Supabase OTP for both first-time registration and later sign-in. The optional display name and preferred language are sent as user metadata so the existing Auth profile/wallet bootstrap trigger can populate the profile. Delivery still depends on the project's existing email/SMS provider settings; those settings are not changed by this app code.
 - Home navigation opens an in-app notifications inbox backed by `public.notifications`. It reads only the signed-in user's rows under existing RLS and updates only `read_at` when an item is opened.
 - Notification delivery/push-device registration is not included in this inbox integration; native push setup remains separate work.
 - These screens are source-controlled only and have not been compiled or runtime-tested in this environment.

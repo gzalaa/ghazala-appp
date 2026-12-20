@@ -21,6 +21,7 @@ class _SignInScreenState extends State<SignInScreen> with SingleTickerProviderSt
       duration: const Duration(milliseconds: 1900),
     )..repeat(reverse: true);
   }
+  final _displayName = TextEditingController();
   final _phone = TextEditingController();
   final _email = TextEditingController();
   final _code = TextEditingController();
@@ -33,6 +34,7 @@ class _SignInScreenState extends State<SignInScreen> with SingleTickerProviderSt
   @override
   void dispose() {
     _logoPulse.dispose();
+    _displayName.dispose();
     _phone.dispose();
     _email.dispose();
     _code.dispose();
@@ -73,6 +75,14 @@ class _SignInScreenState extends State<SignInScreen> with SingleTickerProviderSt
     return value;
   }
 
+  Map<String, dynamic> _userMetadata() {
+    final name = _displayName.text.trim();
+    return {
+      'preferred_language': 'ar',
+      if (name.isNotEmpty) 'display_name': name,
+    };
+  }
+
   Future<void> _sendCode() async {
     if (_sending) return;
     FocusScope.of(context).unfocus();
@@ -83,14 +93,14 @@ class _SignInScreenState extends State<SignInScreen> with SingleTickerProviderSt
         if (!RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+$').hasMatch(email)) {
           throw const FormatException('اكتب بريدًا إلكترونيًا صحيحًا.');
         }
-        await Supabase.instance.client.auth.signInWithOtp(email: email);
+        await Supabase.instance.client.auth.signInWithOtp(email: email, data: _userMetadata());
         if (mounted) setState(() {
           _codeSent = true;
           _message = 'أرسلنا رمز التحقق إلى بريدك الإلكتروني $email';
         });
       } else {
         final phone = _normalizedPhone();
-        await Supabase.instance.client.auth.signInWithOtp(phone: phone);
+        await Supabase.instance.client.auth.signInWithOtp(phone: phone, data: _userMetadata());
         if (mounted) setState(() {
           _codeSent = true;
           _message = 'أرسلنا رمز التحقق برسالة SMS إلى $phone';
@@ -193,6 +203,14 @@ class _SignInScreenState extends State<SignInScreen> with SingleTickerProviderSt
                     if (_message != null)
                       _notice(_message!, const Color(0xFFB9E7C5)),
                     if (_codeSent) ...[
+                      TextField(
+                        controller: _displayName,
+                        textInputAction: TextInputAction.next,
+                        textDirection: TextDirection.rtl,
+                        style: const TextStyle(color: Colors.white),
+                        decoration: _decoration('اسم العرض (اختياري)', Icons.person_outline),
+                      ),
+                      const SizedBox(height: 12),
                       TextField(
                         controller: _useEmail ? _email : _phone,
                         readOnly: true,
