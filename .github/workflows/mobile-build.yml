@@ -17,6 +17,10 @@ on:
       - ".github/workflows/mobile-build.yml"
   workflow_dispatch:
 
+concurrency:
+  group: ghazala-mobile-${{ github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: read
 
