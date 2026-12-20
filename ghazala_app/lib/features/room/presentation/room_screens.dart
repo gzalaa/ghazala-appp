@@ -236,6 +236,13 @@ class RoomInfoScreen extends StatelessWidget {
               ],
             ),
           ),
+          if (roomId.isNotEmpty)
+            Positioned(
+              top: 150,
+              left: 8,
+              right: 8,
+              child: RoomGiftCelebrationOverlay(roomId: roomId),
+            ),
         ],
       ),
     );
@@ -1953,6 +1960,56 @@ class _RoomModeratorsPanelState extends State<RoomModeratorsPanel> {
   }
 }
 
+
+class RoomGiftCelebrationOverlay extends StatelessWidget {
+  RoomGiftCelebrationOverlay({super.key, required this.roomId});
+
+  final String roomId;
+  final RoomRepository _repository = RoomRepository();
+
+  @override
+  Widget build(BuildContext context) {
+    return IgnorePointer(
+      child: StreamBuilder<List<Map<String, dynamic>>>(
+        stream: _repository.watchRoomGiftEvents(roomId),
+        builder: (context, snapshot) {
+          final events = snapshot.data ?? const <Map<String, dynamic>>[];
+          if (events.isEmpty) return const SizedBox.shrink();
+          return FutureBuilder<List<Map<String, dynamic>>>(
+            future: _repository.fetchRoomGiftEventDetails(events),
+            builder: (context, details) {
+              if (!details.hasData || details.data!.isEmpty) {
+                return const SizedBox.shrink();
+              }
+              final event = details.data!.first;
+              final sender = event['sender'] as Map? ?? const {};
+              final recipient = event['recipient'] as Map? ?? const {};
+              final gift = event['gift'] as Map? ?? const {};
+              final giftName = gift['name_ar']?.toString().isNotEmpty == true
+                  ? gift['name_ar'].toString()
+                  : gift['name_en']?.toString() ?? 'هدية';
+              final quantity = (event['quantity'] as num?)?.toInt() ?? 1;
+              return AnimatedSwitcher(
+                duration: const Duration(milliseconds: 550),
+                switchInCurve: Curves.easeOutBack,
+                switchOutCurve: Curves.easeIn,
+                child: GiftBannerOverlay(
+                  key: ValueKey(event['id'] ?? event['created_at']),
+                  senderName: sender['display_name']?.toString() ?? 'عضو',
+                  receiverName: recipient['display_name']?.toString() ?? 'المضيف',
+                  giftText: quantity > 1 ? '$giftName × $quantity' : giftName,
+                  vipLabel: '',
+                  avatarUrl: sender['avatar_url']?.toString() ?? '',
+                  giftUrl: '',
+                ),
+              );
+            },
+          );
+        },
+      ),
+    );
+  }
+}
 
 class GiftBannerOverlay extends StatelessWidget {
   final String senderName;
