@@ -43,7 +43,7 @@ class _SignInScreenState extends State<SignInScreen> {
   }
 
   String _normalizedPhone() {
-    var value = _phone.text.trim().replaceAll(RegExp(r'[\\s()-]'), '');
+    var value = _phone.text.trim().replaceAll(RegExp(r'[\s()-]'), '');
     if (value.startsWith('00')) value = '+${value.substring(2)}';
     if (value.startsWith('01')) value = '+20${value.substring(1)}';
     if (value.startsWith('20')) value = '+$value';
@@ -84,7 +84,7 @@ class _SignInScreenState extends State<SignInScreen> {
     try {
       final phone = _normalizedPhone();
       final token = _code.text.trim();
-      if (!RegExp(r'^\\d{6}$').hasMatch(token)) {
+      if (!RegExp(r'^\d{6}$').hasMatch(token)) {
         throw const FormatException('اكتب رمز التحقق المكوّن من 6 أرقام.');
       }
       await Supabase.instance.client.auth.verifyOTP(
