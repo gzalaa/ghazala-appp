@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 const _callbackUrl = 'com.ghazala.app://login-callback/';
@@ -10,7 +11,17 @@ class SignInScreen extends StatefulWidget {
   State<SignInScreen> createState() => _SignInScreenState();
 }
 
-class _SignInScreenState extends State<SignInScreen> {
+class _SignInScreenState extends State<SignInScreen> with SingleTickerProviderStateMixin {
+  late final AnimationController _logoPulse;
+
+  @override
+  void initState() {
+    super.initState();
+    _logoPulse = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 1900),
+    )..repeat(reverse: true);
+  }
   final _phone = TextEditingController();
   final _code = TextEditingController();
   bool _sending = false;
@@ -20,6 +31,7 @@ class _SignInScreenState extends State<SignInScreen> {
 
   @override
   void dispose() {
+    _logoPulse.dispose();
     _phone.dispose();
     _code.dispose();
     super.dispose();
@@ -135,7 +147,22 @@ class _SignInScreenState extends State<SignInScreen> {
                         border: Border.all(color: gold.withValues(alpha: .8), width: 1.5),
                         boxShadow: [BoxShadow(color: gold.withValues(alpha: .18), blurRadius: 35, spreadRadius: 3)],
                       ),
-                      child: const Icon(Icons.nightlight_round, size: 62, color: gold),
+                      child: AnimatedBuilder(
+                        animation: _logoPulse,
+                        builder: (context, child) {
+                          final scale = 0.96 + (_logoPulse.value * 0.04);
+                          return Transform.scale(
+                            scale: scale,
+                            child: child,
+                          );
+                        },
+                        child: SvgPicture.asset(
+                          'assets/brand/ghazala-icon.svg',
+                          width: 94,
+                          height: 94,
+                          fit: BoxFit.contain,
+                        ),
+                      ),
                     ),
                     const SizedBox(height: 20),
                     const Text('غزالة', style: TextStyle(fontSize: 38, fontWeight: FontWeight.w800, color: gold, letterSpacing: 1.2)),
