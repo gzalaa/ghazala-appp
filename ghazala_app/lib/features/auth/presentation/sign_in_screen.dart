@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 const _callbackUrl = 'com.ghazala.app://login-callback/';
@@ -176,8 +175,8 @@ class _SignInScreenState extends State<SignInScreen> with SingleTickerProviderSt
                             child: child,
                           );
                         },
-                        child: SvgPicture.asset(
-                          'assets/brand/ghazala-icon.svg',
+                        child: Image.asset(
+                          'assets/brand/ghazala-original.webp',
                           width: 94,
                           height: 94,
                           fit: BoxFit.contain,
