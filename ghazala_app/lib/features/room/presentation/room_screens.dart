@@ -971,6 +971,8 @@ class _RoomPkPanelState extends State<RoomPkPanel> {
               final hostB = profiles.data?[battle['host_b']?.toString()] ?? {};
               final supportA = (battle['support_a'] as num?)?.toInt() ?? 0;
               final supportB = (battle['support_b'] as num?)?.toInt() ?? 0;
+              final supportTotal = supportA + supportB;
+              final supportRatio = supportTotal == 0 ? 0.5 : supportA / supportTotal;
               final isLive = battle['status'] == 'live';
               final winner = battle['winner_id']?.toString();
               final uid = _repository.currentUserId;
@@ -987,6 +989,44 @@ class _RoomPkPanelState extends State<RoomPkPanel> {
                         child: Text('VS', style: TextStyle(color: Color(0xFFE7C58C), fontWeight: FontWeight.bold))),
                       Expanded(child: _pkHost(hostB['display_name']?.toString() ?? 'المضيف الثاني', supportB)),
                     ]),
+                    const SizedBox(height: 13),
+                    TweenAnimationBuilder<double>(
+                      tween: Tween(begin: .5, end: supportRatio),
+                      duration: const Duration(milliseconds: 700),
+                      curve: Curves.easeOutCubic,
+                      builder: (context, ratio, _) => ClipRRect(
+                        borderRadius: BorderRadius.circular(20),
+                        child: SizedBox(
+                          height: 12,
+                          child: Stack(
+                            children: [
+                              Positioned.fill(
+                                child: Container(
+                                  decoration: const BoxDecoration(
+                                    gradient: LinearGradient(
+                                      colors: [Color(0xFF4B286D), Color(0xFF9A5CC8)],
+                                    ),
+                                  ),
+                                ),
+                              ),
+                              Align(
+                                alignment: Alignment.centerLeft,
+                                child: FractionallySizedBox(
+                                  widthFactor: ratio.clamp(.02, .98),
+                                  child: Container(
+                                    decoration: const BoxDecoration(
+                                      gradient: LinearGradient(
+                                        colors: [Color(0xFFFFE5A6), Color(0xFFC18432)],
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
                     const SizedBox(height: 12),
                     Text(isLive ? 'متبقي $remaining'
                       : winner == null ? 'انتهت الجولة بالتعادل'
