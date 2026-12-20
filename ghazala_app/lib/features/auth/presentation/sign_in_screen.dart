@@ -1,3 +1,6 @@
+import 'dart:async';
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -14,11 +17,16 @@ class _SignInScreenState extends State<SignInScreen> {
   final displayName = TextEditingController();
   bool loading = false;
   bool isSignUp = false;
+  bool obscurePassword = true;
   String? message;
   String? error;
 
   Future<void> submit() async {
     FocusScope.of(context).unfocus();
+
+    final emailValue = email.text.trim();
+    final passwordValue = password.text;
+
     setState(() {
       loading = true;
       error = null;
@@ -26,9 +34,18 @@ class _SignInScreenState extends State<SignInScreen> {
     });
 
     try {
+      if (emailValue.isEmpty) {
+        throw StateError('اكتب البريد الإلكتروني أولاً.');
+      }
+      final validEmail = RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+$');
+      if (!validEmail.hasMatch(emailValue)) {
+        throw StateError('اكتب بريدًا إلكترونيًا صحيحًا.');
+      }
+      if (passwordValue.isEmpty) {
+        throw StateError('اكتب كلمة المرور أولاً.');
+      }
+
       final auth = Supabase.instance.client.auth;
-      final emailValue = email.text.trim();
-      final passwordValue = password.text;
 
       if (isSignUp) {
         final name = displayName.text.trim();
@@ -50,7 +67,8 @@ class _SignInScreenState extends State<SignInScreen> {
 
         if (response.session == null && mounted) {
           setState(() {
-            message = 'تم إنشاء طلب الحساب. راجع بريدك الإلكتروني لتأكيد الحساب ثم سجّل الدخول.';
+            message =
+                'تم إنشاء الحساب. افتح رسالة التأكيد التي وصلتك على البريد الإلكتروني، ثم ارجع وسجّل الدخول.';
             isSignUp = false;
           });
         }
@@ -61,12 +79,35 @@ class _SignInScreenState extends State<SignInScreen> {
         );
       }
     } on AuthException catch (e) {
-      if (mounted) setState(() => error = e.message);
+      if (mounted) {
+        final text = e.message.toLowerCase();
+        setState(() {
+          if (text.contains('email not confirmed') ||
+              text.contains('email_not_confirmed')) {
+            error = 'البريد الإلكتروني لم يتم تأكيده بعد. افتح رسالة التأكيد ثم حاول الدخول.';
+          } else {
+            error = e.message;
+          }
+        });
+      }
     } on StateError catch (e) {
       if (mounted) setState(() => error = e.message);
-    } catch (_) {
+    } on SocketException {
       if (mounted) {
-        setState(() => error = 'تعذر إكمال العملية. راجع البيانات وحاول مرة أخرى.');
+        setState(() => error =
+            'تعذر الاتصال بخدمة غزالة. تأكد من الإنترنت وأن خدمة الحسابات نشطة.');
+      }
+    } on TimeoutException {
+      if (mounted) {
+        setState(() => error =
+            'الاتصال بخدمة غزالة استغرق وقتًا طويلًا. حاول مرة أخرى بعد قليل.');
+      }
+    } catch (e, stackTrace) {
+      debugPrint('GHAZALA auth error: $e');
+      debugPrintStack(stackTrace: stackTrace);
+      if (mounted) {
+        setState(() => error =
+            'حدث خطأ غير متوقع أثناء تسجيل الدخول. حاول مرة أخرى بعد التأكد من اتصال الإنترنت.');
       }
     } finally {
       if (mounted) setState(() => loading = false);
@@ -123,6 +164,7 @@ class _SignInScreenState extends State<SignInScreen> {
                       keyboardType: TextInputType.emailAddress,
                       textInputAction: TextInputAction.next,
                       autofillHints: const [AutofillHints.email],
+                      autocorrect: false,
                       decoration: const InputDecoration(
                         labelText: 'البريد الإلكتروني',
                         border: OutlineInputBorder(),
@@ -131,7 +173,7 @@ class _SignInScreenState extends State<SignInScreen> {
                     const SizedBox(height: 14),
                     TextField(
                       controller: password,
-                      obscureText: true,
+                      obscureText: obscurePassword,
                       textInputAction: TextInputAction.done,
                       autofillHints: isSignUp
                           ? const [AutofillHints.newPassword]
@@ -141,6 +183,17 @@ class _SignInScreenState extends State<SignInScreen> {
                         labelText: 'كلمة المرور',
                         helperText: isSignUp ? '8 أحرف على الأقل' : null,
                         border: const OutlineInputBorder(),
+                        suffixIcon: IconButton(
+                          tooltip: obscurePassword ? 'إظهار كلمة المرور' : 'إخفاء كلمة المرور',
+                          onPressed: () => setState(
+                            () => obscurePassword = !obscurePassword,
+                          ),
+                          icon: Icon(
+                            obscurePassword
+                                ? Icons.visibility
+                                : Icons.visibility_off,
+                          ),
+                        ),
                       ),
                     ),
                     if (error != null)
