@@ -1,14 +1,26 @@
 #!/usr/bin/env bash
 set -euo pipefail
 cd "$(dirname "$0")/.."
+SOURCE="assets/brand/ghazala-original.webp"
 mkdir -p /tmp/ghazala-icons assets/brand
-rsvg-convert -w 1024 -h 1024 assets/brand/ghazala-icon.svg -o /tmp/ghazala-icons/icon-1024.png
-# Keep a raster copy in Flutter assets as well as native launcher resources.
-rsvg-convert -w 512 -h 512 assets/brand/ghazala-icon.svg -o assets/brand/ghazala-icon.png
+if [[ ! -f "$SOURCE" ]]; then
+  echo "Missing original Ghazala brand image: $SOURCE" >&2
+  exit 1
+fi
+render_icon() {
+  local size="$1" output="$2"
+  magick "$SOURCE" -auto-orient -resize "${size}x${size}" \
+    -gravity center -background "#21113F" -alpha remove -alpha off \
+    -extent "${size}x${size}" "$output"
+}
+# Generate a raster Flutter asset and native Android launcher icons from the
+# approved original brand artwork, not the legacy vector placeholder.
+render_icon 512 assets/brand/ghazala-icon.png
+render_icon 1024 /tmp/ghazala-icons/icon-1024.png
 for spec in "mdpi 48" "hdpi 72" "xhdpi 96" "xxhdpi 144" "xxxhdpi 192"; do
   read -r density size <<< "$spec"
   mkdir -p "android/app/src/main/res/mipmap-$density"
-  rsvg-convert -w "$size" -h "$size" assets/brand/ghazala-icon.svg -o "android/app/src/main/res/mipmap-$density/ic_launcher.png"
+  render_icon "$size" "android/app/src/main/res/mipmap-$density/ic_launcher.png"
 done
 rm -f android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml
 rm -f android/app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml
@@ -22,7 +34,7 @@ images=[]
 for points, scale, idiom in items:
     px=round(points*scale)
     name=f"Icon-{str(points).replace('.','-')}@{scale}x.png"
-    subprocess.run(["rsvg-convert","-w",str(px),"-h",str(px),"assets/brand/ghazala-icon.svg","-o",str(out/name)],check=True)
+    subprocess.run(["magick","/tmp/ghazala-icons/icon-1024.png","-resize",f"{px}x{px}",str(out/name)],check=True)
     images.append({"filename":name,"idiom":idiom,"scale":f"{scale}x","size":f"{points}x{points}"})
 (out/"Contents.json").write_text(json.dumps({"images":images,"info":{"author":"xcode","version":1}},indent=2)+"\n")
 PY
