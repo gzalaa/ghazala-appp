@@ -139,18 +139,97 @@ class RoomInfoScreen extends StatelessWidget {
                             ),
                             const SizedBox(height: 8),
                             RoomSeatBoard(roomId: roomId, seatCapacity: seats),
-                            const SizedBox(height: 12),
-                            _glassPanel(child: RoomAudioPanel(roomId: roomId)),
-                            const SizedBox(height: 12),
+                            const SizedBox(height: 14),
+                            Row(
+                              children: [
+                                Expanded(
+                                  child: OutlinedButton.icon(
+                                    onPressed: () => showModalBottomSheet<void>(
+                                      context: context,
+                                      isScrollControlled: true,
+                                      backgroundColor: Colors.transparent,
+                                      builder: (sheetContext) => SafeArea(
+                                        child: Container(
+                                          constraints: BoxConstraints(
+                                            maxHeight: MediaQuery.of(sheetContext).size.height * .9,
+                                          ),
+                                          decoration: const BoxDecoration(
+                                            color: Color(0xFF241B12),
+                                            borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+                                          ),
+                                          child: SingleChildScrollView(
+                                            padding: const EdgeInsets.all(16),
+                                            child: Column(
+                                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                                              children: [
+                                                Center(
+                                                  child: Container(
+                                                    width: 42,
+                                                    height: 4,
+                                                    decoration: BoxDecoration(
+                                                      color: Colors.white30,
+                                                      borderRadius: BorderRadius.circular(8),
+                                                    ),
+                                                  ),
+                                                ),
+                                                const SizedBox(height: 14),
+                                                const Text(
+                                                  'إعدادات الغرفة',
+                                                  style: TextStyle(
+                                                    color: Color(0xFFFFE6B4),
+                                                    fontSize: 19,
+                                                    fontWeight: FontWeight.bold,
+                                                  ),
+                                                ),
+                                                const SizedBox(height: 12),
+                                                _glassPanel(child: RoomAudioPanel(roomId: roomId)),
+                                                const SizedBox(height: 10),
+                                                _glassPanel(child: RoomPkPanel(roomId: roomId)),
+                                                const SizedBox(height: 10),
+                                                _glassPanel(child: RoomManagementPanel(roomId: roomId)),
+                                                const SizedBox(height: 10),
+                                                _glassPanel(child: RoomModeratorsPanel(roomId: roomId)),
+                                              ],
+                                            ),
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                    icon: const Icon(Icons.settings_rounded),
+                                    label: const Text('إعدادات الغرفة'),
+                                  ),
+                                ),
+                                const SizedBox(width: 10),
+                                Expanded(
+                                  child: FilledButton.icon(
+                                    onPressed: () => showModalBottomSheet<void>(
+                                      context: context,
+                                      isScrollControlled: true,
+                                      backgroundColor: Colors.transparent,
+                                      builder: (sheetContext) => SafeArea(
+                                        child: Container(
+                                          constraints: BoxConstraints(
+                                            maxHeight: MediaQuery.of(sheetContext).size.height * .9,
+                                          ),
+                                          decoration: const BoxDecoration(
+                                            color: Color(0xFF241B12),
+                                            borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+                                          ),
+                                          child: SingleChildScrollView(
+                                            padding: const EdgeInsets.all(16),
+                                            child: RoomGiftPanel(roomId: roomId),
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                    icon: const Icon(Icons.card_giftcard_rounded),
+                                    label: const Text('الهدايا'),
+                                  ),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 14),
                             _glassPanel(child: RoomChatPanel(roomId: roomId)),
-                            const SizedBox(height: 12),
-                            _glassPanel(child: RoomGiftPanel(roomId: roomId)),
-                            const SizedBox(height: 12),
-                            _glassPanel(child: RoomPkPanel(roomId: roomId)),
-                            const SizedBox(height: 12),
-                            _glassPanel(child: RoomManagementPanel(roomId: roomId)),
-                            const SizedBox(height: 12),
-                            _glassPanel(child: RoomModeratorsPanel(roomId: roomId)),
                           ],
                         ),
                 ),
