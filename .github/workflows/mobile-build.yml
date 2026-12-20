@@ -64,12 +64,32 @@ jobs:
         working-directory: ghazala_app
         run: flutter analyze --no-pub --no-fatal-infos
 
+      - name: Cache Gradle dependencies
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ runner.os }}-${{ hashFiles('ghazala_app/android/**/*.gradle*', 'ghazala_app/android/gradle/wrapper/gradle-wrapper.properties') }}
+          restore-keys: |
+            gradle-${{ runner.os }}-
+
       - name: Build Android debug APK
         working-directory: ghazala_app
-        run: >-
-          flutter build apk --debug
-          --dart-define=SUPABASE_URL=https://febcaompqtklccrkfmrp.supabase.co
-          --dart-define=SUPABASE_ANON_KEY=sb_publishable_b4fJPGrx3S1Z0ep-GCZtpA_TyLd5eAn
+        shell: bash
+        run: |
+          for attempt in 1 2 3; do
+            if flutter build apk --debug \
+              --dart-define=SUPABASE_URL=https://febcaompqtklccrkfmrp.supabase.co \
+              --dart-define=SUPABASE_ANON_KEY=sb_publishable_b4fJPGrx3S1Z0ep-GCZtpA_TyLd5eAn; then
+              exit 0
+            fi
+            if [ "$attempt" -lt 3 ]; then
+              echo "Android build failed; retrying after transient dependency errors (attempt $attempt/3)."
+              sleep $((attempt * 30))
+            fi
+          done
+          exit 1
 
       - name: Upload Android APK
         uses: actions/upload-artifact@v4
