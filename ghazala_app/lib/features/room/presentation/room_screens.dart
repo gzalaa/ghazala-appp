@@ -1012,7 +1012,7 @@ class _RoomPkPanelState extends State<RoomPkPanel> {
                               Align(
                                 alignment: Alignment.centerLeft,
                                 child: FractionallySizedBox(
-                                  widthFactor: ratio.clamp(.02, .98),
+                                  widthFactor: ratio.clamp(.02, .98).toDouble(),
                                   child: Container(
                                     decoration: const BoxDecoration(
                                       gradient: LinearGradient(
