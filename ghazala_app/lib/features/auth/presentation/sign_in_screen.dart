@@ -23,7 +23,9 @@ class _SignInScreenState extends State<SignInScreen> with SingleTickerProviderSt
     )..repeat(reverse: true);
   }
   final _phone = TextEditingController();
+  final _email = TextEditingController();
   final _code = TextEditingController();
+  bool _useEmail = true;
   bool _sending = false;
   bool _codeSent = false;
   String? _error;
@@ -33,6 +35,7 @@ class _SignInScreenState extends State<SignInScreen> with SingleTickerProviderSt
   void dispose() {
     _logoPulse.dispose();
     _phone.dispose();
+    _email.dispose();
     _code.dispose();
     super.dispose();
   }
@@ -76,10 +79,20 @@ class _SignInScreenState extends State<SignInScreen> with SingleTickerProviderSt
     FocusScope.of(context).unfocus();
     setState(() { _sending = true; _error = null; _message = null; });
     try {
-      final phone = _normalizedPhone();
-      await Supabase.instance.client.auth.signInWithOtp(phone: phone);
-      if (mounted) {
-        setState(() {
+      if (_useEmail) {
+        final email = _email.text.trim().toLowerCase();
+        if (!RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+$').hasMatch(email)) {
+          throw const FormatException('اكتب بريدًا إلكترونيًا صحيحًا.');
+        }
+        await Supabase.instance.client.auth.signInWithOtp(email: email);
+        if (mounted) setState(() {
+          _codeSent = true;
+          _message = 'أرسلنا رمز التحقق إلى بريدك الإلكتروني $email';
+        });
+      } else {
+        final phone = _normalizedPhone();
+        await Supabase.instance.client.auth.signInWithOtp(phone: phone);
+        if (mounted) setState(() {
           _codeSent = true;
           _message = 'أرسلنا رمز التحقق برسالة SMS إلى $phone';
         });
@@ -89,27 +102,28 @@ class _SignInScreenState extends State<SignInScreen> with SingleTickerProviderSt
     } on AuthException catch (e) {
       if (mounted) setState(() => _error = e.message);
     } catch (_) {
-      if (mounted) setState(() => _error = 'تعذر إرسال رمز التحقق. تحقق من الرقم والاتصال وحاول مجددًا.');
+      if (mounted) setState(() => _error = 'تعذر إرسال رمز التحقق. تحقق من البيانات والاتصال وحاول مجددًا.');
     } finally {
       if (mounted) setState(() => _sending = false);
     }
   }
 
-  Future<void> _verifyCode() async {
+    Future<void> _verifyCode() async {
     if (_sending) return;
     FocusScope.of(context).unfocus();
     setState(() { _sending = true; _error = null; _message = null; });
     try {
-      final phone = _normalizedPhone();
       final token = _code.text.trim();
       if (!RegExp(r'^\d{6}$').hasMatch(token)) {
         throw const FormatException('اكتب رمز التحقق المكوّن من 6 أرقام.');
       }
-      await Supabase.instance.client.auth.verifyOTP(
-        phone: phone,
-        token: token,
-        type: OtpType.sms,
-      );
+      if (_useEmail) {
+        final email = _email.text.trim().toLowerCase();
+        await Supabase.instance.client.auth.verifyOTP(email: email, token: token, type: OtpType.email);
+      } else {
+        final phone = _normalizedPhone();
+        await Supabase.instance.client.auth.verifyOTP(phone: phone, token: token, type: OtpType.sms);
+      }
     } on FormatException catch (e) {
       if (mounted) setState(() => _error = e.message);
     } on AuthException catch (e) {
@@ -121,7 +135,7 @@ class _SignInScreenState extends State<SignInScreen> with SingleTickerProviderSt
     }
   }
 
-  @override
+    @override
   Widget build(BuildContext context) {
     const gold = Color(0xFFE6C477);
     const purple = Color(0xFF21113F);
@@ -181,12 +195,15 @@ class _SignInScreenState extends State<SignInScreen> with SingleTickerProviderSt
                       _notice(_message!, const Color(0xFFB9E7C5)),
                     if (_codeSent) ...[
                       TextField(
-                        controller: _phone,
+                        controller: _useEmail ? _email : _phone,
                         readOnly: true,
-                        keyboardType: TextInputType.phone,
+                        keyboardType: _useEmail ? TextInputType.emailAddress : TextInputType.phone,
                         textDirection: TextDirection.ltr,
                         style: const TextStyle(color: Colors.white),
-                        decoration: _decoration('رقم الهاتف مع كود الدولة', Icons.phone_android),
+                        decoration: _decoration(
+                          _useEmail ? 'البريد الإلكتروني' : 'رقم الهاتف مع كود الدولة',
+                          _useEmail ? Icons.email_outlined : Icons.phone_android,
+                        ),
                       ),
                       const SizedBox(height: 12),
                       TextField(
@@ -202,7 +219,7 @@ class _SignInScreenState extends State<SignInScreen> with SingleTickerProviderSt
                       _primaryButton('تأكيد الرمز', _verifyCode, _sending),
                       TextButton(
                         onPressed: _sending ? null : () => setState(() { _codeSent = false; _code.clear(); _error = null; _message = null; }),
-                        child: const Text('تغيير رقم الهاتف', style: TextStyle(color: gold)),
+                        child: Text(_useEmail ? 'تغيير البريد الإلكتروني' : 'تغيير رقم الهاتف', style: const TextStyle(color: gold)),
                       ),
                       TextButton(
                         onPressed: _sending ? null : _sendCode,
@@ -224,15 +241,24 @@ class _SignInScreenState extends State<SignInScreen> with SingleTickerProviderSt
                         ),
                       ),
                       const SizedBox(height: 14),
+                      Row(
+                        children: [
+                          Expanded(child: _methodButton('البريد الإلكتروني', _useEmail, () => setState(() { _useEmail = true; _error = null; _message = null; }))),
+                          const SizedBox(width: 10),
+                          Expanded(child: _methodButton('رقم الهاتف', !_useEmail, () => setState(() { _useEmail = false; _error = null; _message = null; }))),
+                        ],
+                      ),
+                      const SizedBox(height: 14),
                       TextField(
-                        controller: _phone,
-                        keyboardType: TextInputType.phone,
+                        controller: _useEmail ? _email : _phone,
+                        keyboardType: _useEmail ? TextInputType.emailAddress : TextInputType.phone,
                         textDirection: TextDirection.ltr,
+                        autocorrect: false,
                         style: const TextStyle(color: Colors.white),
-                        decoration: _decoration('رقم الهاتف مع كود الدولة', Icons.phone_android),
+                        decoration: _decoration(_useEmail ? 'البريد الإلكتروني' : 'رقم الهاتف مع كود الدولة', _useEmail ? Icons.email_outlined : Icons.phone_android),
                       ),
                       const SizedBox(height: 18),
-                      _primaryButton('المتابعة برقم الهاتف', _sendCode, _sending),
+                      _primaryButton(_useEmail ? 'المتابعة بالبريد الإلكتروني' : 'المتابعة برقم الهاتف', _sendCode, _sending),
                     ],
                     if (_sending) ...[
                       const SizedBox(height: 18),
@@ -249,6 +275,18 @@ class _SignInScreenState extends State<SignInScreen> with SingleTickerProviderSt
       ),
     );
   }
+
+  Widget _methodButton(String label, bool selected, VoidCallback onTap) => OutlinedButton(
+    onPressed: _sending ? null : onTap,
+    style: OutlinedButton.styleFrom(
+      foregroundColor: selected ? const Color(0xFFE6C477) : Colors.white70,
+      side: BorderSide(color: selected ? const Color(0xFFE6C477) : Colors.white24, width: selected ? 1.5 : 1),
+      padding: const EdgeInsets.symmetric(vertical: 13),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(13)),
+      backgroundColor: selected ? const Color(0xFFE6C477).withValues(alpha: .10) : Colors.transparent,
+    ),
+    child: Text(label, style: const TextStyle(fontWeight: FontWeight.w600)),
+  );
 
   Widget _notice(String text, Color color) => Container(
     width: double.infinity,
