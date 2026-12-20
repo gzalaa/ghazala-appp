@@ -2095,7 +2095,7 @@ class _RoomGiftCelebrationOverlayState
   }
 }
 
-class GiftCelebrationCard extends StatelessWidget {
+class GiftCelebrationCard extends StatefulWidget {
   final String senderName;
   final String receiverName;
   final String giftText;
@@ -2111,28 +2111,55 @@ class GiftCelebrationCard extends StatelessWidget {
     required this.avatarUrl,
   });
 
+  @override
+  State<GiftCelebrationCard> createState() => _GiftCelebrationCardState();
+}
+
+class _GiftCelebrationCardState extends State<GiftCelebrationCard>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _pulse;
+
+  @override
+  void initState() {
+    super.initState();
+    _pulse = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 820),
+      lowerBound: .88,
+      upperBound: 1.12,
+    )..repeat(reverse: true);
+  }
+
+  @override
+  void dispose() {
+    _pulse.dispose();
+    super.dispose();
+  }
+
   IconData get _icon {
-    if (animationKey.contains('rose')) return Icons.local_florist_rounded;
-    if (animationKey.contains('heart')) return Icons.favorite_rounded;
-    if (animationKey.contains('crown')) return Icons.workspace_premium_rounded;
-    if (animationKey.contains('diamond')) return Icons.diamond_rounded;
-    if (animationKey.contains('car')) return Icons.directions_car_filled_rounded;
-    if (animationKey.contains('rocket')) return Icons.rocket_launch_rounded;
-    if (animationKey.contains('castle')) return Icons.castle_rounded;
-    if (animationKey.contains('lion')) return Icons.pets_rounded;
-    if (animationKey.contains('yacht')) return Icons.directions_boat_filled_rounded;
-    if (animationKey.contains('galaxy')) return Icons.auto_awesome_rounded;
-    if (animationKey.contains('ghazala')) return Icons.stars_rounded;
+    final key = widget.animationKey;
+    if (key.contains('rose')) return Icons.local_florist_rounded;
+    if (key.contains('heart')) return Icons.favorite_rounded;
+    if (key.contains('crown')) return Icons.workspace_premium_rounded;
+    if (key.contains('diamond')) return Icons.diamond_rounded;
+    if (key.contains('car')) return Icons.directions_car_filled_rounded;
+    if (key.contains('rocket')) return Icons.rocket_launch_rounded;
+    if (key.contains('castle')) return Icons.castle_rounded;
+    if (key.contains('lion')) return Icons.pets_rounded;
+    if (key.contains('yacht')) return Icons.directions_boat_filled_rounded;
+    if (key.contains('galaxy')) return Icons.auto_awesome_rounded;
+    if (key.contains('ghazala')) return Icons.stars_rounded;
     return Icons.card_giftcard_rounded;
   }
 
   List<Color> get _colors {
-    if (animationKey.contains('heart')) return const [Color(0xFF8D244E), Color(0xFFE45D83)];
-    if (animationKey.contains('diamond')) return const [Color(0xFF176A83), Color(0xFF72D9E8)];
-    if (animationKey.contains('rocket') || animationKey.contains('galaxy')) {
+    final key = widget.animationKey;
+    if (key.contains('heart')) return const [Color(0xFF8D244E), Color(0xFFE45D83)];
+    if (key.contains('diamond')) return const [Color(0xFF176A83), Color(0xFF72D9E8)];
+    if (key.contains('rocket') || key.contains('galaxy')) {
       return const [Color(0xFF38236F), Color(0xFF9A6BE8)];
     }
-    if (animationKey.contains('ghazala')) return const [Color(0xFF8C5A19), Color(0xFFFFE2A0)];
+    if (key.contains('ghazala')) return const [Color(0xFF8C5A19), Color(0xFFFFE2A0)];
     return const [Color(0xFF684323), Color(0xFFD6AD62)];
   }
 
@@ -2162,8 +2189,10 @@ class GiftCelebrationCard extends StatelessWidget {
             CircleAvatar(
               radius: 19,
               backgroundColor: const Color(0xAA25172B),
-              backgroundImage: avatarUrl.isEmpty ? null : NetworkImage(avatarUrl),
-              child: avatarUrl.isEmpty
+              backgroundImage: widget.avatarUrl.isEmpty
+                  ? null
+                  : NetworkImage(widget.avatarUrl),
+              child: widget.avatarUrl.isEmpty
                   ? const Icon(Icons.person_rounded, color: Colors.white, size: 19)
                   : null,
             ),
@@ -2176,7 +2205,17 @@ class GiftCelebrationCard extends StatelessWidget {
                 color: Colors.white.withValues(alpha: .16),
                 border: Border.all(color: const Color(0xFFFFE6B4), width: 1),
               ),
-              child: Icon(_icon, color: const Color(0xFFFFF0C8), size: 29),
+              child: AnimatedBuilder(
+                animation: _pulse,
+                builder: (context, child) => Transform.scale(
+                  scale: _pulse.value,
+                  child: Transform.rotate(
+                    angle: (_pulse.value - 1) * 1.8,
+                    child: child,
+                  ),
+                ),
+                child: Icon(_icon, color: const Color(0xFFFFF0C8), size: 29),
+              ),
             ),
             const SizedBox(width: 10),
             Expanded(
@@ -2185,7 +2224,7 @@ class GiftCelebrationCard extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Text(
-                    '$senderName  ←  $receiverName',
+                    '${widget.senderName}  ←  ${widget.receiverName}',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
@@ -2196,7 +2235,7 @@ class GiftCelebrationCard extends StatelessWidget {
                   ),
                   const SizedBox(height: 3),
                   Text(
-                    giftText,
+                    widget.giftText,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
