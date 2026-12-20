@@ -47,7 +47,7 @@ class _SignInScreenState extends State<SignInScreen> {
     if (value.startsWith('00')) value = '+${value.substring(2)}';
     if (value.startsWith('01')) value = '+20${value.substring(1)}';
     if (value.startsWith('20')) value = '+$value';
-    if (!RegExp(r'^\\+[1-9]\\d{7,14}
+    if (!RegExp(r'^\+[1-9][0-9]{7,14}$').hasMatch(value)) {
       throw const FormatException('اكتب رقم الهاتف بكود الدولة، مثال: +2010XXXXXXXX');
     }
     return value;
