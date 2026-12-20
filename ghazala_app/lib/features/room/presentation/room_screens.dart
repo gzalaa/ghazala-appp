@@ -2002,50 +2002,94 @@ class _RoomModeratorsPanelState extends State<RoomModeratorsPanel> {
 }
 
 
-class RoomGiftCelebrationOverlay extends StatelessWidget {
-  RoomGiftCelebrationOverlay({super.key, required this.roomId});
+class RoomGiftCelebrationOverlay extends StatefulWidget {
+  const RoomGiftCelebrationOverlay({super.key, required this.roomId});
 
   final String roomId;
+
+  @override
+  State<RoomGiftCelebrationOverlay> createState() =>
+      _RoomGiftCelebrationOverlayState();
+}
+
+class _RoomGiftCelebrationOverlayState
+    extends State<RoomGiftCelebrationOverlay> {
   final RoomRepository _repository = RoomRepository();
+  StreamSubscription<List<Map<String, dynamic>>>? _subscription;
+  Timer? _hideTimer;
+  String? _lastEventId;
+  bool _receivedInitialSnapshot = false;
+  Map<String, dynamic>? _activeEvent;
+
+  @override
+  void initState() {
+    super.initState();
+    _subscription = _repository.watchRoomGiftEvents(widget.roomId).listen(
+      _handleGiftEvents,
+      onError: (_) {},
+    );
+  }
+
+  Future<void> _handleGiftEvents(List<Map<String, dynamic>> events) async {
+    final sorted = [...events]
+      ..sort((a, b) => DateTime.tryParse(b['created_at']?.toString() ?? '') 
+          ?.compareTo(DateTime.tryParse(a['created_at']?.toString() ?? '') ?? DateTime(1970)) ?? 0);
+    if (!_receivedInitialSnapshot) {
+      _receivedInitialSnapshot = true;
+      if (sorted.isNotEmpty) _lastEventId = sorted.first['id']?.toString();
+      return;
+    }
+    if (sorted.isEmpty) return;
+    final newest = sorted.first;
+    final eventId = newest['id']?.toString();
+    if (eventId == null || eventId == _lastEventId) return;
+    _lastEventId = eventId;
+
+    try {
+      final details = await _repository.fetchRoomGiftEventDetails([newest]);
+      if (!mounted || details.isEmpty) return;
+      _hideTimer?.cancel();
+      setState(() => _activeEvent = details.first);
+      _hideTimer = Timer(const Duration(seconds: 6), () {
+        if (mounted) setState(() => _activeEvent = null);
+      });
+    } catch (_) {
+      // A failed celebration lookup must not interrupt the room experience.
+    }
+  }
+
+  @override
+  void dispose() {
+    _hideTimer?.cancel();
+    _subscription?.cancel();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
+    final event = _activeEvent;
+    if (event == null) return const SizedBox.shrink();
+    final sender = event['sender'] as Map? ?? const {};
+    final recipient = event['recipient'] as Map? ?? const {};
+    final gift = event['gift'] as Map? ?? const {};
+    final giftName = gift['name_ar']?.toString().isNotEmpty == true
+        ? gift['name_ar'].toString()
+        : gift['name_en']?.toString() ?? 'هدية';
+    final quantity = (event['quantity'] as num?)?.toInt() ?? 1;
+
     return IgnorePointer(
-      child: StreamBuilder<List<Map<String, dynamic>>>(
-        stream: _repository.watchRoomGiftEvents(roomId),
-        builder: (context, snapshot) {
-          final events = snapshot.data ?? const <Map<String, dynamic>>[];
-          if (events.isEmpty) return const SizedBox.shrink();
-          return FutureBuilder<List<Map<String, dynamic>>>(
-            future: _repository.fetchRoomGiftEventDetails(events),
-            builder: (context, details) {
-              if (!details.hasData || details.data!.isEmpty) {
-                return const SizedBox.shrink();
-              }
-              final event = details.data!.first;
-              final sender = event['sender'] as Map? ?? const {};
-              final recipient = event['recipient'] as Map? ?? const {};
-              final gift = event['gift'] as Map? ?? const {};
-              final giftName = gift['name_ar']?.toString().isNotEmpty == true
-                  ? gift['name_ar'].toString()
-                  : gift['name_en']?.toString() ?? 'هدية';
-              final quantity = (event['quantity'] as num?)?.toInt() ?? 1;
-              return AnimatedSwitcher(
-                duration: const Duration(milliseconds: 550),
-                switchInCurve: Curves.easeOutBack,
-                switchOutCurve: Curves.easeIn,
-                child: GiftCelebrationCard(
-                  key: ValueKey(event['id'] ?? event['created_at']),
-                  senderName: sender['display_name']?.toString() ?? 'عضو',
-                  receiverName: recipient['display_name']?.toString() ?? 'المضيف',
-                  giftText: quantity > 1 ? '$giftName × $quantity' : giftName,
-                  animationKey: gift['animation_key']?.toString() ?? '',
-                  avatarUrl: sender['avatar_url']?.toString() ?? '',
-                ),
-              );
-            },
-          );
-        },
+      child: AnimatedSwitcher(
+        duration: const Duration(milliseconds: 420),
+        switchInCurve: Curves.easeOutBack,
+        switchOutCurve: Curves.easeIn,
+        child: GiftCelebrationCard(
+          key: ValueKey(event['id'] ?? event['created_at']),
+          senderName: sender['display_name']?.toString() ?? 'عضو',
+          receiverName: recipient['display_name']?.toString() ?? 'المضيف',
+          giftText: quantity > 1 ? '$giftName × $quantity' : giftName,
+          animationKey: gift['animation_key']?.toString() ?? '',
+          avatarUrl: sender['avatar_url']?.toString() ?? '',
+        ),
       ),
     );
   }
