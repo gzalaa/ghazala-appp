@@ -41,10 +41,16 @@ class _SignInScreenState extends State<SignInScreen> with SingleTickerProviderSt
     if (_sending) return;
     setState(() { _sending = true; _error = null; _message = null; });
     try {
-      await Supabase.instance.client.auth.signInWithOAuth(
+      final launched = await Supabase.instance.client.auth.signInWithOAuth(
         OAuthProvider.google,
         redirectTo: _callbackUrl,
+        // Use the system browser so the OAuth deep link returns to the app
+        // instead of leaving an embedded browser on a blank callback page.
+        authScreenLaunchMode: LaunchMode.externalApplication,
       );
+      if (!launched) {
+        throw const AuthException('تعذر فتح صفحة تسجيل الدخول عبر Google.');
+      }
     } on AuthException catch (e) {
       if (mounted) setState(() => _error = e.message);
     } catch (_) {
