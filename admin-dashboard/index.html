@@ -66,9 +66,11 @@ async function loadSection(section){
 }
 async function startDashboard(session){
  if(!session){showLogin();return;}
- const {data:profile,error}=await supabase.from('profiles').select('display_name,role,is_suspended').eq('id',session.user.id).maybeSingle();
- if(error||!profile||profile.role!=='super_admin'||profile.is_suspended===true){await supabase.auth.signOut();showLogin('هذا الحساب ليس لديه صلاحية السوبر أدمن.');return;}
- showDashboard();$('welcome').textContent='مرحبًا '+(profile.display_name||'سوبر أدمن')+' — تم التحقق من الصلاحية.';
+ // Do not read privileged profile columns from the browser. The database RPC
+ // independently checks role=super_admin and the account suspension flag.
+ const {error:accessError}=await supabase.rpc('super_admin_admin_section',{p_section:'rooms',p_limit:1});
+ if(accessError){await supabase.auth.signOut();showLogin('هذا الحساب ليس لديه صلاحية السوبر أدمن.');return;}
+ showDashboard();$('welcome').textContent='تم التحقق من صلاحية السوبر أدمن من قاعدة البيانات.';
  const {data:summary,error:summaryError}=await supabase.rpc('ghazala_admin_dashboard_summary');
  const metrics=$('metrics');metrics.replaceChildren();
  const metricLabels={users_total:'الأعضاء',rooms_live:'الغرف المباشرة',withdrawals_pending:'طلبات السحب المعلقة',reports_open:'البلاغات المفتوحة',payments_pending:'المدفوعات المعلقة',agencies_active:'الوكالات النشطة',video_enabled:'الفيديو'};
