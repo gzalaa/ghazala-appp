@@ -2,7 +2,7 @@ name: Deploy GHAZALA preview to GitHub Pages
 
 on:
   push:
-    branches: [main]
+    branches: [main, reintegrate/v1.19-room-experience]
   workflow_dispatch:
 
 permissions:
