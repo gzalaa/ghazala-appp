@@ -16,23 +16,46 @@ class RoomInfoScreen extends StatelessWidget {
     final title = room['title']?.toString() ?? 'غرفة غزالة';
     final image = room['room_image_url']?.toString() ?? '';
     final seats = (room['max_seats'] as num?)?.toInt() ?? 10;
+    // Preserve the dedicated photo themes from the original GHAZALA room design.
+    final roomTheme = roomId == '81af6aae-6532-478c-9ad1-695d2a00ad0c'
+        ? 'music'
+        : roomId == '917120c9-f49a-44ac-ac49-8903a8a02d9b'
+            ? 'quran'
+            : '';
+    final themeImage = roomTheme == 'music'
+        ? 'https://musick.com.au/assets/images/artists/ben-lee.webp'
+        : roomTheme == 'quran'
+            ? 'https://luqmanacademy.net/wp-content/uploads/2024/07/WhatsApp-Image-2024-10-18-at-01.45.05_3b75ddba-e1729206780882.jpg'
+            : '';
+    final themeOverlay = roomTheme == 'quran'
+        ? const Color(0xCC0A160F)
+        : const Color(0xCC10081D);
     return Scaffold(
       backgroundColor: const Color(0xFF1D1711),
       body: Stack(
         children: [
           Positioned.fill(
-            child: image.isEmpty
-                ? SvgPicture.asset(
+            child: (themeImage.isNotEmpty || image.isNotEmpty)
+                ? Image.network(
+                    themeImage.isNotEmpty ? themeImage : image,
+                    fit: BoxFit.cover,
+                    errorBuilder: (_, __, ___) => image.isNotEmpty && themeImage.isNotEmpty
+                        ? Image.network(
+                            image,
+                            fit: BoxFit.cover,
+                            errorBuilder: (_, ___, ____) => SvgPicture.asset(
+                              'assets/rooms/arabian_night.svg',
+                              fit: BoxFit.cover,
+                            ),
+                          )
+                        : SvgPicture.asset(
+                            'assets/rooms/arabian_night.svg',
+                            fit: BoxFit.cover,
+                          ),
+                  )
+                : SvgPicture.asset(
                     'assets/rooms/arabian_night.svg',
                     fit: BoxFit.cover,
-                  )
-                : Image.network(
-                    image,
-                    fit: BoxFit.cover,
-                    errorBuilder: (_, __, ___) => SvgPicture.asset(
-                      'assets/rooms/arabian_night.svg',
-                      fit: BoxFit.cover,
-                    ),
                   ),
           ),
           Positioned.fill(
@@ -42,8 +65,10 @@ class RoomInfoScreen extends StatelessWidget {
                   begin: Alignment.topCenter,
                   end: Alignment.bottomCenter,
                   colors: [
-                    const Color(0xCC17110B),
-                    const Color(0x88302418),
+                    themeOverlay,
+                    roomTheme == 'quran'
+                        ? const Color(0x88304738)
+                        : const Color(0x88302448),
                     const Color(0xF21D1711),
                   ],
                   stops: const [0, .38, 1],
