@@ -26,6 +26,7 @@ class _SignInScreenState extends State<SignInScreen> with SingleTickerProviderSt
   final _email = TextEditingController();
   final _code = TextEditingController();
   bool _useEmail = true;
+  bool _isSignUp = false;
   bool _sending = false;
   bool _codeSent = false;
   String? _error;
@@ -93,17 +94,29 @@ class _SignInScreenState extends State<SignInScreen> with SingleTickerProviderSt
         if (!RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+$').hasMatch(email)) {
           throw const FormatException('اكتب بريدًا إلكترونيًا صحيحًا.');
         }
-        await Supabase.instance.client.auth.signInWithOtp(email: email, data: _userMetadata());
+        await Supabase.instance.client.auth.signInWithOtp(
+          email: email,
+          shouldCreateUser: _isSignUp,
+          data: _userMetadata(),
+        );
         if (mounted) setState(() {
           _codeSent = true;
-          _message = 'أرسلنا رمز التحقق إلى بريدك الإلكتروني $email';
+          _message = _isSignUp
+              ? 'أرسلنا رمز إنشاء حسابك إلى بريدك الإلكتروني $email'
+              : 'أرسلنا رمز تسجيل الدخول إلى بريدك الإلكتروني $email';
         });
       } else {
         final phone = _normalizedPhone();
-        await Supabase.instance.client.auth.signInWithOtp(phone: phone, data: _userMetadata());
+        await Supabase.instance.client.auth.signInWithOtp(
+          phone: phone,
+          shouldCreateUser: _isSignUp,
+          data: _userMetadata(),
+        );
         if (mounted) setState(() {
           _codeSent = true;
-          _message = 'أرسلنا رمز التحقق برسالة SMS إلى $phone';
+          _message = _isSignUp
+              ? 'أرسلنا رمز إنشاء حسابك برسالة SMS إلى $phone'
+              : 'أرسلنا رمز تسجيل الدخول برسالة SMS إلى $phone';
         });
       }
     } on FormatException catch (e) {
@@ -204,14 +217,6 @@ class _SignInScreenState extends State<SignInScreen> with SingleTickerProviderSt
                       _notice(_message!, const Color(0xFFB9E7C5)),
                     if (_codeSent) ...[
                       TextField(
-                        controller: _displayName,
-                        textInputAction: TextInputAction.next,
-                        textDirection: TextDirection.rtl,
-                        style: const TextStyle(color: Colors.white),
-                        decoration: _decoration('اسم العرض (اختياري)', Icons.person_outline),
-                      ),
-                      const SizedBox(height: 12),
-                      TextField(
                         controller: _useEmail ? _email : _phone,
                         readOnly: true,
                         keyboardType: _useEmail ? TextInputType.emailAddress : TextInputType.phone,
@@ -243,6 +248,24 @@ class _SignInScreenState extends State<SignInScreen> with SingleTickerProviderSt
                         child: const Text('إعادة إرسال الرمز', style: TextStyle(color: Colors.white70)),
                       ),
                     ] else ...[
+                      Row(
+                        children: [
+                          Expanded(child: _methodButton('تسجيل الدخول', !_isSignUp, () => setState(() { _isSignUp = false; _error = null; _message = null; }))),
+                          const SizedBox(width: 10),
+                          Expanded(child: _methodButton('إنشاء حساب جديد', _isSignUp, () => setState(() { _isSignUp = true; _error = null; _message = null; }))),
+                        ],
+                      ),
+                      const SizedBox(height: 14),
+                      if (_isSignUp) ...[
+                        TextField(
+                          controller: _displayName,
+                          textInputAction: TextInputAction.next,
+                          textDirection: TextDirection.rtl,
+                          style: const TextStyle(color: Colors.white),
+                          decoration: _decoration('اسم العرض (اختياري)', Icons.person_outline),
+                        ),
+                        const SizedBox(height: 14),
+                      ],
                       SizedBox(
                         width: double.infinity,
                         child: OutlinedButton.icon(
@@ -275,7 +298,11 @@ class _SignInScreenState extends State<SignInScreen> with SingleTickerProviderSt
                         decoration: _decoration(_useEmail ? 'البريد الإلكتروني' : 'رقم الهاتف مع كود الدولة', _useEmail ? Icons.email_outlined : Icons.phone_android),
                       ),
                       const SizedBox(height: 18),
-                      _primaryButton(_useEmail ? 'المتابعة بالبريد الإلكتروني' : 'المتابعة برقم الهاتف', _sendCode, _sending),
+                      _primaryButton(
+                        _isSignUp ? 'إرسال رمز إنشاء الحساب' : (_useEmail ? 'إرسال رمز تسجيل الدخول' : 'إرسال رمز تسجيل الدخول'),
+                        _sendCode,
+                        _sending,
+                      ),
                     ],
                     if (_sending) ...[
                       const SizedBox(height: 18),
