@@ -37,8 +37,22 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
   @override
   Widget build(BuildContext context) {
     final term = search.text.trim().toLowerCase();
-    final visible = rooms.where((r) => term.isEmpty ||
-      '${r['title'] ?? ''} ${r['description'] ?? ''} ${r['room_code'] ?? ''}'.toLowerCase().contains(term)).toList();
+    final categoryTerms = <String, List<String>>{
+      'دردشة': ['دردشة', 'chat'],
+      'تعرف على أصدقاء': ['أصدقاء', 'تعارف', 'friends'],
+      'موسيقى': ['موسيقى', 'music', 'غناء'],
+      'تحديات': ['تحدي', 'تحديات', 'challenge', 'pk'],
+    };
+    final visible = rooms.where((r) {
+      final searchable =
+          '${r['title'] ?? ''} ${r['description'] ?? ''} ${r['room_code'] ?? ''}'
+              .toLowerCase();
+      final matchesSearch = term.isEmpty || searchable.contains(term);
+      final terms = categoryTerms[category];
+      final matchesCategory = terms == null ||
+          terms.any((word) => searchable.contains(word.toLowerCase()));
+      return matchesSearch && matchesCategory;
+    }).toList();
     return RefreshIndicator(
       color: _gold,
       onRefresh: loadRooms,
