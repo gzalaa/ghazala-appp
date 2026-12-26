@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#17131d"><title>GHAZALA | لوحة الإدارة</title>
+<style>
+:root{color-scheme:dark;--bg:#17131d;--panel:#241d2c;--line:#51405d;--gold:#d9b56f;--text:#fff4e4;--muted:#b9a9c5;--purple:#8d67ae}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 85% 0,#3b2b4d 0,transparent 34%),var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+header{padding:22px max(18px,calc((100vw - 1180px)/2));border-bottom:1px solid #ffffff18;display:flex;align-items:center;justify-content:space-between;gap:14px}
+.brand{font-weight:900;letter-spacing:2px;color:var(--gold)}.sub{font-size:12px;color:var(--muted);margin-top:4px}
+main{max-width:1180px;margin:auto;padding:24px 18px 60px}.panel{background:#241d2ceF;border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:0 16px 50px #0004}
+h1{font-size:23px;margin:0 0 8px}h2{font-size:17px;margin:0 0 14px}.muted{color:var(--muted)}.hidden{display:none!important}
+input,button{font:inherit;border-radius:11px;padding:12px 14px;border:1px solid var(--line)}input{width:100%;background:#17131d;color:var(--text);margin:8px 0 12px}button{cursor:pointer;background:var(--gold);color:#211728;border:0;font-weight:800}button.secondary{background:#382b46;color:var(--text);border:1px solid var(--line)}button:disabled{opacity:.5;cursor:wait}
+#login{max-width:440px;margin:8vh auto}.status{min-height:24px;color:var(--gold);font-size:13px;margin-top:10px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px;margin:20px 0}.metric{background:#1b1622;border:1px solid var(--line);padding:16px;border-radius:14px}.metric span{display:block;color:var(--muted);font-size:12px}.metric strong{display:block;font-size:25px;color:var(--gold);margin-top:7px}
+.nav{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}.nav button{background:#30263a;color:var(--text);border:1px solid var(--line);font-size:13px}.nav button.active{background:var(--gold);color:#211728}
+.table-wrap{overflow:auto;border:1px solid var(--line);border-radius:12px}table{border-collapse:collapse;width:100%;min-width:720px;font-size:12px}th,td{padding:11px 12px;border-bottom:1px solid #ffffff14;text-align:right;vertical-align:top;max-width:280px;overflow-wrap:anywhere}th{background:#30263a;color:var(--gold);position:sticky;top:0}tr:last-child td{border:0}
+.note{border-right:3px solid var(--gold);padding:10px 13px;background:#d9b56f12;color:#e7d9c5;border-radius:8px;font-size:13px;line-height:1.7;margin-top:18px}
+@media(max-width:600px){header{padding:16px}main{padding:18px 12px}.panel{padding:16px}h1{font-size:20px}}
+</style>
+</head>
+<body>
+<header><div><div class="brand">GHAZALA</div><div class="sub">لوحة تحكم السوبر أدمن</div></div><button id="logout" class="secondary hidden">تسجيل الخروج</button></header>
+<main>
+<section id="login" class="panel">
+<h1>دخول الإدارة</h1><p class="muted">استخدم بريد حساب الإدارة. لن يتم إنشاء حساب جديد من هذه الصفحة.</p>
+<form id="loginForm"><label for="email">البريد الإلكتروني</label><input id="email" type="email" autocomplete="email" required placeholder="admin@example.com"><button id="sendLink" type="submit">إرسال رابط الدخول</button></form>
+<div id="loginStatus" class="status" role="status"></div>
+</section>
+<section id="dashboard" class="hidden">
+<div class="panel"><h1>لوحة الإدارة</h1><div class="muted" id="welcome">جارٍ التحقق من الصلاحيات…</div><div class="cards" id="metrics"></div></div>
+<nav class="nav" id="sections"></nav>
+<div class="panel"><h2 id="sectionTitle">نظرة عامة</h2><div class="muted" id="sectionStatus">اختر قسمًا لعرض بياناته.</div><div id="tableArea"></div></div>
+<div class="note">وضع قراءة فقط: لا توجد أزرار لتغيير الأرصدة أو المدفوعات أو صلاحيات الأعضاء في هذه النسخة. كل طلب بيانات يمر عبر صلاحيات قاعدة البيانات.</div>
+</section>
+</main>
+<script type="module">
+import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+const SUPABASE_URL='https://febcaompqtklccrkfmrp.supabase.co';
+const SUPABASE_KEY='sb_publishable_b4fJPGrx3S1Z0ep-GCZtpA_TyLd5eAn';
+const supabase=createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{flowType:'pkce',autoRefreshToken:true,persistSession:true,detectSessionInUrl:true}});
+const $=id=>document.getElementById(id);
+const labels={staff:'فريق العمل',permissions:'الصلاحيات',agencies:'الوكالات',reports:'البلاغات',withdrawals:'طلبات السحب',payments:'المدفوعات',designs:'تصميمات الهدايا',vip_approvals:'موافقات VIP',store:'المتجر',rooms:'الغرف',audit:'سجل الإدارة'};
+let activeSection='rooms';
+function showLogin(message=''){ $('login').classList.remove('hidden');$('dashboard').classList.add('hidden');$('logout').classList.add('hidden');$('loginStatus').textContent=message; }
+function showDashboard(){ $('login').classList.add('hidden');$('dashboard').classList.remove('hidden');$('logout').classList.remove('hidden'); }
+function safeValue(value){if(value===null||value===undefined)return '—';if(typeof value==='object')return JSON.stringify(value);return String(value);}
+function renderTable(rows){
+ const area=$('tableArea');area.replaceChildren();
+ if(!Array.isArray(rows)||rows.length===0){$('sectionStatus').textContent='لا توجد سجلات في هذا القسم.';return;}
+ $('sectionStatus').textContent='عدد السجلات المعروضة: '+rows.length;
+ const keys=[...new Set(rows.flatMap(row=>Object.keys(row)))];
+ const wrap=document.createElement('div');wrap.className='table-wrap';
+ const table=document.createElement('table'),thead=document.createElement('thead'),head=document.createElement('tr');
+ for(const key of keys){const th=document.createElement('th');th.textContent=key;head.append(th);}thead.append(head);table.append(thead);
+ const tbody=document.createElement('tbody');
+ for(const row of rows){const tr=document.createElement('tr');for(const key of keys){const td=document.createElement('td');td.textContent=safeValue(row[key]);tr.append(td);}tbody.append(tr);}
+ table.append(tbody);wrap.append(table);area.append(wrap);
+}
+async function loadSection(section){
+ activeSection=section;$('sectionTitle').textContent=labels[section]||section;$('sectionStatus').textContent='جارٍ تحميل البيانات…';$('tableArea').replaceChildren();
+ document.querySelectorAll('#sections button').forEach(b=>b.classList.toggle('active',b.dataset.section===section));
+ const {data,error}=await supabase.rpc('super_admin_admin_section',{p_section:section,p_limit:50});
+ if(error){$('sectionStatus').textContent='تعذر تحميل القسم: '+error.message;return;}
+ renderTable(data?.rows||[]);
+}
+async function startDashboard(session){
+ if(!session){showLogin();return;}
+ // Do not read privileged profile columns from the browser. The database RPC
+ // independently checks role=super_admin and the account suspension flag.
+ const {error:accessError}=await supabase.rpc('super_admin_admin_section',{p_section:'rooms',p_limit:1});
+ if(accessError){await supabase.auth.signOut();showLogin('هذا الحساب ليس لديه صلاحية السوبر أدمن.');return;}
+ showDashboard();$('welcome').textContent='تم التحقق من صلاحية السوبر أدمن من قاعدة البيانات.';
+ const {data:summary,error:summaryError}=await supabase.rpc('ghazala_admin_dashboard_summary');
+ const metrics=$('metrics');metrics.replaceChildren();
+ const metricLabels={users_total:'الأعضاء',rooms_live:'الغرف المباشرة',withdrawals_pending:'طلبات السحب المعلقة',reports_open:'البلاغات المفتوحة',payments_pending:'المدفوعات المعلقة',agencies_active:'الوكالات النشطة',video_enabled:'الفيديو'};
+ if(summaryError){$('welcome').textContent+=' · تعذر تحميل الملخص: '+summaryError.message;}
+ else for(const [key,label] of Object.entries(metricLabels)){const card=document.createElement('div');card.className='metric';const span=document.createElement('span');span.textContent=label;const strong=document.createElement('strong');strong.textContent=key==='video_enabled'?(summary[key]?'مفعّل':'مغلق'):safeValue(summary[key]);card.append(span,strong);metrics.append(card);}
+ const nav=$('sections');nav.replaceChildren();
+ for(const [key,label] of Object.entries(labels)){const button=document.createElement('button');button.type='button';button.dataset.section=key;button.textContent=label;button.addEventListener('click',()=>loadSection(key));nav.append(button);}
+ await loadSection(activeSection);
+}
+$('loginForm').addEventListener('submit',async event=>{
+ event.preventDefault();const email=$('email').value.trim();const button=$('sendLink');button.disabled=true;$('loginStatus').textContent='جارٍ إرسال رابط آمن…';
+ const {error}=await supabase.auth.signInWithOtp({email,options:{shouldCreateUser:false,emailRedirectTo:window.location.href}});
+ button.disabled=false;$('loginStatus').textContent=error?'تعذر إرسال الرابط: '+error.message:'تم إرسال رابط الدخول. افتحه من نفس المتصفح لإكمال تسجيل الدخول.';
+});
+$('logout').addEventListener('click',async()=>{await supabase.auth.signOut();showLogin('تم تسجيل الخروج.');});
+supabase.auth.onAuthStateChange((_event,session)=>{if(session)startDashboard(session);else showLogin();});
+const {data:{session}}=await supabase.auth.getSession();await startDashboard(session);
+</script>
+</body></html>
