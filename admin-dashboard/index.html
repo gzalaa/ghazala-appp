@@ -80,6 +80,7 @@ function renderTable(rows,section){const area=$('tableArea');area.replaceChildre
  for(const k of keys)html+='<td>'+esc(safe(r[k]))+'</td>';
  let a=[];
  if(section==='store'){a.push(btn('edit-store',r.id,'تعديل'));a.push(btn('disable-store',r.id,r.is_active?'إيقاف':'تفعيل',r.is_active?'danger':'good'))}
+ if(section==='banners')a.push(btn('edit-banner',r.id,'تعديل الإعلان'));
  if(section==='agencies')a.push(btn('edit-agency',r.id,'إدارة الوكالة'));
  if(section==='reports')a.push(btn('edit-report',r.id,'تحديث البلاغ'));
  if(section==='designs'||section==='vip_approvals'){if(r.review_status==='pending'||r.approved===false){a.push(btn('approve-design',r.id,'موافقة','good'));a.push(btn('reject-design',r.id,'رفض','danger'))}}
@@ -112,6 +113,7 @@ function openBannerEditor(row){const fields=[inputField('title','عنوان ال
 }
 async function perform(action,id){const row=findRow(id);if(!row)return;
  if(action==='edit-store')return openStoreEditor(row);
+ if(action==='edit-banner')return openBannerEditor(row);
  if(action==='disable-store'){const reason=prompt('اكتب سبب التفعيل أو الإيقاف (5 أحرف على الأقل):');if(!reason||reason.trim().length<5)return;await rpc('ghazala_vip_manage_catalog_item',{p_item_id:row.id,p_item_type:row.item_type,p_item_code:row.item_code,p_name_ar:row.name_ar,p_name_en:row.name_en,p_coin_price:Number(row.coin_price),p_asset_url:row.asset_url||'',p_is_active:!row.is_active,p_reason:reason,p_request_id:requestId()});return loadSection('store')}
  if(action==='edit-agency'){return openEditor('إدارة الوكالة',[inputField('status','حالة الوكالة',row.status,'select',{options:['pending','active','suspended','closed'].map(x=>({value:x,label:x}))}),inputField('commission_enabled','تفعيل العمولة',row.commission_enabled,'checkbox'),inputField('recharge_target_egp','هدف الشحن بالجنيه',row.recharge_target_egp,'number'),reasonField()],async v=>{await rpc('super_admin_manage_agency',{p_agency_id:row.id,p_status:v.status,p_commission_enabled:v.commission_enabled,p_recharge_target_egp:Number(v.recharge_target_egp),p_reason:v.reason,p_request_id:requestId()});await loadSection('agencies')})}
  if(action==='edit-report'){return openEditor('تحديث البلاغ',[inputField('status','الحالة',row.status,'select',{options:['open','reviewing','resolved','rejected'].map(x=>({value:x,label:x}))}),reasonField()],async v=>{await rpc('super_admin_update_report_status',{p_report_id:row.id,p_status:v.status,p_reason:v.reason,p_request_id:requestId()});await loadSection('reports')})}
