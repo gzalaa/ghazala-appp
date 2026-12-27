@@ -5,6 +5,7 @@ import 'package:ghazala_mobile/features/auth/ghazala_auth_screen.dart';
 import 'package:livekit_client/livekit_client.dart';
 import 'package:ghazala_mobile/features/room/data/ghazala_live_audio_service.dart';
 import 'package:ghazala_mobile/features/room/presentation/room_chat_panel.dart';
+import 'package:ghazala_mobile/features/room/presentation/room_gift_panel.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -546,6 +547,8 @@ class _RoomInfoScreenState extends State<RoomInfoScreen> {
           else
             const Text('معرّف الغرفة غير متاح لعرض المقاعد.'),
           if (roomId.isNotEmpty) RoomChatPanel(roomId: roomId),
+          if (roomId.isNotEmpty && (widget.room['owner_id']?.toString().isNotEmpty ?? false))
+            RoomGiftPanel(roomId: roomId, ownerId: widget.room['owner_id'].toString()),
           const Padding(
             padding: EdgeInsets.only(top: 16),
             child: Text(
