@@ -10,6 +10,7 @@ class GhazalaLiveAudioService {
   Room? _room;
   String? _roomId;
   bool _connecting = false;
+  int _generation = 0;
 
   bool get isConnected => _room?.connectionState == ConnectionState.connected;
   bool get isConnecting => _connecting;
@@ -29,8 +30,9 @@ class GhazalaLiveAudioService {
     if (_connecting) throw StateError('audio_connection_timeout');
 
     _connecting = true;
+    final generation = ++_generation;
     try {
-      await disconnect();
+      await _closeCurrent();
 
       final response = await client.functions.invoke(
         'ghazala-media-token',
@@ -59,8 +61,19 @@ class GhazalaLiveAudioService {
         if (participant == null) {
           throw StateError('livekit_local_participant_missing');
         }
+        if (generation != _generation) {
+          await nextRoom.disconnect();
+          await nextRoom.dispose();
+          return;
+        }
         if (publishMicrophone) {
           await participant.setMicrophoneEnabled(true);
+        }
+        if (generation != _generation) {
+          await participant.setMicrophoneEnabled(false);
+          await nextRoom.disconnect();
+          await nextRoom.dispose();
+          return;
         }
         _room = nextRoom;
         _roomId = roomId;
@@ -87,6 +100,11 @@ class GhazalaLiveAudioService {
   }
 
   Future<void> disconnect() async {
+    _generation++;
+    await _closeCurrent();
+  }
+
+  Future<void> _closeCurrent() async {
     final current = _room;
     _room = null;
     _roomId = null;
