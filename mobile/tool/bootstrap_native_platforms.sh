@@ -31,6 +31,11 @@ for permission in sorted(required - existing):
     node.set(android + "name", permission)
     root.insert(0, node)
 tree.write(manifest, encoding="utf-8", xml_declaration=True)
+# Keep the conventional Android namespace prefix: Flutter's embedding
+# migration detector reads the literal android:name / android:value names.
+manifest_text = manifest.read_text()
+manifest_text = manifest_text.replace("xmlns:ns0=", "xmlns:android=").replace("ns0:", "android:")
+manifest.write_text(manifest_text)
 
 plist = Path("ios/Runner/Info.plist")
 text = plist.read_text()
