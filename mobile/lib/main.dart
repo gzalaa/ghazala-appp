@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:ghazala_mobile/features/room/data/ghazala_live_audio_service.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -478,7 +479,7 @@ class _RoomCard extends StatelessWidget {
           : Image.network(url, fit: BoxFit.cover, errorBuilder: (_, __, ___) =>
               const ColoredBox(color: Color(0xFF352A42), child: Icon(Icons.graphic_eq, size: 38, color: Color(0xFFE4C7FF))))),
         Expanded(child: Padding(padding: const EdgeInsets.all(12), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text((room['title'] ?? 'غرفة صوتية').toString(), maxLines: 1, overflow: TextOverflow.ellipsis,
+          Text((widget.room['title'] ?? 'غرفة صوتية').toString(), maxLines: 1, overflow: TextOverflow.ellipsis,
             style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
           const SizedBox(height: 5),
           Text((room['description'] ?? 'غرفة صوتية مباشرة').toString(), maxLines: 2, overflow: TextOverflow.ellipsis,
@@ -492,15 +493,65 @@ class _RoomCard extends StatelessWidget {
   }
 }
 
-class RoomInfoScreen extends StatelessWidget {
+class RoomInfoScreen extends StatefulWidget {
   final Map<String, dynamic> room;
   const RoomInfoScreen({super.key, required this.room});
 
   @override
+  State<RoomInfoScreen> createState() => _RoomInfoScreenState();
+}
+
+class _RoomInfoScreenState extends State<RoomInfoScreen> {
+  String get _roomId => widget.room['id']?.toString() ?? '';
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _connectAsListener());
+  }
+
+  Future<void> _connectAsListener() async {
+    if (_roomId.isEmpty || !mounted) return;
+    try {
+      await GhazalaLiveAudioService.instance.connect(
+        roomId: _roomId,
+        publishMicrophone: false,
+      );
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('تعذر الاتصال بصوت الغرفة الآن. جرّب الجلوس على مقعد المايك.')),
+        );
+      }
+    }
+  }
+
+  Future<void> _leaveRoom() async {
+    await GhazalaLiveAudioService.instance.disconnect();
+    final user = Supabase.instance.client.auth.currentUser;
+    if (user != null && _roomId.isNotEmpty) {
+      try {
+        await Supabase.instance.client.rpc(
+          'ghazala_leave_room_seat',
+          params: {'p_room_id': _roomId},
+        );
+      } catch (_) {
+        // A user who was not seated has nothing to release.
+      }
+    }
+  }
+
+  @override
+  void dispose() {
+    _leaveRoom();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final url = room['room_image_url']?.toString() ?? '';
-    final roomId = room['id']?.toString() ?? '';
-    final maxSeats = (room['max_seats'] as num?)?.toInt() ?? 0;
+    final url = widget.room['room_image_url']?.toString() ?? '';
+    final roomId = _roomId;
+    final maxSeats = (widget.room['max_seats'] as num?)?.toInt() ?? 0;
     return Scaffold(
       appBar: AppBar(title: const Text('الغرفة الصوتية')),
       body: ListView(
@@ -532,13 +583,13 @@ class RoomInfoScreen extends StatelessWidget {
           ),
           const SizedBox(height: 8),
           Text(
-            (room['description'] ?? 'لا يوجد وصف للغرفة.').toString(),
+            (widget.room['description'] ?? 'لا يوجد وصف للغرفة.').toString(),
             style: const TextStyle(color: Colors.white70, height: 1.6),
           ),
           ListTile(
             leading: const Icon(Icons.confirmation_number_outlined),
             title: const Text('رقم الغرفة'),
-            subtitle: Text((room['room_code'] ?? '—').toString()),
+            subtitle: Text((widget.room['room_code'] ?? '—').toString()),
           ),
           ListTile(
             leading: const Icon(Icons.event_seat_outlined),
@@ -558,7 +609,7 @@ class RoomInfoScreen extends StatelessWidget {
           const Padding(
             padding: EdgeInsets.only(top: 16),
             child: Text(
-              'تحديث المقاعد مباشر من قاعدة البيانات. الانضمام الصوتي وأدوات الغرفة ستُربط بمسارات الصلاحيات المعتمدة قبل تفعيلها.',
+              'الصوت المباشر متصل بخدمة LiveKit. المايك يفتح فقط بعد حجز مقعد مسموح به.',
               style: TextStyle(color: Colors.white60, height: 1.6),
             ),
           ),
@@ -639,9 +690,17 @@ class _RoomSeatBoardState extends State<RoomSeatBoard> {
       if (occupant == user.id) {
         await client.rpc('ghazala_leave_room_seat',
             params: {'p_room_id': widget.roomId});
+        try {
+          await GhazalaLiveAudioService.instance.connect(
+            roomId: widget.roomId,
+            publishMicrophone: false,
+          );
+        } catch (_) {
+          await GhazalaLiveAudioService.instance.disconnect();
+        }
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('غادرت المايك.')),
+            const SnackBar(content: Text('غادرت المايك وأُغلق الميكروفون.')),
           );
         }
       } else {
@@ -649,9 +708,19 @@ class _RoomSeatBoardState extends State<RoomSeatBoard> {
           'p_room_id': widget.roomId,
           'p_seat_no': seatNo,
         });
+        try {
+          await GhazalaLiveAudioService.instance.connect(
+            roomId: widget.roomId,
+            publishMicrophone: true,
+          );
+        } catch (_) {
+          await client.rpc('ghazala_leave_room_seat',
+              params: {'p_room_id': widget.roomId});
+          rethrow;
+        }
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text('تم حجز المايك رقم $seatNo.')),
+            SnackBar(content: Text('تم حجز المايك رقم $seatNo وتشغيل الصوت.')),
           );
         }
       }
