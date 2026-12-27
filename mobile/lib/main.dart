@@ -730,7 +730,8 @@ class _RoomSeatBoardState extends State<RoomSeatBoard> {
                     childAspectRatio: 0.92,
                   ),
                   itemBuilder: (context, index) {
-                    final seat = byNumber[index + 1];
+                    final seatNo = index + 1;
+                    final seat = byNumber[seatNo];
                     final userId = seat?['user_id']?.toString();
                     final profile = userId == null ? null : profiles[userId];
                     final name = profile?['display_name']?.toString() ?? 'مقعد فارغ';
