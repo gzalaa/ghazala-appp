@@ -79,8 +79,27 @@ class _RoomChatPanelState extends State<RoomChatPanel> {
         SizedBox(height: 230, child: StreamBuilder<List<Map<String, dynamic>>>(
           stream: _messages,
           builder: (context, snapshot) {
-            if (snapshot.hasError) return const Center(
-              child: Text('الدردشة غير متاحة حاليًا.', style: TextStyle(color: Colors.white70)));
+            if (snapshot.hasError) {
+              debugPrint('GHAZALA room chat stream error: ${snapshot.error}');
+              return Center(
+                child: Padding(
+                  padding: const EdgeInsets.all(12),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      const Text('تعذر تحميل رسائل الغرفة.',
+                          style: TextStyle(color: Colors.white70)),
+                      const SizedBox(height: 8),
+                      SelectableText(
+                        snapshot.error.toString(),
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(color: Colors.white38, fontSize: 10),
+                      ),
+                    ],
+                  ),
+                ),
+              );
+            }
             if (!snapshot.hasData) return const Center(child: CircularProgressIndicator());
             final messages = snapshot.data!;
             if (messages.isEmpty) return const Center(
