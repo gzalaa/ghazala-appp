@@ -584,6 +584,7 @@ class RoomSeatBoard extends StatefulWidget {
 
 class _RoomSeatBoardState extends State<RoomSeatBoard> {
   late final Stream<List<Map<String, dynamic>>> _seatStream;
+  bool _seatActionBusy = false;
 
   @override
   void initState() {
@@ -597,20 +598,78 @@ class _RoomSeatBoardState extends State<RoomSeatBoard> {
   Future<Map<String, Map<String, dynamic>>> _loadSeatProfiles(
     List<Map<String, dynamic>> seats,
   ) async {
-    final ids = seats
-        .map((seat) => seat['user_id']?.toString() ?? '')
-        .where((id) => id.isNotEmpty)
-        .toSet()
-        .toList();
-    if (ids.isEmpty) return {};
-    final rows = await Supabase.instance.client
-        .from('profiles')
-        .select('id,display_name,avatar_url,vip_level')
-        .inFilter('id', ids);
+    final hasOccupants = seats.any((seat) => seat['user_id'] != null);
+    if (!hasOccupants) return {};
+    final rows = await Supabase.instance.client.rpc(
+      'ghazala_room_seat_profiles',
+      params: {'p_room_id': widget.roomId},
+    ) as List;
     return {
       for (final row in rows)
-        (row['id'] ?? '').toString(): Map<String, dynamic>.from(row as Map),
+        (row['user_id'] ?? '').toString(): Map<String, dynamic>.from(row as Map),
     };
+  }
+
+  Future<void> _onSeatTap(int seatNo, Map<String, dynamic>? seat) async {
+    if (_seatActionBusy) return;
+    final client = Supabase.instance.client;
+    final user = client.auth.currentUser;
+    if (user == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('سجّل الدخول أولاً للجلوس على المايك.')),
+      );
+      return;
+    }
+    final occupant = seat?['user_id']?.toString();
+    if (seat?['is_locked'] == true) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('هذا المايك مقفول من إدارة الغرفة.')),
+      );
+      return;
+    }
+    if (occupant != null && occupant != user.id) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('هذا المايك مشغول بالفعل.')),
+      );
+      return;
+    }
+
+    setState(() => _seatActionBusy = true);
+    try {
+      if (occupant == user.id) {
+        await client.rpc('ghazala_leave_room_seat',
+            params: {'p_room_id': widget.roomId});
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('غادرت المايك.')),
+          );
+        }
+      } else {
+        await client.rpc('ghazala_claim_room_seat', params: {
+          'p_room_id': widget.roomId,
+          'p_seat_no': seatNo,
+        });
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text('تم حجز المايك رقم $seatNo.')),
+          );
+        }
+      }
+    } catch (error) {
+      final raw = error.toString();
+      final message = raw.contains('seat_occupied_or_locked')
+          ? 'المايك لم يعد متاحًا، اختر مقعدًا آخر.'
+          : raw.contains('room_or_seat_unavailable')
+              ? 'الغرفة أو المايك غير متاح حاليًا.'
+              : 'تعذر تنفيذ طلب المايك. حاول مرة أخرى.';
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(message)),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _seatActionBusy = false);
+    }
   }
 
   @override
@@ -633,9 +692,8 @@ class _RoomSeatBoardState extends State<RoomSeatBoard> {
           );
         }
         final seats = snapshot.data!;
-        final profilesFuture = _loadSeatProfiles(seats);
         return FutureBuilder<Map<String, Map<String, dynamic>>>(
-          future: profilesFuture,
+          future: _loadSeatProfiles(seats),
           builder: (context, profilesSnapshot) {
             if (profilesSnapshot.hasError) {
               return const Text(
@@ -652,6 +710,7 @@ class _RoomSeatBoardState extends State<RoomSeatBoard> {
                 (seat['seat_no'] as num).toInt(): seat,
             };
             final count = widget.seatCapacity.clamp(0, 30);
+            final myId = Supabase.instance.client.auth.currentUser?.id;
             return Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -671,64 +730,104 @@ class _RoomSeatBoardState extends State<RoomSeatBoard> {
                     childAspectRatio: 0.92,
                   ),
                   itemBuilder: (context, index) {
-                    final seat = byNumber[index + 1];
+                    final seatNo = index + 1;
+                    final seat = byNumber[seatNo];
                     final userId = seat?['user_id']?.toString();
                     final profile = userId == null ? null : profiles[userId];
                     final name = profile?['display_name']?.toString() ?? 'مقعد فارغ';
                     final avatar = profile?['avatar_url']?.toString() ?? '';
+                    final frame = profile?['frame_url']?.toString() ?? '';
                     final vip = (profile?['vip_level'] as num?)?.toInt() ?? 0;
                     final occupied = userId != null;
+                    final isMine = userId != null && userId == myId;
                     final muted = seat?['is_muted'] == true;
                     final locked = seat?['is_locked'] == true;
-                    return Container(
-                      padding: const EdgeInsets.all(7),
-                      decoration: BoxDecoration(
-                        color: const Color(0xFF231D2D),
+                    return Material(
+                      color: const Color(0xFF231D2D),
+                      borderRadius: BorderRadius.circular(14),
+                      child: InkWell(
                         borderRadius: BorderRadius.circular(14),
-                        border: Border.all(
-                          color: occupied
-                              ? const Color(0xFFB78BFF)
-                              : Colors.white12,
-                        ),
-                      ),
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          CircleAvatar(
-                            radius: 22,
-                            backgroundImage: avatar.isEmpty
-                                ? null
-                                : NetworkImage(avatar),
-                            child: avatar.isEmpty
-                                ? Icon(
-                                    locked
-                                        ? Icons.lock_outline
-                                        : Icons.person_outline,
-                                  )
-                                : null,
-                          ),
-                          const SizedBox(height: 5),
-                          Text(
-                            name,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(fontSize: 10),
-                          ),
-                          if (vip > 0)
-                            Text(
-                              'VIP $vip',
-                              style: const TextStyle(
-                                fontSize: 9,
-                                color: Color(0xFFE4C7FF),
-                              ),
+                        onTap: _seatActionBusy ? null : () => _onSeatTap(seatNo, seat),
+                        child: Container(
+                          padding: const EdgeInsets.all(7),
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(14),
+                            border: Border.all(
+                              color: isMine
+                                  ? const Color(0xFFFFD76A)
+                                  : occupied
+                                      ? const Color(0xFFB78BFF)
+                                      : Colors.white12,
+                              width: isMine ? 2 : 1,
                             ),
-                          if (occupied && muted)
-                            const Icon(Icons.mic_off, size: 13),
-                        ],
+                          ),
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Stack(
+                                alignment: Alignment.center,
+                                children: [
+                                  CircleAvatar(
+                                    radius: 22,
+                                    backgroundColor: const Color(0xFF49315F),
+                                    backgroundImage: avatar.isEmpty
+                                        ? null
+                                        : NetworkImage(avatar),
+                                    child: avatar.isEmpty
+                                        ? Icon(locked
+                                            ? Icons.lock_outline
+                                            : Icons.person_outline)
+                                        : null,
+                                  ),
+                                  if (frame.isNotEmpty)
+                                    SizedBox(
+                                      width: 58,
+                                      height: 58,
+                                      child: Image.network(
+                                        frame,
+                                        fit: BoxFit.contain,
+                                        errorBuilder: (_, __, ___) =>
+                                            const SizedBox.shrink(),
+                                      ),
+                                    ),
+                                ],
+                              ),
+                              const SizedBox(height: 5),
+                              Text(
+                                name,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(fontSize: 10),
+                              ),
+                              if (vip > 0)
+                                Text('VIP $vip',
+                                    style: const TextStyle(
+                                        fontSize: 9,
+                                        color: Color(0xFFE4C7FF))),
+                              if (occupied && muted)
+                                const Icon(Icons.mic_off, size: 13),
+                              if (isMine)
+                                const Text('أنت هنا',
+                                    style: TextStyle(
+                                        fontSize: 9,
+                                        color: Color(0xFFFFD76A))),
+                              if (!occupied && !locked)
+                                const Text('اضغط للجلوس',
+                                    style: TextStyle(
+                                        fontSize: 9,
+                                        color: Colors.white60)),
+                            ],
+                          ),
+                        ),
                       ),
                     );
                   },
                 ),
+                if (_seatActionBusy)
+                  const Padding(
+                    padding: EdgeInsets.only(top: 8),
+                    child: LinearProgressIndicator(minHeight: 2),
+                  ),
               ],
             );
           },
@@ -838,7 +937,7 @@ class RoomToolsBottomSheet extends StatelessWidget {
               decoration: BoxDecoration(color: Colors.white24, borderRadius: BorderRadius.circular(8)),
             )),
             _sectionTitle('الترفيهية'),
-            _grid([
+            _grid(context, [
               ('red_envelope', 'ظرف أحمر', Icons.card_giftcard, false),
               ('salute', 'تحية', Icons.celebration, false),
               ('pk', 'PK', Icons.sports_kabaddi, false),
@@ -847,7 +946,7 @@ class RoomToolsBottomSheet extends StatelessWidget {
               ('game_center', 'مركز الألعاب', Icons.sports_esports, false),
             ]),
             _sectionTitle('أدوات الإدارة'),
-            _grid([
+            _grid(context, [
               ('sound_effect', 'مؤثر صوتي', Icons.graphic_eq, false),
               ('music', 'موسيقى', Icons.music_note, false),
               ('room_settings', 'إعدادات', Icons.tune, false),
@@ -858,7 +957,7 @@ class RoomToolsBottomSheet extends StatelessWidget {
               ('lock_room', 'قفل الغرفة', Icons.lock, false),
             ]),
             _sectionTitle('أدوات أخرى'),
-            _grid([
+            _grid(context, [
               ('mic_toggle', 'المايك', Icons.volume_up, false),
               ('share_room', 'مشاركة', Icons.share, false),
               ('visual_effect', 'مؤثر بصري', Icons.auto_awesome, false),
@@ -875,7 +974,7 @@ class RoomToolsBottomSheet extends StatelessWidget {
     child: Text(text, style: const TextStyle(color: Colors.white70, fontWeight: FontWeight.bold)),
   );
 
-  Widget _grid(List<(String, String, IconData, bool)> items) => Wrap(
+  Widget _grid(BuildContext context, List<(String, String, IconData, bool)> items) => Wrap(
     spacing: 14,
     runSpacing: 14,
     children: items.map((item) {
@@ -1188,7 +1287,9 @@ class _AccountScreenState extends State<AccountScreen> {
         isHost: summary['is_host'] == true,
         frameUrl: frame?['asset_url']?.toString(),
         profileBgUrl: null,
-        activeTitleLabel: titleCode == null ? achievement?['title_ar']?.toString() : 'لقب VIP ${level.toInt()}',
+        activeTitleLabel: titleCode == null
+            ? (achievement == null ? null : achievement['title_ar']?.toString())
+            : 'لقب VIP ${level.toInt()}',
         badgesShowcase: badges,
         giftWall: gifts,
         relationship: null,
