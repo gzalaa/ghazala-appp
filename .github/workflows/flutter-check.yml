@@ -6,7 +6,7 @@ on:
       - "mobile/**"
       - ".github/workflows/flutter-check.yml"
   push:
-    branches: [main]
+    branches: ['**']
     paths:
       - "mobile/**"
       - ".github/workflows/flutter-check.yml"
