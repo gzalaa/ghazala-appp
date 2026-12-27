@@ -91,13 +91,46 @@ class SignInScreen extends StatefulWidget {
 
 class _SignInScreenState extends State<SignInScreen> {
   final identifier = TextEditingController();
+  final password = TextEditingController();
   final code = TextEditingController();
   bool usePhone = false;
+  bool usePassword = true;
   bool createAccount = false;
   bool codeSent = false;
   bool loading = false;
   String? error;
   String? notice;
+
+  Future<void> submitPassword() async {
+    final email = identifier.text.trim();
+    final pass = password.text;
+    if (email.isEmpty || !email.contains('@')) {
+      setState(() => error = 'اكتب بريدًا إلكترونيًا صحيحًا.');
+      return;
+    }
+    if (pass.length < 6) {
+      setState(() => error = 'كلمة المرور يجب ألا تقل عن 6 أحرف.');
+      return;
+    }
+    setState(() { loading = true; error = null; notice = null; });
+    try {
+      final auth = Supabase.instance.client.auth;
+      if (createAccount) {
+        final response = await auth.signUp(email: email, password: pass);
+        if (response.session == null && mounted) {
+          setState(() => notice = 'تم إنشاء الحساب. راجع بريدك لتأكيده ثم سجّل الدخول.');
+        }
+      } else {
+        await auth.signInWithPassword(email: email, password: pass);
+      }
+    } on AuthException catch (e) {
+      if (mounted) setState(() => error = e.message);
+    } catch (_) {
+      if (mounted) setState(() => error = 'تعذر إتمام العملية. حاول مرة أخرى.');
+    } finally {
+      if (mounted) setState(() => loading = false);
+    }
+  }
 
   Future<void> sendCode() async {
     final value = identifier.text.trim();
@@ -161,6 +194,7 @@ class _SignInScreenState extends State<SignInScreen> {
   @override
   void dispose() {
     identifier.dispose();
+    password.dispose();
     code.dispose();
     super.dispose();
   }
@@ -197,10 +231,27 @@ class _SignInScreenState extends State<SignInScreen> {
                   selected: {usePhone},
                   onSelectionChanged: loading || codeSent ? null : (v) => setState(() {
                     usePhone = v.first;
+                    if (usePhone) usePassword = false;
                     identifier.clear();
+                    password.clear();
                     error = null;
                   }),
                 ),
+                if (!usePhone) ...[
+                  const SizedBox(height: 12),
+                  SegmentedButton<bool>(
+                    segments: const [
+                      ButtonSegment(value: true, label: Text('كلمة المرور')),
+                      ButtonSegment(value: false, label: Text('كود البريد')),
+                    ],
+                    selected: {usePassword},
+                    onSelectionChanged: loading || codeSent ? null : (v) => setState(() {
+                      usePassword = v.first;
+                      password.clear();
+                      error = null;
+                    }),
+                  ),
+                ],
                 const SizedBox(height: 18),
                 TextField(
                   controller: identifier,
@@ -212,6 +263,19 @@ class _SignInScreenState extends State<SignInScreen> {
                   ),
                   enabled: !loading && !codeSent,
                 ),
+                if (!usePhone && usePassword && !codeSent) ...[
+                  const SizedBox(height: 14),
+                  TextField(
+                    controller: password,
+                    obscureText: true,
+                    textDirection: TextDirection.ltr,
+                    decoration: const InputDecoration(
+                      labelText: 'كلمة المرور',
+                      border: OutlineInputBorder(),
+                    ),
+                    enabled: !loading,
+                  ),
+                ],
                 if (codeSent) ...[
                   const SizedBox(height: 14),
                   TextField(
@@ -239,10 +303,10 @@ class _SignInScreenState extends State<SignInScreen> {
                 SizedBox(
                   width: double.infinity,
                   child: FilledButton(
-                    onPressed: loading ? null : (codeSent ? verifyCode : sendCode),
+                    onPressed: loading ? null : (codeSent ? verifyCode : (usePhone || !usePassword ? sendCode : submitPassword)),
                     child: loading
                       ? const SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2))
-                      : Text(codeSent ? 'تأكيد الرمز والدخول' : 'إرسال رمز التحقق'),
+                      : Text(codeSent ? 'تأكيد الرمز والدخول' : (usePhone || !usePassword ? 'إرسال رمز التحقق' : (createAccount ? 'إنشاء الحساب' : 'تسجيل الدخول'))),
                   ),
                 ),
                 if (codeSent)
