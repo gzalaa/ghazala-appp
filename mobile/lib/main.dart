@@ -582,7 +582,7 @@ class _RoomInfoScreenState extends State<RoomInfoScreen> {
           ),
           const SizedBox(height: 18),
           Text(
-            (room['title'] ?? 'غرفة صوتية').toString(),
+            (widget.room['title'] ?? 'غرفة صوتية').toString(),
             style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
           ),
           const SizedBox(height: 8),
