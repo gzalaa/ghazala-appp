@@ -598,59 +598,16 @@ class _RoomSeatBoardState extends State<RoomSeatBoard> {
   Future<Map<String, Map<String, dynamic>>> _loadSeatProfiles(
     List<Map<String, dynamic>> seats,
   ) async {
-    final ids = seats
-        .map((seat) => seat['user_id']?.toString() ?? '')
-        .where((id) => id.isNotEmpty)
-        .toSet()
-        .toList();
-    if (ids.isEmpty) return {};
-    final client = Supabase.instance.client;
-    final rows = await client
-        .from('profiles')
-        .select('id,display_name,avatar_url,vip_level')
-        .inFilter('id', ids);
-    final profiles = {
+    final hasOccupants = seats.any((seat) => seat['user_id'] != null);
+    if (!hasOccupants) return {};
+    final rows = await Supabase.instance.client.rpc(
+      'ghazala_room_seat_profiles',
+      params: {'p_room_id': widget.roomId},
+    ) as List;
+    return {
       for (final row in rows)
-        (row['id'] ?? '').toString(): Map<String, dynamic>.from(row as Map),
+        (row['user_id'] ?? '').toString(): Map<String, dynamic>.from(row as Map),
     };
-
-    // Equipped frames are loaded separately so a cosmetic visibility policy
-    // cannot prevent names and avatars from appearing on the seat board.
-    try {
-      final inventory = await client
-          .from('user_inventory')
-          .select('user_id,item_code')
-          .inFilter('user_id', ids)
-          .eq('item_type', 'frame')
-          .eq('is_equipped', true)
-          .eq('status', 'active');
-      final codes = inventory
-          .map((row) => row['item_code']?.toString() ?? '')
-          .where((code) => code.isNotEmpty)
-          .toSet()
-          .toList();
-      if (codes.isNotEmpty) {
-        final items = await client
-            .from('store_items')
-            .select('item_code,asset_url')
-            .inFilter('item_code', codes);
-        final assets = {
-          for (final item in items)
-            item['item_code'].toString(): item['asset_url']?.toString() ?? '',
-        };
-        for (final row in inventory) {
-          final uid = row['user_id']?.toString() ?? '';
-          final code = row['item_code']?.toString() ?? '';
-          if (profiles.containsKey(uid) && (assets[code] ?? '').isNotEmpty) {
-            profiles[uid]!['frame_url'] = assets[code];
-          }
-        }
-      }
-    } catch (_) {
-      // Frame is optional; preserve the seat identity even if cosmetics
-      // are not readable under the current RLS policy.
-    }
-    return profiles;
   }
 
   Future<void> _onSeatTap(Map<String, dynamic>? seat) async {
