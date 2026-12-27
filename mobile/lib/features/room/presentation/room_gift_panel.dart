@@ -47,7 +47,7 @@ class _RoomGiftPanelState extends State<RoomGiftPanel> {
       final seatRows = (seatResponse as List)
           .map((row) => Map<String, dynamic>.from(row as Map)).toList();
       final recipients = <String, Map<String, dynamic>>{};
-      final owner = ownerResponse as Map<String, dynamic>?;
+      final owner = ownerResponse;
       if (owner != null && owner['id']?.toString() != _client.auth.currentUser?.id) {
         recipients[owner['id'].toString()] = owner;
       }
@@ -61,7 +61,7 @@ class _RoomGiftPanelState extends State<RoomGiftPanel> {
           };
         }
       }
-      final wallet = walletResponse as Map<String, dynamic>?;
+      final wallet = walletResponse;
       if (!mounted) return;
       setState(() {
         _gifts = giftRows;
