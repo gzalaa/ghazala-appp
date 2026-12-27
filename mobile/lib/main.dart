@@ -610,7 +610,7 @@ class _RoomSeatBoardState extends State<RoomSeatBoard> {
     };
   }
 
-  Future<void> _onSeatTap(Map<String, dynamic>? seat) async {
+  Future<void> _onSeatTap(int seatNo, Map<String, dynamic>? seat) async {
     if (_seatActionBusy) return;
     final client = Supabase.instance.client;
     final user = client.auth.currentUser;
@@ -620,8 +620,6 @@ class _RoomSeatBoardState extends State<RoomSeatBoard> {
       );
       return;
     }
-    final seatNo = (seat?['seat_no'] as num?)?.toInt();
-    if (seatNo == null) return;
     final occupant = seat?['user_id']?.toString();
     if (seat?['is_locked'] == true) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -748,9 +746,7 @@ class _RoomSeatBoardState extends State<RoomSeatBoard> {
                       borderRadius: BorderRadius.circular(14),
                       child: InkWell(
                         borderRadius: BorderRadius.circular(14),
-                        onTap: seat == null || _seatActionBusy
-                            ? null
-                            : () => _onSeatTap(seat),
+                        onTap: _seatActionBusy ? null : () => _onSeatTap(seatNo, seat),
                         child: Container(
                           padding: const EdgeInsets.all(7),
                           decoration: BoxDecoration(
