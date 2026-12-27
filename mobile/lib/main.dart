@@ -584,6 +584,7 @@ class RoomSeatBoard extends StatefulWidget {
 
 class _RoomSeatBoardState extends State<RoomSeatBoard> {
   late final Stream<List<Map<String, dynamic>>> _seatStream;
+  bool _seatActionBusy = false;
 
   @override
   void initState() {
@@ -603,14 +604,117 @@ class _RoomSeatBoardState extends State<RoomSeatBoard> {
         .toSet()
         .toList();
     if (ids.isEmpty) return {};
-    final rows = await Supabase.instance.client
+    final client = Supabase.instance.client;
+    final rows = await client
         .from('profiles')
         .select('id,display_name,avatar_url,vip_level')
         .inFilter('id', ids);
-    return {
+    final profiles = {
       for (final row in rows)
         (row['id'] ?? '').toString(): Map<String, dynamic>.from(row as Map),
     };
+
+    // Equipped frames are loaded separately so a cosmetic visibility policy
+    // cannot prevent names and avatars from appearing on the seat board.
+    try {
+      final inventory = await client
+          .from('user_inventory')
+          .select('user_id,item_code')
+          .inFilter('user_id', ids)
+          .eq('item_type', 'frame')
+          .eq('is_equipped', true)
+          .eq('status', 'active');
+      final codes = inventory
+          .map((row) => row['item_code']?.toString() ?? '')
+          .where((code) => code.isNotEmpty)
+          .toSet()
+          .toList();
+      if (codes.isNotEmpty) {
+        final items = await client
+            .from('store_items')
+            .select('item_code,asset_url')
+            .inFilter('item_code', codes);
+        final assets = {
+          for (final item in items)
+            item['item_code'].toString(): item['asset_url']?.toString() ?? '',
+        };
+        for (final row in inventory) {
+          final uid = row['user_id']?.toString() ?? '';
+          final code = row['item_code']?.toString() ?? '';
+          if (profiles.containsKey(uid) && (assets[code] ?? '').isNotEmpty) {
+            profiles[uid]!['frame_url'] = assets[code];
+          }
+        }
+      }
+    } catch (_) {
+      // Frame is optional; preserve the seat identity even if cosmetics
+      // are not readable under the current RLS policy.
+    }
+    return profiles;
+  }
+
+  Future<void> _onSeatTap(Map<String, dynamic>? seat) async {
+    if (_seatActionBusy) return;
+    final client = Supabase.instance.client;
+    final user = client.auth.currentUser;
+    if (user == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('سجّل الدخول أولاً للجلوس على المايك.')),
+      );
+      return;
+    }
+    final seatNo = (seat?['seat_no'] as num?)?.toInt();
+    if (seatNo == null) return;
+    final occupant = seat?['user_id']?.toString();
+    if (seat?['is_locked'] == true) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('هذا المايك مقفول من إدارة الغرفة.')),
+      );
+      return;
+    }
+    if (occupant != null && occupant != user.id) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('هذا المايك مشغول بالفعل.')),
+      );
+      return;
+    }
+
+    setState(() => _seatActionBusy = true);
+    try {
+      if (occupant == user.id) {
+        await client.rpc('ghazala_leave_room_seat',
+            params: {'p_room_id': widget.roomId});
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('غادرت المايك.')),
+          );
+        }
+      } else {
+        await client.rpc('ghazala_claim_room_seat', params: {
+          'p_room_id': widget.roomId,
+          'p_seat_no': seatNo,
+        });
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text('تم حجز المايك رقم $seatNo.')),
+          );
+        }
+      }
+    } catch (error) {
+      final raw = error.toString();
+      final message = raw.contains('seat_occupied_or_locked')
+          ? 'المايك لم يعد متاحًا، اختر مقعدًا آخر.'
+          : raw.contains('room_or_seat_unavailable')
+              ? 'الغرفة أو المايك غير متاح حاليًا.'
+              : 'تعذر تنفيذ طلب المايك. حاول مرة أخرى.';
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(message)),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _seatActionBusy = false);
+    }
   }
 
   @override
@@ -633,9 +737,8 @@ class _RoomSeatBoardState extends State<RoomSeatBoard> {
           );
         }
         final seats = snapshot.data!;
-        final profilesFuture = _loadSeatProfiles(seats);
         return FutureBuilder<Map<String, Map<String, dynamic>>>(
-          future: profilesFuture,
+          future: _loadSeatProfiles(seats),
           builder: (context, profilesSnapshot) {
             if (profilesSnapshot.hasError) {
               return const Text(
@@ -652,6 +755,7 @@ class _RoomSeatBoardState extends State<RoomSeatBoard> {
                 (seat['seat_no'] as num).toInt(): seat,
             };
             final count = widget.seatCapacity.clamp(0, 30);
+            final myId = Supabase.instance.client.auth.currentUser?.id;
             return Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -676,59 +780,100 @@ class _RoomSeatBoardState extends State<RoomSeatBoard> {
                     final profile = userId == null ? null : profiles[userId];
                     final name = profile?['display_name']?.toString() ?? 'مقعد فارغ';
                     final avatar = profile?['avatar_url']?.toString() ?? '';
+                    final frame = profile?['frame_url']?.toString() ?? '';
                     final vip = (profile?['vip_level'] as num?)?.toInt() ?? 0;
                     final occupied = userId != null;
+                    final isMine = userId != null && userId == myId;
                     final muted = seat?['is_muted'] == true;
                     final locked = seat?['is_locked'] == true;
-                    return Container(
-                      padding: const EdgeInsets.all(7),
-                      decoration: BoxDecoration(
-                        color: const Color(0xFF231D2D),
+                    return Material(
+                      color: const Color(0xFF231D2D),
+                      borderRadius: BorderRadius.circular(14),
+                      child: InkWell(
                         borderRadius: BorderRadius.circular(14),
-                        border: Border.all(
-                          color: occupied
-                              ? const Color(0xFFB78BFF)
-                              : Colors.white12,
-                        ),
-                      ),
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          CircleAvatar(
-                            radius: 22,
-                            backgroundImage: avatar.isEmpty
-                                ? null
-                                : NetworkImage(avatar),
-                            child: avatar.isEmpty
-                                ? Icon(
-                                    locked
-                                        ? Icons.lock_outline
-                                        : Icons.person_outline,
-                                  )
-                                : null,
-                          ),
-                          const SizedBox(height: 5),
-                          Text(
-                            name,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(fontSize: 10),
-                          ),
-                          if (vip > 0)
-                            Text(
-                              'VIP $vip',
-                              style: const TextStyle(
-                                fontSize: 9,
-                                color: Color(0xFFE4C7FF),
-                              ),
+                        onTap: seat == null || _seatActionBusy
+                            ? null
+                            : () => _onSeatTap(seat),
+                        child: Container(
+                          padding: const EdgeInsets.all(7),
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(14),
+                            border: Border.all(
+                              color: isMine
+                                  ? const Color(0xFFFFD76A)
+                                  : occupied
+                                      ? const Color(0xFFB78BFF)
+                                      : Colors.white12,
+                              width: isMine ? 2 : 1,
                             ),
-                          if (occupied && muted)
-                            const Icon(Icons.mic_off, size: 13),
-                        ],
+                          ),
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Stack(
+                                alignment: Alignment.center,
+                                children: [
+                                  CircleAvatar(
+                                    radius: 22,
+                                    backgroundColor: const Color(0xFF49315F),
+                                    backgroundImage: avatar.isEmpty
+                                        ? null
+                                        : NetworkImage(avatar),
+                                    child: avatar.isEmpty
+                                        ? Icon(locked
+                                            ? Icons.lock_outline
+                                            : Icons.person_outline)
+                                        : null,
+                                  ),
+                                  if (frame.isNotEmpty)
+                                    SizedBox(
+                                      width: 58,
+                                      height: 58,
+                                      child: Image.network(
+                                        frame,
+                                        fit: BoxFit.contain,
+                                        errorBuilder: (_, __, ___) =>
+                                            const SizedBox.shrink(),
+                                      ),
+                                    ),
+                                ],
+                              ),
+                              const SizedBox(height: 5),
+                              Text(
+                                name,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(fontSize: 10),
+                              ),
+                              if (vip > 0)
+                                Text('VIP $vip',
+                                    style: const TextStyle(
+                                        fontSize: 9,
+                                        color: Color(0xFFE4C7FF))),
+                              if (occupied && muted)
+                                const Icon(Icons.mic_off, size: 13),
+                              if (isMine)
+                                const Text('أنت هنا',
+                                    style: TextStyle(
+                                        fontSize: 9,
+                                        color: Color(0xFFFFD76A))),
+                              if (!occupied && !locked)
+                                const Text('اضغط للجلوس',
+                                    style: TextStyle(
+                                        fontSize: 9,
+                                        color: Colors.white60)),
+                            ],
+                          ),
+                        ),
                       ),
                     );
                   },
                 ),
+                if (_seatActionBusy)
+                  const Padding(
+                    padding: EdgeInsets.only(top: 8),
+                    child: LinearProgressIndicator(minHeight: 2),
+                  ),
               ],
             );
           },
