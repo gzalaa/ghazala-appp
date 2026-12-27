@@ -38,7 +38,7 @@ jobs:
         run: |
           flutter build apk --debug \
             --dart-define=SUPABASE_URL=https://febcaompqtklccrkfmrp.supabase.co \
-            --dart-define=SUPABASE_ANON_KEY=${{ secrets.SUPABASE_ANON_KEY }}
+            --dart-define=SUPABASE_ANON_KEY=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZlYmNhb21wcXRrbGNjcmtmbXJwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcyODg4NzUsImV4cCI6MjExMjg2NDg3NX0.lAeqEMef2D_iJZTvJ-5KzxKpAImt3D7xluDPKLwIxkk
       - uses: actions/upload-artifact@v4
         with:
           name: ghazala-android-debug
