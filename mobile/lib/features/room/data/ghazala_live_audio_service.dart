@@ -23,9 +23,10 @@ class GhazalaLiveAudioService {
     if (client.auth.currentSession == null) {
       throw StateError('authentication_required');
     }
-    if (_connecting) {
-      throw StateError('audio_connection_in_progress');
+    for (var attempt = 0; _connecting && attempt < 120; attempt++) {
+      await Future.delayed(const Duration(milliseconds: 100));
     }
+    if (_connecting) throw StateError('audio_connection_timeout');
 
     _connecting = true;
     try {
