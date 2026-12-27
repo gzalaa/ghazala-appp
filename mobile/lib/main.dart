@@ -799,7 +799,7 @@ class _RoomSeatBoardState extends State<RoomSeatBoard> {
                     crossAxisCount: 4,
                     mainAxisSpacing: 9,
                     crossAxisSpacing: 9,
-                    childAspectRatio: 0.92,
+                    childAspectRatio: 0.78,
                   ),
                   itemBuilder: (context, index) {
                     final seatNo = index + 1;
