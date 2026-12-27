@@ -11,17 +11,44 @@ on:
       - "mobile/**"
       - ".github/workflows/flutter-check.yml"
 
+permissions:
+  contents: write
+
 jobs:
-  analyze:
+  analyze-and-build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.head_ref || github.ref_name }}
+          persist-credentials: true
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
+      - name: Generate Android and iOS platform projects
+        working-directory: mobile
+        run: bash tool/bootstrap_native_platforms.sh
+      - name: Persist generated native projects
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add mobile/android mobile/ios
+          if ! git diff --cached --quiet; then
+            git commit -m "Generate Android and iOS platform projects"
+            git push origin HEAD:${{ github.head_ref || github.ref_name }}
+          fi
       - name: Install dependencies
         working-directory: mobile
         run: flutter pub get
       - name: Analyze
         working-directory: mobile
         run: flutter analyze --no-fatal-infos
+      - name: Build Android debug APK
+        working-directory: mobile
+        run: flutter build apk --debug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ghazala-android-debug
+          path: mobile/build/app/outputs/flutter-apk/app-debug.apk
+          if-no-files-found: error
+          retention-days: 14
