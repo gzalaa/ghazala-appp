@@ -57,8 +57,12 @@ class GhazalaLiveAudioService {
             dynacast: true,
           ),
         );
+        final participant = nextRoom.localParticipant;
+        if (participant == null) {
+          throw StateError('livekit_local_participant_missing');
+        }
         if (publishMicrophone) {
-          await nextRoom.localParticipant.setMicrophoneEnabled(true);
+          await participant.setMicrophoneEnabled(true);
         }
         _room = nextRoom;
         _roomId = roomId;
@@ -86,7 +90,7 @@ class GhazalaLiveAudioService {
     _roomId = null;
     if (current == null) return;
     try {
-      await current.localParticipant.setMicrophoneEnabled(false);
+      await current.localParticipant?.setMicrophoneEnabled(false);
     } catch (_) {
       // The participant may already be disconnected.
     }
