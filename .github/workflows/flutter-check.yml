@@ -1,6 +1,11 @@
 name: Flutter mobile checks
 
 on:
+  push:
+    branches: ["fix/flutter-otp-auth"]
+    paths:
+      - "mobile/**"
+      - ".github/workflows/flutter-check.yml"
   pull_request:
     paths:
       - "mobile/**"
