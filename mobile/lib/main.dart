@@ -346,7 +346,7 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
     setState(() { loading = true; error = null; });
     try {
       final result = await Supabase.instance.client.from('rooms')
-        .select('id,owner_id,room_code,title,description,room_image_url,room_mode,max_seats,created_at')
+        .select('id,owner_id,room_code,title,description,room_image_url,room_mode,background_key,background_image_path,max_seats,created_at')
         .eq('status', 'live').eq('visibility', 'public').eq('room_mode', 'voice')
         .order('created_at', ascending: false).limit(50);
       rooms = (result as List).map((e) => Map<String, dynamic>.from(e as Map)).toList();
@@ -433,6 +433,66 @@ class _RoomCard extends StatelessWidget {
   }
 }
 
+class RoomBackgroundArtwork extends StatelessWidget {
+  final String backgroundKey;
+  final String title;
+  const RoomBackgroundArtwork({super.key, required this.backgroundKey, required this.title});
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = switch (backgroundKey) {
+      '3d-nebula' => const [Color(0xFF100B2D), Color(0xFF54258A), Color(0xFF142D65)],
+      '3d-crystal' => const [Color(0xFF101A3B), Color(0xFF55408C), Color(0xFF176B78)],
+      '3d-gold' || 'gold' => const [Color(0xFF17120A), Color(0xFF74531A), Color(0xFF21182B)],
+      'purple' => const [Color(0xFF170B2C), Color(0xFF5B21B6), Color(0xFF241047)],
+      'midnight' => const [Color(0xFF080D1B), Color(0xFF172554), Color(0xFF111827)],
+      'rose' => const [Color(0xFF3B102D), Color(0xFF9D376C), Color(0xFF24132E)],
+      'emerald' => const [Color(0xFF062D2A), Color(0xFF087F5B), Color(0xFF102B32)],
+      'ocean' => const [Color(0xFF082F49), Color(0xFF075985), Color(0xFF172554)],
+      'crimson' => const [Color(0xFF310D1B), Color(0xFF991B3B), Color(0xFF21152D)],
+      'aurora' => const [Color(0xFF10243A), Color(0xFF4C287B), Color(0xFF087E8B)],
+      _ => const [Color(0xFF100D19), Color(0xFF3D245A), Color(0xFF9B742D)],
+    };
+    final isQuran = title.contains('القرآن');
+    final isMusic = title.contains('الموسيقى');
+    final icon = isQuran ? Icons.menu_book_rounded
+        : isMusic ? Icons.music_note_rounded : Icons.graphic_eq_rounded;
+    final subtitle = isQuran ? 'مجلس تلاوة وذكر'
+        : isMusic ? 'مساحة غزالة الموسيقية' : 'GHAZALA • LIVE ROOM';
+    return Container(
+      width: double.infinity,
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topLeft, end: Alignment.bottomRight, colors: colors),
+      ),
+      child: Stack(alignment: Alignment.center, children: [
+        Positioned(right: -28, top: -42, child: Icon(icon, size: 190, color: Colors.white.withValues(alpha: 0.07))),
+        Positioned(left: -35, bottom: -58, child: Icon(Icons.auto_awesome, size: 180, color: const Color(0xFFFFD76A).withValues(alpha: 0.08))),
+        Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+          Container(
+            width: 88, height: 88,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: Colors.black.withValues(alpha: 0.18),
+              border: Border.all(color: const Color(0xFFFFD76A).withValues(alpha: 0.65), width: 1.4),
+            ),
+            child: Icon(icon, size: 46, color: const Color(0xFFFFE6A1)),
+          ),
+          const SizedBox(height: 12),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 18),
+            child: Text(title, textAlign: TextAlign.center, maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: Colors.white)),
+          ),
+          const SizedBox(height: 5),
+          Text(subtitle, style: const TextStyle(color: Colors.white70, letterSpacing: 1.1)),
+        ]),
+      ]),
+    );
+  }
+}
+
 class RoomInfoScreen extends StatefulWidget {
   final Map<String, dynamic> room;
   const RoomInfoScreen({super.key, required this.room});
@@ -502,16 +562,16 @@ class _RoomInfoScreenState extends State<RoomInfoScreen> {
             child: SizedBox(
               height: 210,
               child: url.isEmpty
-                  ? const ColoredBox(
-                      color: Color(0xFF352A42),
-                      child: Icon(Icons.graphic_eq, size: 70),
+                  ? RoomBackgroundArtwork(
+                      backgroundKey: widget.room['background_key']?.toString() ?? 'ghazala-signature',
+                      title: widget.room['title']?.toString() ?? 'غرفة غزالة',
                     )
                   : Image.network(
                       url,
                       fit: BoxFit.cover,
-                      errorBuilder: (_, __, ___) => const ColoredBox(
-                        color: Color(0xFF352A42),
-                        child: Icon(Icons.graphic_eq, size: 70),
+                      errorBuilder: (_, __, ___) => RoomBackgroundArtwork(
+                        backgroundKey: widget.room['background_key']?.toString() ?? 'ghazala-signature',
+                        title: widget.room['title']?.toString() ?? 'غرفة غزالة',
                       ),
                     ),
             ),
