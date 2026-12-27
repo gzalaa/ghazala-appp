@@ -47,16 +47,14 @@ class GhazalaLiveAudioService {
         throw StateError('livekit_token_response_invalid');
       }
 
-      final nextRoom = Room();
+      final nextRoom = Room(
+        roomOptions: const RoomOptions(
+          adaptiveStream: true,
+          dynacast: true,
+        ),
+      );
       try {
-        await nextRoom.connect(
-          serverUrl,
-          token,
-          roomOptions: const RoomOptions(
-            adaptiveStream: true,
-            dynacast: true,
-          ),
-        );
+        await nextRoom.connect(serverUrl, token);
         final participant = nextRoom.localParticipant;
         if (participant == null) {
           throw StateError('livekit_local_participant_missing');
@@ -81,7 +79,11 @@ class GhazalaLiveAudioService {
     if (current == null || !isConnected) {
       throw StateError('audio_room_not_connected');
     }
-    await current.localParticipant.setMicrophoneEnabled(enabled);
+    final participant = current.localParticipant;
+    if (participant == null) {
+      throw StateError('livekit_local_participant_missing');
+    }
+    await participant.setMicrophoneEnabled(enabled);
   }
 
   Future<void> disconnect() async {
