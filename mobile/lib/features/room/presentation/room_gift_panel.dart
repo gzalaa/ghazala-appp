@@ -30,22 +30,24 @@ class _RoomGiftPanelState extends State<RoomGiftPanel> {
 
   Future<void> _load() async {
     try {
-      final results = await Future.wait([
-        _client.from('gifts').select('id,code,name_ar,coin_price,animation_key')
-            .eq('is_active', true).order('coin_price'),
-        _client.rpc('ghazala_room_seat_profiles',
-            params: {'p_room_id': widget.roomId}),
-        _client.from('profiles').select('id,display_name,avatar_url')
-            .eq('id', widget.ownerId).maybeSingle(),
-        _client.from('wallets').select('coin_balance')
-            .eq('user_id', _client.auth.currentUser!.id).maybeSingle(),
-      ]);
-      final giftRows = (results[0] as List)
+      final currentUser = _client.auth.currentUser;
+      if (currentUser == null) throw StateError('authentication_required');
+      final giftResponse = await _client.from('gifts')
+          .select('id,code,name_ar,coin_price,animation_key')
+          .eq('is_active', true).order('coin_price');
+      final seatResponse = await _client.rpc('ghazala_room_seat_profiles',
+          params: {'p_room_id': widget.roomId});
+      final ownerResponse = await _client.from('profiles')
+          .select('id,display_name,avatar_url')
+          .eq('id', widget.ownerId).maybeSingle();
+      final walletResponse = await _client.from('wallets')
+          .select('coin_balance').eq('user_id', currentUser.id).maybeSingle();
+      final giftRows = (giftResponse as List)
           .map((row) => Map<String, dynamic>.from(row as Map)).toList();
-      final seatRows = (results[1] as List)
+      final seatRows = (seatResponse as List)
           .map((row) => Map<String, dynamic>.from(row as Map)).toList();
       final recipients = <String, Map<String, dynamic>>{};
-      final owner = results[2] as Map<String, dynamic>?;
+      final owner = ownerResponse as Map<String, dynamic>?;
       if (owner != null && owner['id']?.toString() != _client.auth.currentUser?.id) {
         recipients[owner['id'].toString()] = owner;
       }
@@ -59,7 +61,7 @@ class _RoomGiftPanelState extends State<RoomGiftPanel> {
           };
         }
       }
-      final wallet = results[3] as Map<String, dynamic>?;
+      final wallet = walletResponse as Map<String, dynamic>?;
       if (!mounted) return;
       setState(() {
         _gifts = giftRows;
@@ -151,7 +153,7 @@ class _RoomGiftPanelState extends State<RoomGiftPanel> {
                 style: TextStyle(color: Colors.white60))
           else ...[
             DropdownButtonFormField<String>(
-              value: _selectedRecipient,
+              initialValue: _selectedRecipient,
               isExpanded: true,
               decoration: const InputDecoration(
                 labelText: 'إرسال إلى',
