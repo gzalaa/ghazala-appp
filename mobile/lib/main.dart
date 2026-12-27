@@ -466,15 +466,15 @@ class RoomBackgroundArtwork extends StatelessWidget {
           begin: Alignment.topLeft, end: Alignment.bottomRight, colors: colors),
       ),
       child: Stack(alignment: Alignment.center, children: [
-        Positioned(right: -28, top: -42, child: Icon(icon, size: 190, color: Colors.white.withOpacity(0.07))),
-        Positioned(left: -35, bottom: -58, child: Icon(Icons.auto_awesome, size: 180, color: const Color(0xFFFFD76A).withOpacity(0.08))),
+        Positioned(right: -28, top: -42, child: Icon(icon, size: 190, color: Colors.white.withValues(alpha: 0.07))),
+        Positioned(left: -35, bottom: -58, child: Icon(Icons.auto_awesome, size: 180, color: const Color(0xFFFFD76A).withValues(alpha: 0.08))),
         Column(mainAxisAlignment: MainAxisAlignment.center, children: [
           Container(
             width: 88, height: 88,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              color: Colors.black.withOpacity(0.18),
-              border: Border.all(color: const Color(0xFFFFD76A).withOpacity(0.65), width: 1.4),
+              color: Colors.black.withValues(alpha: 0.18),
+              border: Border.all(color: const Color(0xFFFFD76A).withValues(alpha: 0.65), width: 1.4),
             ),
             child: Icon(icon, size: 46, color: const Color(0xFFFFE6A1)),
           ),
