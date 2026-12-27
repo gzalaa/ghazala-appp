@@ -90,22 +90,102 @@ class SignInScreen extends StatefulWidget {
 }
 
 class _SignInScreenState extends State<SignInScreen> {
-  final email = TextEditingController();
+  final identifier = TextEditingController();
   final password = TextEditingController();
+  final code = TextEditingController();
+  bool usePhone = false;
+  bool usePassword = true;
+  bool createAccount = false;
+  bool codeSent = false;
   bool loading = false;
   String? error;
+  String? notice;
 
-  Future<void> signIn() async {
+  Future<void> submitPassword() async {
+    final email = identifier.text.trim();
+    final pass = password.text;
+    if (email.isEmpty || !email.contains('@')) {
+      setState(() => error = 'اكتب بريدًا إلكترونيًا صحيحًا.');
+      return;
+    }
+    if (pass.length < 6) {
+      setState(() => error = 'كلمة المرور يجب ألا تقل عن 6 أحرف.');
+      return;
+    }
+    setState(() { loading = true; error = null; notice = null; });
+    try {
+      final auth = Supabase.instance.client.auth;
+      if (createAccount) {
+        final response = await auth.signUp(email: email, password: pass);
+        if (response.session == null && mounted) {
+          setState(() => notice = 'تم إنشاء الحساب. راجع بريدك لتأكيده ثم سجّل الدخول.');
+        }
+      } else {
+        await auth.signInWithPassword(email: email, password: pass);
+      }
+    } on AuthException catch (e) {
+      if (mounted) setState(() => error = e.message);
+    } catch (_) {
+      if (mounted) setState(() => error = 'تعذر إتمام العملية. حاول مرة أخرى.');
+    } finally {
+      if (mounted) setState(() => loading = false);
+    }
+  }
+
+  Future<void> sendCode() async {
+    final value = identifier.text.trim();
+    if (value.isEmpty) {
+      setState(() => error = usePhone ? 'اكتب رقم الهاتف أولاً.' : 'اكتب البريد الإلكتروني أولاً.');
+      return;
+    }
+    if (usePhone && !RegExp(r'^\+[1-9]\d{7,14}$').hasMatch(value)) {
+      setState(() => error = 'اكتب رقم الهاتف بالصيغة الدولية، مثال: +2010xxxxxxxx.');
+      return;
+    }
+    setState(() { loading = true; error = null; notice = null; });
+    try {
+      final auth = Supabase.instance.client.auth;
+      if (usePhone) {
+        await auth.signInWithOtp(phone: value, shouldCreateUser: createAccount);
+      } else {
+        await auth.signInWithOtp(email: value, shouldCreateUser: createAccount);
+      }
+      if (!mounted) return;
+      setState(() {
+        codeSent = true;
+        notice = 'تم إرسال رمز التحقق. أدخل الرمز المكوّن من 6 أرقام.';
+      });
+    } on AuthException catch (e) {
+      if (mounted) setState(() => error = e.message);
+    } catch (_) {
+      if (mounted) setState(() => error = 'تعذر إرسال الرمز. حاول مرة أخرى.');
+    } finally {
+      if (mounted) setState(() => loading = false);
+    }
+  }
+
+  Future<void> verifyCode() async {
+    final value = identifier.text.trim();
+    final token = code.text.trim();
+    if (!RegExp(r'^\d{6}$').hasMatch(token)) {
+      setState(() => error = 'أدخل رمز التحقق المكوّن من 6 أرقام.');
+      return;
+    }
     setState(() { loading = true; error = null; });
     try {
-      await Supabase.instance.client.auth.signInWithPassword(
-        email: email.text.trim(),
-        password: password.text,
-      );
+      if (usePhone) {
+        await Supabase.instance.client.auth.verifyOTP(
+          phone: value, token: token, type: OtpType.sms,
+        );
+      } else {
+        await Supabase.instance.client.auth.verifyOTP(
+          email: value, token: token, type: OtpType.email,
+        );
+      }
     } on AuthException catch (e) {
-      setState(() => error = e.message);
+      if (mounted) setState(() => error = e.message);
     } catch (_) {
-      setState(() => error = 'تعذر تسجيل الدخول. حاول مرة أخرى.');
+      if (mounted) setState(() => error = 'رمز التحقق غير صحيح أو انتهت صلاحيته.');
     } finally {
       if (mounted) setState(() => loading = false);
     }
@@ -113,8 +193,9 @@ class _SignInScreenState extends State<SignInScreen> {
 
   @override
   void dispose() {
-    email.dispose();
+    identifier.dispose();
     password.dispose();
+    code.dispose();
     super.dispose();
   }
 
@@ -132,21 +213,112 @@ class _SignInScreenState extends State<SignInScreen> {
                 const SizedBox(height: 12),
                 const Text('غزالة', style: TextStyle(fontSize: 34, fontWeight: FontWeight.bold)),
                 const Text('مساحتك للصوت والتواصل', style: TextStyle(color: Colors.white70)),
-                const SizedBox(height: 36),
-                TextField(controller: email, keyboardType: TextInputType.emailAddress,
-                  decoration: const InputDecoration(labelText: 'البريد الإلكتروني', border: OutlineInputBorder())),
-                const SizedBox(height: 14),
-                TextField(controller: password, obscureText: true,
-                  decoration: const InputDecoration(labelText: 'كلمة المرور', border: OutlineInputBorder())),
+                const SizedBox(height: 30),
+                SegmentedButton<bool>(
+                  segments: const [
+                    ButtonSegment(value: false, label: Text('تسجيل الدخول'), icon: Icon(Icons.login)),
+                    ButtonSegment(value: true, label: Text('إنشاء حساب'), icon: Icon(Icons.person_add_alt_1)),
+                  ],
+                  selected: {createAccount},
+                  onSelectionChanged: loading || codeSent ? null : (v) => setState(() => createAccount = v.first),
+                ),
+                const SizedBox(height: 18),
+                SegmentedButton<bool>(
+                  segments: const [
+                    ButtonSegment(value: false, label: Text('البريد الإلكتروني')),
+                    ButtonSegment(value: true, label: Text('رقم الهاتف')),
+                  ],
+                  selected: {usePhone},
+                  onSelectionChanged: loading || codeSent ? null : (v) => setState(() {
+                    usePhone = v.first;
+                    if (usePhone) usePassword = false;
+                    identifier.clear();
+                    password.clear();
+                    error = null;
+                  }),
+                ),
+                if (!usePhone) ...[
+                  const SizedBox(height: 12),
+                  SegmentedButton<bool>(
+                    segments: const [
+                      ButtonSegment(value: true, label: Text('كلمة المرور')),
+                      ButtonSegment(value: false, label: Text('كود البريد')),
+                    ],
+                    selected: {usePassword},
+                    onSelectionChanged: loading || codeSent ? null : (v) => setState(() {
+                      usePassword = v.first;
+                      password.clear();
+                      error = null;
+                    }),
+                  ),
+                ],
+                const SizedBox(height: 18),
+                TextField(
+                  controller: identifier,
+                  keyboardType: usePhone ? TextInputType.phone : TextInputType.emailAddress,
+                  textDirection: TextDirection.ltr,
+                  decoration: InputDecoration(
+                    labelText: usePhone ? 'رقم الهاتف (+20...)' : 'البريد الإلكتروني',
+                    border: const OutlineInputBorder(),
+                  ),
+                  enabled: !loading && !codeSent,
+                ),
+                if (!usePhone && usePassword && !codeSent) ...[
+                  const SizedBox(height: 14),
+                  TextField(
+                    controller: password,
+                    obscureText: true,
+                    textDirection: TextDirection.ltr,
+                    decoration: const InputDecoration(
+                      labelText: 'كلمة المرور',
+                      border: OutlineInputBorder(),
+                    ),
+                    enabled: !loading,
+                  ),
+                ],
+                if (codeSent) ...[
+                  const SizedBox(height: 14),
+                  TextField(
+                    controller: code,
+                    keyboardType: TextInputType.number,
+                    textAlign: TextAlign.center,
+                    maxLength: 6,
+                    decoration: const InputDecoration(
+                      labelText: 'رمز التحقق',
+                      border: OutlineInputBorder(),
+                      counterText: '',
+                    ),
+                    enabled: !loading,
+                  ),
+                ],
+                if (notice != null) Padding(
+                  padding: const EdgeInsets.only(top: 12),
+                  child: Text(notice!, textAlign: TextAlign.center, style: const TextStyle(color: Color(0xFFB9E6C5))),
+                ),
                 if (error != null) Padding(
                   padding: const EdgeInsets.only(top: 12),
-                  child: Text(error!, style: const TextStyle(color: Colors.redAccent)),
+                  child: Text(error!, textAlign: TextAlign.center, style: const TextStyle(color: Colors.redAccent)),
                 ),
                 const SizedBox(height: 20),
-                SizedBox(width: double.infinity, child: FilledButton(
-                  onPressed: loading ? null : signIn,
-                  child: loading ? const CircularProgressIndicator() : const Text('تسجيل الدخول'),
-                )),
+                SizedBox(
+                  width: double.infinity,
+                  child: FilledButton(
+                    onPressed: loading ? null : (codeSent ? verifyCode : (usePhone || !usePassword ? sendCode : submitPassword)),
+                    child: loading
+                      ? const SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2))
+                      : Text(codeSent ? 'تأكيد الرمز والدخول' : (usePhone || !usePassword ? 'إرسال رمز التحقق' : (createAccount ? 'إنشاء الحساب' : 'تسجيل الدخول'))),
+                  ),
+                ),
+                if (codeSent)
+                  TextButton(
+                    onPressed: loading ? null : () => setState(() {
+                      codeSent = false;
+                      code.clear();
+                      notice = null;
+                      error = null;
+                    }),
+                    child: const Text('تغيير البريد أو رقم الهاتف'),
+                  ),
               ],
             ),
           ),
