@@ -346,7 +346,7 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
     setState(() { loading = true; error = null; });
     try {
       final result = await Supabase.instance.client.from('rooms')
-        .select('id,room_code,title,description,room_image_url,room_mode,max_seats,created_at')
+        .select('id,owner_id,room_code,title,description,room_image_url,room_mode,max_seats,created_at')
         .eq('status', 'live').eq('visibility', 'public').eq('room_mode', 'voice')
         .order('created_at', ascending: false).limit(50);
       rooms = (result as List).map((e) => Map<String, dynamic>.from(e as Map)).toList();
