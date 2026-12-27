@@ -6,8 +6,14 @@ import 'package:ghazala_mobile/features/room/data/ghazala_live_audio_service.dar
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-const supabaseUrl = String.fromEnvironment('SUPABASE_URL');
-const supabaseAnonKey = String.fromEnvironment('SUPABASE_ANON_KEY');
+const supabaseUrl = String.fromEnvironment(
+  'SUPABASE_URL',
+  defaultValue: 'https://febcaompqtklccrkfmrp.supabase.co',
+);
+const supabaseAnonKey = String.fromEnvironment(
+  'SUPABASE_ANON_KEY',
+  defaultValue: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZlYmNhb21wcXRrbGNjcmtmbXJwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcyODg4NzUsImV4cCI6MjExMjg2NDg3NX0.lAeqEMef2D_iJZTvJ-5KzxKpAImt3D7xluDPKLwIxkk',
+);
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
